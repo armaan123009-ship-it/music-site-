@@ -9,18 +9,18 @@ const { active = 'home' } = Astro.props;
 
 const navItems = [
     { id: 'home', label: 'Home', href: '/', icon: Home },
-    { id: 'explore', label: 'Search', href: '/explore', icon: Search },
+    { id: 'explore', label: 'Search', href: '/explore?focus=1', icon: Search },
     { id: 'library', label: 'Library', href: '/library', icon: Library },
     { id: 'profile', label: 'Profile', href: '/profile', icon: User },
 ];
 ---
 
-<nav class="fixed bottom-0 left-0 right-0 z-40 xl:hidden bg-background/50 backdrop-blur-2xl border-t border-white/[0.04] px-6 py-2 flex items-center justify-around shadow-2xl safe-bottom transition-all duration-300">
+<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-background/95 backdrop-blur-3xl border-t border-white/10 px-4 py-2 flex items-center justify-around shadow-[0_-4px_24px_rgba(0,0,0,0.5)] safe-bottom transition-all duration-300">
     {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-            <a href={item.href} class="flex flex-col items-center justify-center gap-1 py-1.5 px-3 min-w-16 rounded-2xl relative transition-all duration-300 hover:bg-white/5 group">
+            <a href={item.href} class="bottom-nav-link flex flex-col items-center justify-center gap-1 py-1.5 px-3 min-w-16 rounded-2xl relative transition-all duration-300 hover:bg-white/5 active:scale-95 touch-manipulation select-none group cursor-pointer" data-id={item.id}>
                 <!-- Glowing effect for active item -->
                 {isActive && (
                     <div class="absolute -top-2 w-10 h-1 bg-primary rounded-full blur-[2px] shadow-[0_0_8px_var(--primary)] animate-pulse"></div>
@@ -35,6 +35,41 @@ const navItems = [
         );
     })}
 </nav>
+
+<script>
+    import { getAppHref, isRoute } from '../lib/utils';
+
+    function setupBottomNav() {
+        document.querySelectorAll('.bottom-nav-link').forEach((link) => {
+            const el = link as HTMLAnchorElement;
+            if (el.dataset.navBound) return;
+            el.dataset.navBound = 'true';
+            
+            const handleNav = (e: MouseEvent) => {
+                const rawHref = el.getAttribute('href');
+                if (!rawHref) return;
+                
+                const targetPath = rawHref.split('?')[0];
+                if (isRoute(targetPath)) {
+                    if (rawHref.includes('focus=1')) {
+                        const input = (document.getElementById('explore-search-input') || document.getElementById('global-search-input')) as HTMLInputElement;
+                        input?.focus();
+                    }
+                    return;
+                }
+                
+                e.preventDefault();
+                const appHref = getAppHref(rawHref);
+                window.location.href = appHref;
+            };
+
+            el.addEventListener('click', handleNav);
+        });
+    }
+
+    document.addEventListener('astro:page-load', setupBottomNav);
+    setupBottomNav();
+</script>
 
 <style>
     /* Styling for iOS safe area bottom padding */

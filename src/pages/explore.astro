@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Compass, Zap, Headphones, Flame, Radio, Sparkles, Music2 } from 'lucide-react';
+import { Compass, Zap, Headphones, Flame, Radio, Sparkles, Music2, Search } from 'lucide-react';
 
 const exploreCategories = [
     { title: "New Releases", id: "latest", icon: Zap, color: "text-yellow-400", bg: "bg-yellow-500/10" },
@@ -13,7 +13,25 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
 ---
 
 <Layout title="Explore Latest Songs | Premium Music" activeNav="explore">
-    <div class="p-4 sm:p-8 md:p-12 space-y-10 md:space-y-16">
+    <div class="p-3 sm:p-6 md:p-12 space-y-6 md:space-y-12">
+            <!-- Dedicated Spicetify Mobile & Desktop Search Bar -->
+            <div class="relative w-full max-w-2xl mx-auto group">
+                <div class="absolute inset-0 bg-primary/10 rounded-2xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none"></div>
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
+                <input id="explore-search-input" type="text" placeholder="What do you want to listen to?" class="w-full bg-white/10 border border-white/10 rounded-2xl py-3 pl-12 pr-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white/15 transition-all text-white placeholder:text-muted-foreground shadow-xl" />
+            </div>
+
+            <!-- Dynamic Search Results Section (Shown when user searches) -->
+            <div id="explore-search-results" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 id="explore-search-title" class="text-xl md:text-2xl font-black tracking-tight text-white">Search Results</h2>
+                    <button id="clear-search-btn" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-all cursor-pointer">Clear Search</button>
+                </div>
+                <div id="explore-search-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Explore Content Sections (Hidden during active search) -->
+            <div id="explore-default-content" class="space-y-10 md:space-y-16">
             <!-- Explore Header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
@@ -95,10 +113,12 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
                 </div>
             </section>
         </div>
+        </div>
 </Layout>
 
 <script>
-    import { API_BASE, fetchExplore, fetchTrending } from '../lib/api';
+    import { API_BASE, fetchExplore, fetchTrending, searchSongs } from '../lib/api';
+    import { isRoute } from '../lib/utils';
 
     const escapeAttr = (str: any) => str ? String(str).replace(/"/g, '&quot;') : '';
 
@@ -181,7 +201,7 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (window.location.pathname === '/explore') {
+        if (isRoute('/explore')) {
             loadExplorePage();
 
             // Bind genre pills
@@ -216,6 +236,80 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
                     });
                 }
             });
+            // Bind dedicated Explore search input
+            const exploreSearchInput = document.getElementById('explore-search-input') as HTMLInputElement;
+            const searchResultsSection = document.getElementById('explore-search-results');
+            const searchGrid = document.getElementById('explore-search-grid');
+            const searchTitle = document.getElementById('explore-search-title');
+            const defaultContent = document.getElementById('explore-default-content');
+            const clearBtn = document.getElementById('clear-search-btn');
+            let searchDebounce: any;
+
+            const executeExploreSearch = async (query: string) => {
+                if (!query.trim()) {
+                    searchResultsSection?.classList.add('hidden');
+                    defaultContent?.classList.remove('hidden');
+                    return;
+                }
+
+                searchResultsSection?.classList.remove('hidden');
+                defaultContent?.classList.add('hidden');
+                if (searchTitle) searchTitle.textContent = `Search results for "${query}"`;
+                if (searchGrid) {
+                    searchGrid.innerHTML = `
+                        <div class="col-span-full flex items-center justify-center py-12 gap-3 opacity-60">
+                            <div class="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                            <span class="text-sm font-bold text-white">Searching Render backend...</span>
+                        </div>
+                    `;
+                }
+
+                const songs = await searchSongs(query);
+                if (searchGrid) {
+                    if (songs && songs.length > 0) {
+                        searchGrid.innerHTML = songs.map((t: any) => `
+                            <div class="track-trigger flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 group transition-all cursor-pointer border border-white/5"
+                                 data-id="${t.id}" data-title="${escapeAttr(t.title)}" data-artist="${escapeAttr(t.artist)}" data-artist-id="${t.artistId || ''}" data-artwork="${escapeAttr(t.image)}">
+                                <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                                    <img src="${t.image}" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-white/5" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${t.id}/hqdefault.jpg';" />
+                                    <div class="min-w-0">
+                                        <h4 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">${t.title}</h4>
+                                        <p class="text-xs text-muted-foreground truncate">${t.artist}</p>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all shrink-0 ml-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        searchGrid.innerHTML = `<p class="col-span-full text-center py-8 text-sm text-muted-foreground">No matching songs found. Try another query.</p>`;
+                    }
+                }
+            };
+
+            if (exploreSearchInput && !exploreSearchInput.dataset.bound) {
+                exploreSearchInput.dataset.bound = "true";
+                exploreSearchInput.addEventListener('input', (e) => {
+                    const q = (e.target as HTMLInputElement).value;
+                    clearTimeout(searchDebounce);
+                    searchDebounce = setTimeout(() => executeExploreSearch(q), 300);
+                });
+            }
+
+            if (clearBtn && !clearBtn.dataset.bound) {
+                clearBtn.dataset.bound = "true";
+                clearBtn.addEventListener('click', () => {
+                    if (exploreSearchInput) exploreSearchInput.value = '';
+                    searchResultsSection?.classList.add('hidden');
+                    defaultContent?.classList.remove('hidden');
+                });
+            }
+
+            // Check if ?focus=1 was passed in URL to auto-focus search
+            if (new URLSearchParams(window.location.search).get('focus') === '1' && exploreSearchInput) {
+                setTimeout(() => exploreSearchInput.focus(), 150);
+            }
         }
     });
 </script>

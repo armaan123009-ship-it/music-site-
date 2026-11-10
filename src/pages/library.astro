@@ -58,6 +58,7 @@ const stats = [
 
 <script>
     import { navigate } from 'astro:transitions/client';
+    import { isRoute } from '../lib/utils';
     import { getCurrentUser, onAuthStateChange } from '../lib/supabase';
     import { getLikedSongs, getUserPlaylists, createPlaylist, getActiveUser } from '../lib/supabaseDb';
 
@@ -148,7 +149,7 @@ const stats = [
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (window.location.pathname === '/library') {
+        if (isRoute('/library')) {
             const activeUser = getActiveUser();
             if (activeUser) {
                 loadLibraryData(activeUser);
@@ -171,7 +172,7 @@ const stats = [
     });
 
     window.addEventListener('reload-library-data', async () => {
-        if (window.location.pathname === '/library') {
+        if (isRoute('/library')) {
             const user = await getCurrentUser() || getActiveUser();
             if (user) loadLibraryData(user);
         }

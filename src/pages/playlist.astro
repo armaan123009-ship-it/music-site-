@@ -48,6 +48,7 @@ import { Play, ArrowLeft, MoreHorizontal, Clock, Music } from 'lucide-react';
 
 <script>
     import { navigate } from 'astro:transitions/client';
+    import { isRoute } from '../lib/utils';
     import { API_BASE } from '../lib/api';
     import { getCurrentUser } from '../lib/supabase';
     import { getUserPlaylists, getActiveUser, removeSongFromPlaylist, deletePlaylist } from '../lib/supabaseDb';
@@ -290,7 +291,7 @@ import { Play, ArrowLeft, MoreHorizontal, Clock, Music } from 'lucide-react';
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (window.location.pathname === '/playlist') {
+        if (isRoute('/playlist')) {
             loadPlaylist();
         }
     });

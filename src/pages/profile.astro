@@ -148,6 +148,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
 
 <script>
     import { navigate } from 'astro:transitions/client';
+    import { isRoute } from '../lib/utils';
     import { signOut, onAuthStateChange, getCurrentUser } from '../lib/supabase';
     import { getLikedSongs, getUserPlaylists, createPlaylist, getFollowedArtists, getActiveUser, clearActiveUser } from '../lib/supabaseDb';
 
@@ -310,7 +311,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (window.location.pathname === '/profile') {
+        if (isRoute('/profile')) {
             const activeUser = getActiveUser();
             if (activeUser) {
                 loadProfileData(activeUser);

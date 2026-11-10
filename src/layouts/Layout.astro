@@ -116,7 +116,7 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 					{showNav && <Header />}
 					
 					<!-- Scrollable Content Area -->
-					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-32">
+					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-44 xl:pb-28">
 						<slot />
 					</div>
 				</div>
@@ -235,7 +235,13 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 	/* Mobile Spicetify density & scaling */
 	@media (max-width: 640px) {
 		html {
-			font-size: 13.5px;
+			font-size: 12px;
+			-webkit-text-size-adjust: 100%;
+		}
+	}
+	@media (max-width: 380px) {
+		html {
+			font-size: 11px;
 			-webkit-text-size-adjust: 100%;
 		}
 	}

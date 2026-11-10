@@ -134,6 +134,7 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 
 <script>
 	import { fetchHome, searchSongs } from '../lib/api';
+	import { isRoute } from '../lib/utils';
 
 	const plays = ["28M plays", "1.1B plays", "401M plays", "139M plays", "92M plays", "15M plays", "310M plays", "64M plays"];
 	const albums = ["No Dogs Allowed", "Favourite Worst Nightmare", "Currents", "Purple Rain", "Self Aware", "Vibe Engine", "Retro Waves"];
@@ -291,7 +292,7 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 	}
 
 	document.addEventListener('astro:page-load', () => {
-		if (window.location.pathname === '/') {
+		if (isRoute('/')) {
 			const urlParams = new URLSearchParams(window.location.search);
 			const query = urlParams.get('q');
 			const searchInput = document.getElementById('global-search-input') as HTMLInputElement;
@@ -328,6 +329,13 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 					});
 				}
 			}
+
+			// Custom search event from Header or Explore
+			window.addEventListener('app:search', (e: any) => {
+				const q = e.detail?.query || '';
+				if (searchInput && document.activeElement !== searchInput) searchInput.value = q;
+				handleInput(q);
+			});
 
 			if (query) {
 				if (searchInput && document.activeElement !== searchInput) searchInput.value = query;

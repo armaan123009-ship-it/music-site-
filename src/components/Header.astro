@@ -2,7 +2,7 @@
 import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-react';
 ---
 
-<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/60 backdrop-blur-2xl border-b border-white/[0.02] px-4 md:px-8 py-3.5 flex flex-col gap-3">
+<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/60 backdrop-blur-2xl border-b border-white/[0.02] px-4 md:px-8 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3.5 sm:py-3.5 flex flex-col gap-3">
     <!-- Main Row -->
     <div class="flex items-center justify-between w-full gap-2">
         <!-- Logo -->
@@ -22,13 +22,8 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
 
         <!-- Right Side Actions -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- Mobile Search Icon Trigger -->
-            <button id="mobile-search-trigger" class="p-2 text-white hover:bg-white/5 rounded-full transition-all xl:hidden">
-                <Search className="w-5 h-5" />
-            </button>
-
-            <!-- Cast Icon -->
-            <button class="p-2 text-white hover:bg-white/5 rounded-full transition-all">
+            <!-- Cast Icon (Desktop & Tablet only to save mobile space) -->
+            <button class="p-2 text-white hover:bg-white/5 rounded-full transition-all hidden sm:flex items-center justify-center">
                 <Cast className="w-5 h-5 text-muted-foreground hover:text-foreground" />
             </button>
 
@@ -124,6 +119,7 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
 <script>
     import { navigate } from 'astro:transitions/client';
     import { getUserData } from '../lib/api';
+    import { isRoute, getAppHref } from '../lib/utils';
 
     function initHeader() {
         const searchInput = document.getElementById('global-search-input') as HTMLInputElement;
@@ -216,7 +212,8 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
             });
         }
 
-        // Search Input listeners
+        // Search Input listeners with debounced navigation
+        let navTimeout: any;
         const bindSearch = (input: HTMLInputElement) => {
             if (!input || input.dataset.headerBound) return;
             input.dataset.headerBound = "true";
@@ -224,29 +221,33 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
             input.addEventListener('input', (e) => {
                 const val = (e.target as HTMLInputElement).value;
                 
-                // Keep the inputs synced
+                // Keep all search inputs synced across UI
                 if (input === searchInput && mobileSearchInput) {
                     mobileSearchInput.value = val;
                 } else if (input === mobileSearchInput && searchInput) {
                     searchInput.value = val;
                 }
 
-                if (window.location.pathname !== '/') {
-                    navigate(`/?q=${encodeURIComponent(val)}`);
+                if (!isRoute('/')) {
+                    clearTimeout(navTimeout);
+                    navTimeout = setTimeout(() => {
+                        window.location.href = getAppHref(`/?q=${encodeURIComponent(val)}`);
+                    }, 400);
                 } else {
-                    // Trigger live search on index page
-                    const homeSearchInput = document.getElementById('global-search-input') as HTMLInputElement;
-                    if (homeSearchInput && homeSearchInput !== input) {
-                        homeSearchInput.value = val;
-                        // Dispatch input event for the index.astro script
-                        const event = new Event('input', { bubbles: true });
-                        homeSearchInput.dispatchEvent(event);
-                    }
+                    // Notify index page of search input
+                    window.dispatchEvent(new CustomEvent('app:search', { detail: { query: val } }));
                 }
             });
 
             input.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter') {
+                    clearTimeout(navTimeout);
+                    const val = input.value;
+                    if (!isRoute('/')) {
+                        window.location.href = getAppHref(`/?q=${encodeURIComponent(val)}`);
+                    } else {
+                        window.dispatchEvent(new CustomEvent('app:search', { detail: { query: val } }));
+                    }
                     input.blur();
                 }
             });

@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        WebView.setWebContentsDebuggingEnabled(true);
         if (this.bridge != null && this.bridge.getWebView() != null) {
             WebView webView = this.bridge.getWebView();
             WebSettings settings = webView.getSettings();
@@ -38,8 +39,10 @@ public class MainActivity extends BridgeActivity {
     public void onPause() {
         super.onPause();
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            // Keep background audio and JavaScript timers active when app is minimized or screen is locked
-            this.bridge.getWebView().resumeTimers();
+            // Keep Chromium audio decoding pipeline and JavaScript timers alive in background
+            WebView webView = this.bridge.getWebView();
+            webView.onResume();
+            webView.resumeTimers();
         }
     }
 
@@ -47,7 +50,9 @@ public class MainActivity extends BridgeActivity {
     public void onStop() {
         super.onStop();
         if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().resumeTimers();
+            WebView webView = this.bridge.getWebView();
+            webView.onResume();
+            webView.resumeTimers();
         }
     }
 

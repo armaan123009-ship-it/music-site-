@@ -106,6 +106,7 @@ import { Play, ArrowLeft, Award, Heart, Sparkles, Clock, Music } from 'lucide-re
 
 <script>
     import { navigate } from 'astro:transitions/client';
+    import { isRoute } from '../lib/utils';
     import { getCurrentUser, onAuthStateChange } from '../lib/supabase';
     import { isFollowingArtist, getActiveUser } from '../lib/supabaseDb';
     import { fetchArtistDetails, toggleFollowArtist } from '../lib/api';
@@ -309,7 +310,7 @@ import { Play, ArrowLeft, Award, Heart, Sparkles, Clock, Music } from 'lucide-re
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (window.location.pathname === '/artist') {
+        if (isRoute('/artist')) {
             loadArtistProfile();
 
             onAuthStateChange((user) => {
