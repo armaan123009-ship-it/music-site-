@@ -14,20 +14,28 @@ import androidx.core.app.NotificationCompat;
 public class MediaPlaybackService extends Service {
     private static final String CHANNEL_ID = "music_playback_channel";
     private static final int NOTIFICATION_ID = 1001;
+    private boolean isForegroundRunning = false;
+    private NotificationManager notificationManager;
 
     @Override
     public void onCreate() {
         super.onCreate();
+        notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         createNotificationChannel();
-        Notification notification = buildNotification("Playing Music", "MusicSite");
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
+        Notification notification = buildNotification("Playing Music", "MusicSite", false);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            isForegroundRunning = true;
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 
-    private Notification buildNotification(String title, String artist) {
+    private Notification buildNotification(String title, String artist, boolean isPaused) {
         Intent notificationIntent = new Intent(this, MainActivity.class);
         PendingIntent pendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent,
@@ -39,7 +47,7 @@ public class MediaPlaybackService extends Service {
             .setContentText(artist)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
-            .setOngoing(true)
+            .setOngoing(!isPaused)
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build();
@@ -47,14 +55,31 @@ public class MediaPlaybackService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && "ACTION_PAUSE".equals(intent.getAction())) {
+            if (notificationManager != null) {
+                Notification notification = buildNotification("Music Paused", "MusicSite", true);
+                notificationManager.notify(NOTIFICATION_ID, notification);
+            }
+            return START_STICKY;
+        }
+
         String title = intent != null && intent.getStringExtra("title") != null ? intent.getStringExtra("title") : "Playing Music";
         String artist = intent != null && intent.getStringExtra("artist") != null ? intent.getStringExtra("artist") : "MusicSite";
 
-        Notification notification = buildNotification(title, artist);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
+        Notification notification = buildNotification(title, artist, false);
+        if (!isForegroundRunning) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                } else {
+                    startForeground(NOTIFICATION_ID, notification);
+                }
+                isForegroundRunning = true;
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else if (notificationManager != null) {
+            notificationManager.notify(NOTIFICATION_ID, notification);
         }
 
         return START_STICKY;
@@ -68,9 +93,8 @@ public class MediaPlaybackService extends Service {
                 NotificationManager.IMPORTANCE_LOW
             );
             channel.setDescription("Keeps music playback running continuously in the background");
-            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager != null) {
-                manager.createNotificationChannel(channel);
+            if (notificationManager != null) {
+                notificationManager.createNotificationChannel(channel);
             }
         }
     }
@@ -78,5 +102,11 @@ public class MediaPlaybackService extends Service {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+
+    @Override
+    public void onDestroy() {
+        isForegroundRunning = false;
+        super.onDestroy();
     }
 }

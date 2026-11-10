@@ -26,12 +26,12 @@ public class MainActivity extends BridgeActivity {
             webView.addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface
                 public void startForegroundService(String title, String artist) {
-                    MainActivity.this.startPlaybackService(title, artist);
+                    MainActivity.this.runOnUiThread(() -> MainActivity.this.startPlaybackService(title, artist));
                 }
 
                 @android.webkit.JavascriptInterface
                 public void stopForegroundService() {
-                    MainActivity.this.stopPlaybackService();
+                    MainActivity.this.runOnUiThread(() -> MainActivity.this.stopPlaybackService());
                 }
             }, "AndroidPlaybackBridge");
         }
@@ -83,11 +83,7 @@ public class MainActivity extends BridgeActivity {
             android.content.Intent serviceIntent = new android.content.Intent(this, MediaPlaybackService.class);
             serviceIntent.putExtra("title", title);
             serviceIntent.putExtra("artist", artist);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                startForegroundService(serviceIntent);
-            } else {
-                startService(serviceIntent);
-            }
+            startService(serviceIntent);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -96,7 +92,8 @@ public class MainActivity extends BridgeActivity {
     public void stopPlaybackService() {
         try {
             android.content.Intent serviceIntent = new android.content.Intent(this, MediaPlaybackService.class);
-            stopService(serviceIntent);
+            serviceIntent.setAction("ACTION_PAUSE");
+            startService(serviceIntent);
         } catch (Exception e) {
             e.printStackTrace();
         }
