@@ -123,42 +123,54 @@ export async function removeLikedSong(userId: string, songId: string): Promise<b
  * Fetch all liked songs for a user (Supabase + local merge)
  */
 export async function getLikedSongs(userId: string): Promise<SongItem[]> {
-    if (!userId) return [];
-    const localLikes: SongItem[] = getLocalItem(`local_likes_${userId}`, []);
-
-    try {
-        const { data, error } = await supabase
-            .from('liked_songs')
-            .select('*')
-            .eq('user_id', userId)
-            .order('added_at', { ascending: false });
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-            const mapped: SongItem[] = data.map(item => ({
-                id: item.song_id || item.id,
-                title: item.title,
-                artist: item.artist,
-                thumbnail: item.thumbnail,
-                duration: item.duration,
-                addedAt: item.added_at ? new Date(item.added_at).getTime() : Date.now(),
-                ...(item.metadata || {})
-            }));
-
-            // Merge with local likes
-            const merged = [...mapped];
-            localLikes.forEach(l => {
-                if (!merged.some(m => m.id === l.id)) merged.push(l);
-            });
-
-            const sorted = merged.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
-            setLocalItem(`local_likes_${userId}`, sorted);
-            return sorted;
+    const listA: SongItem[] = userId ? getLocalItem(`local_likes_${userId}`, []) : [];
+    const listGuest: SongItem[] = getLocalItem('local_likes_guest', []);
+    
+    // Merge both sources and deduplicate
+    const map = new Map<string, SongItem>();
+    [...listA, ...listGuest].forEach(s => {
+        if (s && s.id && !map.has(s.id)) {
+            map.set(s.id, s);
         }
-    } catch (err) {
-        console.warn('Supabase getLikedSongs notice (using local storage):', err);
+    });
+
+    if (userId && userId !== 'guest' && !userId.startsWith('mobile_user_')) {
+        try {
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase timeout')), 1500));
+            const fetchPromise = supabase
+                .from('liked_songs')
+                .select('*')
+                .eq('user_id', userId)
+                .order('added_at', { ascending: false });
+
+            const res: any = await Promise.race([fetchPromise, timeoutPromise]);
+            const { data, error } = res || {};
+            if (!error && Array.isArray(data) && data.length > 0) {
+                data.forEach(item => {
+                    const songId = item.song_id || item.id;
+                    if (songId && !map.has(songId)) {
+                        map.set(songId, {
+                            id: songId,
+                            title: item.title,
+                            artist: item.artist,
+                            thumbnail: item.thumbnail,
+                            duration: item.duration,
+                            addedAt: item.added_at ? new Date(item.added_at).getTime() : Date.now(),
+                            ...(item.metadata || {})
+                        });
+                    }
+                });
+            }
+        } catch (err) {
+            // Instant local fallback
+        }
     }
 
-    return localLikes;
+    const merged = Array.from(map.values()).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+    if (userId && userId !== 'guest') {
+        setLocalItem(`local_likes_${userId}`, merged);
+    }
+    return merged;
 }
 
 /**
@@ -208,39 +220,51 @@ export const createFirestorePlaylist = createPlaylist; // Backward compatibility
  * Fetch user playlists from Supabase and local backup
  */
 export async function getUserPlaylists(userId: string): Promise<Playlist[]> {
-    if (!userId) return [];
-    const localPls: Playlist[] = getLocalItem(`local_playlists_${userId}`, []);
-
-    try {
-        const { data, error } = await supabase
-            .from('playlists')
-            .select('*')
-            .eq('user_id', userId)
-            .order('created_at', { ascending: false });
-
-        if (!error && Array.isArray(data) && data.length > 0) {
-            const mapped: Playlist[] = data.map(item => ({
-                id: item.id,
-                name: item.name,
-                description: item.description || '',
-                songs: Array.isArray(item.songs) ? item.songs : [],
-                createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now()
-            }));
-
-            const merged = [...mapped];
-            localPls.forEach(lp => {
-                if (!merged.some(m => m.id === lp.id)) merged.push(lp);
-            });
-
-            const sorted = merged.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            setLocalItem(`local_playlists_${userId}`, sorted);
-            return sorted;
+    const localPls: Playlist[] = userId ? getLocalItem(`local_playlists_${userId}`, []) : [];
+    const guestPls: Playlist[] = getLocalItem('local_playlists_guest', []);
+    
+    // Merge local playlists
+    const plMap = new Map<string, Playlist>();
+    [...localPls, ...guestPls].forEach(p => {
+        if (p && p.id && !plMap.has(p.id)) {
+            plMap.set(p.id, p);
         }
-    } catch (err) {
-        console.warn('Supabase getUserPlaylists notice:', err);
+    });
+
+    if (userId && userId !== 'guest' && !userId.startsWith('mobile_user_')) {
+        try {
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Supabase timeout')), 1500));
+            const fetchPromise = supabase
+                .from('playlists')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false });
+
+            const res: any = await Promise.race([fetchPromise, timeoutPromise]);
+            const { data, error } = res || {};
+            if (!error && Array.isArray(data) && data.length > 0) {
+                data.forEach(item => {
+                    if (item && item.id && !plMap.has(item.id)) {
+                        plMap.set(item.id, {
+                            id: item.id,
+                            name: item.name,
+                            description: item.description || '',
+                            songs: Array.isArray(item.songs) ? item.songs : [],
+                            createdAt: item.created_at ? new Date(item.created_at).getTime() : Date.now()
+                        });
+                    }
+                });
+            }
+        } catch (err) {
+            // Instant local fallback
+        }
     }
 
-    return localPls;
+    const merged = Array.from(plMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    if (userId && userId !== 'guest') {
+        setLocalItem(`local_playlists_${userId}`, merged);
+    }
+    return merged;
 }
 
 /**
@@ -472,11 +496,14 @@ export async function syncUserProfile(user: any): Promise<UserSecurityProfile> {
 export function getActiveUser(): UserSecurityProfile | null {
     if (typeof window === 'undefined') return null;
     try {
+        if (localStorage.getItem('user_signed_out') === 'true') {
+            return null;
+        }
         let uid = localStorage.getItem('active_user_uid');
         if (!uid) {
             const isCapacitor = (window as any).Capacitor || window.location.protocol === 'capacitor:' || window.location.origin.includes('capacitor');
             if (isCapacitor) {
-                // Auto-create verified user session on Android APK so Library & Profile work immediately
+                // Auto-create verified user session on Android APK only on first run
                 uid = 'mobile_user_armaan';
                 const defaultProfile: UserSecurityProfile = {
                     uid,
@@ -506,8 +533,21 @@ export function getActiveUser(): UserSecurityProfile | null {
 export function clearActiveUser() {
     if (typeof window === 'undefined') return;
     try {
+        localStorage.setItem('user_signed_out', 'true');
         localStorage.removeItem('active_user_uid');
         localStorage.removeItem('supabase_auth_token');
+    } catch {}
+}
+
+/**
+ * Explicitly set active user session and clear sign-out flag
+ */
+export function setActiveUser(profile: UserSecurityProfile) {
+    if (typeof window === 'undefined' || !profile) return;
+    try {
+        localStorage.removeItem('user_signed_out');
+        localStorage.setItem('active_user_uid', profile.uid);
+        localStorage.setItem(`user_profile_${profile.uid}`, JSON.stringify(profile));
     } catch {}
 }
 

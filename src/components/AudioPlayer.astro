@@ -448,18 +448,40 @@ import {
                 </div>
             </div>
 
-            <!-- Mobile Controls (Download + Play/Pause + Next) -->
-            <div class="flex items-center gap-2 md:hidden shrink-0 z-10">
+            <!-- Mobile Controls (Like + Playlist + Play/Pause + Next) -->
+            <div class="flex items-center gap-1 md:hidden shrink-0 z-10">
                 <button
-                    id="mobile-mini-download"
-                    class="p-2 text-white/70 hover:text-white cursor-pointer"
-                    title="Download song"
+                    id="mobile-mini-like"
+                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-125 transition-transform"
+                    title="Like song"
                 >
-                    <Download className="w-5.5 h-5.5 text-white" />
+                    <svg
+                        id="mobile-mini-like-icon"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="transition-all"
+                        ><path
+                            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                        ></path></svg
+                    >
+                </button>
+                <button
+                    id="mobile-mini-playlist"
+                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-110 transition-transform"
+                    title="Add to playlist"
+                >
+                    <ListMusic className="w-5 h-5 text-white" />
                 </button>
                 <button
                     id="mobile-mini-play-pause"
-                    class="p-2 text-white transition-all cursor-pointer"
+                    class="p-2 text-white transition-all cursor-pointer active:scale-95"
                 >
                     <Play
                         id="mobile-play-icon"
@@ -472,9 +494,9 @@ import {
                 </button>
                 <button
                     id="mobile-mini-next"
-                    class="p-2 text-white cursor-pointer"
+                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-110 transition-transform"
                 >
-                    <SkipForward className="w-6 h-6 fill-current text-white" />
+                    <SkipForward className="w-5 h-5 fill-current text-white" />
                 </button>
             </div>
 
@@ -582,6 +604,7 @@ import {
     <!-- Add to Playlist Modal -->
     <div
         id="add-to-playlist-modal"
+        transition:persist="add-to-playlist-modal"
         class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4"
     >
         <div class="bg-card border border-white/10 w-full max-w-sm rounded-3xl p-6 space-y-5 shadow-2xl">
@@ -946,7 +969,7 @@ import {
         }
     }
 
-    async function resolveStreamClientSide(trackId: string, timeoutMs: number = 1000): Promise<{ streamUrl: string; proxyUrl: string } | null> {
+    async function resolveStreamClientSide(trackId: string, timeoutMs: number = 3500): Promise<{ streamUrl: string; proxyUrl: string } | null> {
         console.log(`[Client Resolver] Resolving stream for ${trackId} in parallel (timeout: ${timeoutMs}ms)...`);
 
         const pipedInstances = [
@@ -1014,7 +1037,7 @@ import {
             );
         });
 
-        // 3. Cobalt candidates (both v10 and v7 schemas in parallel)
+        // 3. Cobalt candidates (both v10 and v7 schemas in parallel, rejecting broken /tunnel URLs)
         cobaltInstances.forEach(instance => {
             const target = instance.endsWith("/") ? instance : `${instance}/`;
             
@@ -1030,17 +1053,17 @@ import {
                         url: `https://www.youtube.com/watch?v=${trackId}`,
                         downloadMode: "audio",
                         audioFormat: "mp3",
-                        alwaysProxy: true
+                        alwaysProxy: false
                     })
                 }, timeoutMs)
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
                         const sUrl = data.url || data.picker;
-                        if (sUrl) {
+                        if (sUrl && !sUrl.includes("/tunnel")) {
                             return { streamUrl: sUrl, proxyUrl: sUrl };
                         }
-                        throw new Error("No stream URL");
+                        throw new Error("No valid direct stream URL");
                     })
             );
 
@@ -1056,17 +1079,17 @@ import {
                         url: `https://www.youtube.com/watch?v=${trackId}`,
                         audioOnly: true,
                         aFormat: "mp3",
-                        alwaysProxy: true
+                        alwaysProxy: false
                     })
                 }, timeoutMs)
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
                         const sUrl = data.url || data.picker;
-                        if (sUrl) {
+                        if (sUrl && !sUrl.includes("/tunnel")) {
                             return { streamUrl: sUrl, proxyUrl: sUrl };
                         }
-                        throw new Error("No stream URL");
+                        throw new Error("No valid direct stream URL");
                     })
             );
         });
@@ -1128,14 +1151,14 @@ import {
                         url: `https://www.youtube.com/watch?v=${trackId}`,
                         downloadMode: "audio",
                         audioFormat: "mp3",
-                        alwaysProxy: true
+                        alwaysProxy: false
                     })
                 }, timeoutMs)
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
                         const sUrl = data.url || data.picker;
-                        if (sUrl) return sUrl;
+                        if (sUrl && !sUrl.includes("/tunnel")) return sUrl;
                         throw new Error("No stream URL");
                     })
             );
@@ -1152,14 +1175,14 @@ import {
                         url: `https://www.youtube.com/watch?v=${trackId}`,
                         audioOnly: true,
                         aFormat: "mp3",
-                        alwaysProxy: true
+                        alwaysProxy: false
                     })
                 }, timeoutMs)
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
                         const sUrl = data.url || data.picker;
-                        if (sUrl) return sUrl;
+                        if (sUrl && !sUrl.includes("/tunnel")) return sUrl;
                         throw new Error("No stream URL");
                     })
             );
@@ -1641,14 +1664,14 @@ import {
                                 url: `https://www.youtube.com/watch?v=${track.id}`,
                                 downloadMode: "audio",
                                 audioFormat: "mp3",
-                                alwaysProxy: true
+                                alwaysProxy: false
                             }),
                         },
                     );
                     if (cobaltRes.ok) {
                         const cobaltData = await cobaltRes.json();
                         const sUrl = cobaltData.url || cobaltData.picker;
-                        if (sUrl) {
+                        if (sUrl && !sUrl.includes("/tunnel")) {
                             state.streamUrlCache[track.id] = {
                                 streamUrl: sUrl,
                                 proxyUrl: sUrl,
@@ -1795,12 +1818,10 @@ import {
                 return;
             }
 
-            // Set silent data URI to keep background context warm during the async fetch on local dev
-            audio.src = SILENT_DATA_URI;
+            // Stop previous embed and pause audio cleanly while preparing new track
             stopYoutubeEmbed();
             try {
-                audio.load();
-                audio.play().catch(() => {});
+                audio.pause();
             } catch (e) {}
 
             let streamUrl = null;
@@ -1830,7 +1851,7 @@ import {
                             }
                             throw new Error("Backend resolve failed");
                         }),
-                        resolveStreamClientSide(track.id).then((resolved) => {
+                        resolveStreamClientSide(track.id, 3500).then((resolved) => {
                             if (resolved) return resolved;
                             throw new Error("Client resolve failed");
                         })
@@ -1862,8 +1883,7 @@ import {
                 try {
                     let currentPlayUrl = "";
                     if (playbackAttempts === 0) {
-                        // On production, try direct stream URL first (since it is a fast proxied Invidious/Cobalt stream).
-                        // On localhost, try backend proxy first.
+                        // Try direct stream URL or proxy
                         currentPlayUrl = !isLocalhost ? (streamUrl || proxyUrl || "") : (proxyUrl || streamUrl || "");
                         console.log(`[Playback] Attempt 1: ${!isLocalhost ? "Playing direct stream" : "Playing through /play endpoint"}: ${currentPlayUrl}`);
                     } else if (playbackAttempts === 1) {
@@ -1871,7 +1891,7 @@ import {
                         console.log(`[Playback] Attempt 2: ${!isLocalhost ? "Playing through /play endpoint fallback" : "Playing direct stream fallback"}: ${currentPlayUrl}`);
                     } else if (playbackAttempts === 2) {
                         console.log(`[Playback] Attempt 3: Resolving client-side fallback...`);
-                        const resolved = await resolveStreamClientSide(track.id, 2000);
+                        const resolved = await resolveStreamClientSide(track.id, 4000);
                         if (resolved) {
                             streamUrl = resolved.streamUrl;
                             proxyUrl = resolved.proxyUrl;
@@ -1913,7 +1933,7 @@ import {
                     }
                     console.warn(`[Playback] Attempt ${playbackAttempts + 1} failed:`, err);
                     playbackAttempts++;
-                    if (playbackAttempts <= 1) {
+                    if (playbackAttempts <= 2) {
                         await attemptPlayback();
                     } else {
                         console.log("[Playback] Transitioning to YouTube Embed Player for instant playback...");
@@ -1933,7 +1953,7 @@ import {
                 }
                 console.warn("[Playback] Browser triggered audio.onerror");
                 playbackAttempts++;
-                if (playbackAttempts <= 1) {
+                if (playbackAttempts <= 2) {
                     await attemptPlayback();
                 } else {
                     console.log("[Playback] Transitioning to YouTube Embed Player for instant playback...");
@@ -1971,6 +1991,7 @@ import {
     function updateLikeUI(songId: string) {
         const likeIcon = miniLikeIcon();
         const likeBtn = miniLikeBtn();
+        const mobileLikeIcon = document.getElementById("mobile-mini-like-icon");
         const immLikeIcon = document.getElementById("immersive-like-icon");
         const immLikeBtn = document.getElementById("immersive-like-btn");
         
@@ -1983,18 +2004,22 @@ import {
         if (isLiked) {
             likeIcon?.classList.add("fill-red-500", "text-red-500");
             likeIcon?.setAttribute("fill", "#ef4444");
+            mobileLikeIcon?.classList.add("fill-red-500", "text-red-500");
+            mobileLikeIcon?.setAttribute("fill", "#ef4444");
             immLikeIcon?.classList.add("fill-red-500", "text-red-500");
             immLikeIcon?.setAttribute("fill", "#ef4444");
         } else {
             likeIcon?.classList.remove("fill-red-500", "text-red-500", "fill-primary", "text-primary");
             likeIcon?.setAttribute("fill", "none");
+            mobileLikeIcon?.classList.remove("fill-red-500", "text-red-500", "fill-primary", "text-primary");
+            mobileLikeIcon?.setAttribute("fill", "none");
             immLikeIcon?.classList.remove("fill-red-500", "text-red-500", "fill-primary", "text-primary");
             immLikeIcon?.setAttribute("fill", "none");
         }
     }
 
     async function handleLikeToggle(e: Event) {
-        e.stopPropagation();
+        if (e && e.stopPropagation) e.stopPropagation();
         if (state.currentIndex === -1 || !state.currentQueue[state.currentIndex]) return;
         const currentTrack = state.currentQueue[state.currentIndex];
         
@@ -2015,18 +2040,16 @@ import {
             updateLikeUI(currentTrack.id);
             if (user) {
                 await removeLikedSong(user.uid, currentTrack.id);
-            } else {
-                localStorage.setItem('local_likes_guest', JSON.stringify(state.currentUser.liked_songs));
             }
+            localStorage.setItem('local_likes_guest', JSON.stringify(state.currentUser.liked_songs));
             showToast("Removed from Liked Songs");
         } else {
             state.currentUser.liked_songs.unshift(currentTrack);
             updateLikeUI(currentTrack.id);
             if (user) {
                 await saveLikedSong(user.uid, currentTrack);
-            } else {
-                localStorage.setItem('local_likes_guest', JSON.stringify(state.currentUser.liked_songs));
             }
+            localStorage.setItem('local_likes_guest', JSON.stringify(state.currentUser.liked_songs));
             showToast("Saved to Liked Songs ❤️");
         }
 
@@ -2809,6 +2832,10 @@ import {
 
         // HTML5 Audio element listeners
         audio.onended = () => {
+            if (!audio.src || audio.src.startsWith('data:') || audio.src === SILENT_DATA_URI || (audio.duration && audio.duration < 2)) {
+                console.log("[Playback] Ignoring premature onended on non-track audio.");
+                return;
+            }
             if (state.repeatMode === "one") {
                 audio.currentTime = 0;
                 audio.play().catch((e) => console.warn("[Playback] Repeat play interrupted:", e));
@@ -2819,10 +2846,23 @@ import {
         audio.onplay = () => {
             syncPlayPauseUI(true);
             requestWakeLock();
+            if (typeof (window as any).AndroidPlaybackBridge !== 'undefined') {
+                try {
+                    const cur = state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null;
+                    const title = cur ? cur.title : "Playing Music";
+                    const artist = cur ? (cur.artist || "MusicSite") : "MusicSite";
+                    (window as any).AndroidPlaybackBridge.startForegroundService(title, artist);
+                } catch(e) {}
+            }
         };
         audio.onpause = () => {
             syncPlayPauseUI(false);
             releaseWakeLock();
+            if (typeof (window as any).AndroidPlaybackBridge !== 'undefined') {
+                try {
+                    (window as any).AndroidPlaybackBridge.stopForegroundService();
+                } catch(e) {}
+            }
         };
         audio.ontimeupdate = () => {
             if (state.isDraggingProgress) return;
@@ -3000,7 +3040,7 @@ import {
         // Next and Prev binding
         const bindControl = (
             id: string,
-            action: () => void,
+            action: (e?: Event) => void,
             stopEvent: boolean = false,
         ) => {
             const btn = document.getElementById(id);
@@ -3008,7 +3048,7 @@ import {
                 btn.dataset.bound = "true";
                 btn.addEventListener("click", (e) => {
                     if (stopEvent) e.stopPropagation();
-                    action();
+                    action(e);
                 });
             }
         };
@@ -3035,26 +3075,25 @@ import {
         // Likes
         bindControl("mini-like-btn", handleLikeToggle as any);
         bindControl("immersive-like-btn", handleLikeToggle as any);
+        bindControl("mobile-mini-like", handleLikeToggle as any, true);
 
-        // Playlist modal bindings
-        const playlistModal = document.getElementById("add-to-playlist-modal");
-        const closePlaylistModalBtn = document.getElementById("close-playlist-modal-btn");
-        const modalCreatePlaylistBtn = document.getElementById("modal-create-playlist-btn");
-        const modalPlaylistsList = document.getElementById("modal-playlists-list");
+        // Playlist modal dynamic getters
+        const playlistModal = () => document.getElementById("add-to-playlist-modal");
+        const modalPlaylistsList = () => document.getElementById("modal-playlists-list");
 
-        const openAddToPlaylistModal = async () => {
-            if (state.currentIndex === -1 || !state.currentQueue[state.currentIndex]) {
-                showToast("Play a song first to add it to a playlist!");
+        const openAddToPlaylistModal = async (customTrack?: any) => {
+            const track = customTrack || (state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null);
+            if (!track) {
+                showToast("Select or play a song first to add it to a playlist!");
                 return;
             }
-            const track = state.currentQueue[state.currentIndex];
-            if (playlistModal) playlistModal.classList.remove("hidden");
+            const modal = playlistModal();
+            if (modal) modal.classList.remove("hidden");
 
             const user = await getCurrentUser() || getActiveUser();
-            let playlists: any[] = [];
-            if (user) {
-                playlists = await getUserPlaylists(user.uid);
-            } else {
+            const userId = user ? user.uid : 'guest';
+            let playlists: any[] = await getUserPlaylists(userId);
+            if (playlists.length === 0) {
                 for (let i = 0; i < localStorage.length; i++) {
                     const key = localStorage.key(i);
                     if (key && key.startsWith('local_playlists_')) {
@@ -3066,11 +3105,12 @@ import {
                 }
             }
 
-            if (modalPlaylistsList) {
+            const listEl = modalPlaylistsList();
+            if (listEl) {
                 if (playlists.length === 0) {
-                    modalPlaylistsList.innerHTML = '<p class="text-xs text-muted-foreground p-3">No playlists yet. Tap "+ Create New Playlist" above!</p>';
+                    listEl.innerHTML = '<p class="text-xs text-muted-foreground p-3">No playlists yet. Tap "+ Create New Playlist" above!</p>';
                 } else {
-                    modalPlaylistsList.innerHTML = playlists.map((pl: any) => {
+                    listEl.innerHTML = playlists.map((pl: any) => {
                         const hasSong = Array.isArray(pl.songs) && pl.songs.some((s: any) => s.id === track.id);
                         return `
                             <button class="playlist-modal-item w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-left transition-all cursor-pointer group" data-playlist-id="${pl.id}">
@@ -3085,12 +3125,12 @@ import {
                         `;
                     }).join('');
 
-                    modalPlaylistsList.querySelectorAll('.playlist-modal-item').forEach(item => {
+                    listEl.querySelectorAll('.playlist-modal-item').forEach(item => {
                         item.addEventListener('click', async () => {
                             const plId = (item as HTMLElement).dataset.playlistId;
                             if (plId) {
-                                const userId = user ? user.uid : 'guest';
-                                await addSongToPlaylist(userId, plId, {
+                                const uId = user ? user.uid : 'guest';
+                                await addSongToPlaylist(uId, plId, {
                                     id: track.id,
                                     title: track.title,
                                     artist: track.artist,
@@ -3100,7 +3140,8 @@ import {
                                     duration: track.duration
                                 });
                                 showToast(`Added to playlist! 🎵`);
-                                if (playlistModal) playlistModal.classList.add("hidden");
+                                const curModal = playlistModal();
+                                if (curModal) curModal.classList.add("hidden");
                                 window.dispatchEvent(new CustomEvent('reload-library-data'));
                             }
                         });
@@ -3109,53 +3150,46 @@ import {
             }
         };
 
-        bindControl("mini-playlist-btn", (e: Event) => {
-            e.stopPropagation();
-            openAddToPlaylistModal();
-        });
-        bindControl("immersive-playlist-btn", (e: Event) => {
-            e.stopPropagation();
-            openAddToPlaylistModal();
-        });
+        bindControl("mini-playlist-btn", () => openAddToPlaylistModal(), true);
+        bindControl("mobile-mini-playlist", () => openAddToPlaylistModal(), true);
+        bindControl("immersive-playlist-btn", () => openAddToPlaylistModal(), true);
 
-        if (closePlaylistModalBtn && !closePlaylistModalBtn.dataset.bound) {
-            closePlaylistModalBtn.dataset.bound = "true";
-            closePlaylistModalBtn.addEventListener('click', () => {
-                if (playlistModal) playlistModal.classList.add("hidden");
-            });
-        }
+        (window as any).openAddToPlaylistModal = openAddToPlaylistModal;
 
-        if (playlistModal && !playlistModal.dataset.bound) {
-            playlistModal.dataset.bound = "true";
-            playlistModal.addEventListener('click', (e) => {
-                if (e.target === playlistModal) {
-                    playlistModal.classList.add("hidden");
+        // Document-level delegation for modal close & creation
+        if (!(window as any).__playlistModalDelegated) {
+            (window as any).__playlistModalDelegated = true;
+            document.addEventListener('click', async (e) => {
+                const target = e.target as HTMLElement;
+                if (!target) return;
+
+                if (target.closest("#close-playlist-modal-btn") || target.id === "add-to-playlist-modal") {
+                    const modal = playlistModal();
+                    if (modal) modal.classList.add("hidden");
                 }
-            });
-        }
 
-        if (modalCreatePlaylistBtn && !modalCreatePlaylistBtn.dataset.bound) {
-            modalCreatePlaylistBtn.dataset.bound = "true";
-            modalCreatePlaylistBtn.addEventListener('click', async () => {
-                const name = prompt("Enter new playlist name:", "My Awesome Mix");
-                if (name && name.trim()) {
-                    const user = await getCurrentUser() || getActiveUser();
-                    const userId = user ? user.uid : 'guest';
-                    const newPl = await createPlaylist(userId, name.trim());
-                    if (newPl && state.currentIndex !== -1 && state.currentQueue[state.currentIndex]) {
-                        const track = state.currentQueue[state.currentIndex];
-                        await addSongToPlaylist(userId, newPl.id, {
-                            id: track.id,
-                            title: track.title,
-                            artist: track.artist,
-                            artistId: track.artistId,
-                            thumbnail: track.image || track.artwork,
-                            image: track.image || track.artwork,
-                            duration: track.duration
-                        });
-                        showToast(`Created & added to "${name.trim()}"! 🎵`);
-                        if (playlistModal) playlistModal.classList.add("hidden");
-                        window.dispatchEvent(new CustomEvent('reload-library-data'));
+                if (target.closest("#modal-create-playlist-btn")) {
+                    const name = prompt("Enter new playlist name:", "My Awesome Mix");
+                    if (name && name.trim()) {
+                        const user = await getCurrentUser() || getActiveUser();
+                        const userId = user ? user.uid : 'guest';
+                        const newPl = await createPlaylist(userId, name.trim());
+                        if (newPl && state.currentIndex !== -1 && state.currentQueue[state.currentIndex]) {
+                            const track = state.currentQueue[state.currentIndex];
+                            await addSongToPlaylist(userId, newPl.id, {
+                                id: track.id,
+                                title: track.title,
+                                artist: track.artist,
+                                artistId: track.artistId,
+                                thumbnail: track.image || track.artwork,
+                                image: track.image || track.artwork,
+                                duration: track.duration
+                            });
+                            showToast(`Created & added to "${name.trim()}"! 🎵`);
+                            const curModal = playlistModal();
+                            if (curModal) curModal.classList.add("hidden");
+                            window.dispatchEvent(new CustomEvent('reload-library-data'));
+                        }
                     }
                 }
             });

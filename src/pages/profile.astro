@@ -148,7 +148,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
 
 <script>
     import { navigate } from 'astro:transitions/client';
-    import { isRoute } from '../lib/utils';
+    import { isRoute, getAppHref } from '../lib/utils';
     import { signOut, onAuthStateChange, getCurrentUser } from '../lib/supabase';
     import { getLikedSongs, getUserPlaylists, createPlaylist, getFollowedArtists, getActiveUser, clearActiveUser } from '../lib/supabaseDb';
 
@@ -321,11 +321,11 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
                 if (user) {
                     loadProfileData(user);
                 } else if (!getActiveUser()) {
-                    navigate('/login');
+                    window.location.href = getAppHref('/login');
                 }
             }).catch(() => {
                 if (!getActiveUser()) {
-                    navigate('/login');
+                    window.location.href = getAppHref('/login');
                 }
             });
 
@@ -333,7 +333,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
                 if (user) {
                     loadProfileData(user);
                 } else if (!getActiveUser()) {
-                    navigate('/login');
+                    window.location.href = getAppHref('/login');
                 }
             });
 
@@ -345,7 +345,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
                         await signOut();
                     } catch {}
                     clearActiveUser();
-                    navigate('/login');
+                    window.location.href = getAppHref('/login');
                 });
             }
 

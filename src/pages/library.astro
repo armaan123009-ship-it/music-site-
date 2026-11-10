@@ -58,7 +58,7 @@ const stats = [
 
 <script>
     import { navigate } from 'astro:transitions/client';
-    import { isRoute } from '../lib/utils';
+    import { isRoute, getAppHref } from '../lib/utils';
     import { getCurrentUser, onAuthStateChange } from '../lib/supabase';
     import { getLikedSongs, getUserPlaylists, createPlaylist, getActiveUser } from '../lib/supabaseDb';
 
@@ -148,33 +148,40 @@ const stats = [
         }
     }
 
+    function initLibrary() {
+        const activeUser = getActiveUser();
+        if (activeUser) {
+            loadLibraryData(activeUser);
+        } else {
+            loadLibraryData({ uid: 'guest', displayName: 'Guest' });
+        }
+        getCurrentUser().then(user => {
+            if (user) {
+                loadLibraryData(user);
+            } else if (!getActiveUser() && localStorage.getItem('user_signed_out') === 'true') {
+                window.location.href = getAppHref('/login');
+            }
+        });
+        onAuthStateChange((user) => {
+            if (user) {
+                loadLibraryData(user);
+            } else if (!getActiveUser() && localStorage.getItem('user_signed_out') === 'true') {
+                window.location.href = getAppHref('/login');
+            }
+        });
+    }
+
+    // Run immediately and also on page-load
+    initLibrary();
+
     document.addEventListener('astro:page-load', () => {
         if (isRoute('/library')) {
-            const activeUser = getActiveUser();
-            if (activeUser) {
-                loadLibraryData(activeUser);
-            }
-            getCurrentUser().then(user => {
-                if (user) {
-                    loadLibraryData(user);
-                } else if (!getActiveUser()) {
-                    navigate('/login');
-                }
-            });
-            onAuthStateChange((user) => {
-                if (user) {
-                    loadLibraryData(user);
-                } else if (!getActiveUser()) {
-                    navigate('/login');
-                }
-            });
+            initLibrary();
         }
     });
 
     window.addEventListener('reload-library-data', async () => {
-        if (isRoute('/library')) {
-            const user = await getCurrentUser() || getActiveUser();
-            if (user) loadLibraryData(user);
-        }
+        const user = await getCurrentUser() || getActiveUser() || { uid: 'guest', displayName: 'Guest' };
+        loadLibraryData(user);
     });
 </script>

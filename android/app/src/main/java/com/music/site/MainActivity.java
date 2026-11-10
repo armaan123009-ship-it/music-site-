@@ -22,6 +22,18 @@ public class MainActivity extends BridgeActivity {
             settings.setDomStorageEnabled(true);
             settings.setDatabaseEnabled(true);
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+
+            webView.addJavascriptInterface(new Object() {
+                @android.webkit.JavascriptInterface
+                public void startForegroundService(String title, String artist) {
+                    MainActivity.this.startPlaybackService(title, artist);
+                }
+
+                @android.webkit.JavascriptInterface
+                public void stopForegroundService() {
+                    MainActivity.this.stopPlaybackService();
+                }
+            }, "AndroidPlaybackBridge");
         }
         
         try {
@@ -53,6 +65,40 @@ public class MainActivity extends BridgeActivity {
             WebView webView = this.bridge.getWebView();
             webView.onResume();
             webView.resumeTimers();
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus && this.bridge != null && this.bridge.getWebView() != null) {
+            WebView webView = this.bridge.getWebView();
+            webView.onResume();
+            webView.resumeTimers();
+        }
+    }
+
+    public void startPlaybackService(String title, String artist) {
+        try {
+            android.content.Intent serviceIntent = new android.content.Intent(this, MediaPlaybackService.class);
+            serviceIntent.putExtra("title", title);
+            serviceIntent.putExtra("artist", artist);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent);
+            } else {
+                startService(serviceIntent);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void stopPlaybackService() {
+        try {
+            android.content.Intent serviceIntent = new android.content.Intent(this, MediaPlaybackService.class);
+            stopService(serviceIntent);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 

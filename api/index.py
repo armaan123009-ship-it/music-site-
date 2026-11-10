@@ -104,6 +104,7 @@ cookies_path = os.path.join(base_dir, 'cookies.txt')
 
 app = Flask(__name__, static_folder=dist_folder, static_url_path='/_static')
 app.secret_key = os.environ.get('SECRET_KEY', 'premium-music-secret-key-12345')
+CORS(app, supports_credentials=True)
 
 # Production cookie settings for cross-origin authentication
 if os.environ.get('FLASK_ENV') == 'production' or os.environ.get('RENDER') or os.environ.get('DATABASE_URL') or os.environ.get('VERCEL'):
@@ -111,6 +112,17 @@ if os.environ.get('FLASK_ENV') == 'production' or os.environ.get('RENDER') or os
         SESSION_COOKIE_SAMESITE='None',
         SESSION_COOKIE_SECURE=True
     )
+
+@app.before_request
+def handle_preflight():
+    if request.method == "OPTIONS":
+        res = Response()
+        origin = request.headers.get('Origin')
+        res.headers['Access-Control-Allow-Origin'] = origin if origin else '*'
+        res.headers['Access-Control-Allow-Credentials'] = 'true'
+        res.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, Range, X-Requested-With'
+        res.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+        return res
 
 # Robust CORS handler that supports credentials safely across all environments
 @app.after_request
@@ -731,8 +743,8 @@ def extract_stream_url(video_id):
         'ignoreerrors': True,
         'cachedir': False,
         'noconfig': True,
-        'socket_timeout': 2,
-        'extractor_args': {'youtube': {'client': ['android']}}
+        'socket_timeout': 10,
+        'extractor_args': {'youtube': {'client': ['ios', 'mweb', 'android', 'tvhtml5']}}
     }
     if os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0:
         try:
@@ -753,7 +765,7 @@ def extract_stream_url(video_id):
     return None
 
 def extract_stream_url_fast(video_id):
-    """Fast yt-dlp extraction: android client only, single attempt. Used in /play for speed."""
+    """Fast yt-dlp extraction with multi-client support. Used in /play for speed & resilience."""
     if IS_VERCEL_ENV:
         return None
     ydl_opts = {
@@ -764,9 +776,17 @@ def extract_stream_url_fast(video_id):
         'ignoreerrors': True,
         'cachedir': False,
         'noconfig': True,
-        'socket_timeout': 5,
-        'extractor_args': {'youtube': {'client': ['android']}}
+        'socket_timeout': 10,
+        'extractor_args': {'youtube': {'client': ['ios', 'mweb', 'android', 'tvhtml5']}}
     }
+    if os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0:
+        try:
+            with open(cookies_path, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+                if '# Netscape' in content or 'domain' in content:
+                    ydl_opts['cookiefile'] = cookies_path
+        except: pass
+
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(f"https://www.youtube.com/watch?v={video_id}", download=False)
@@ -819,19 +839,23 @@ def fetch_dynamic_cobalt_instances():
 def check_cobalt_instance(instance, headers, video_id):
     url = f"https://www.youtube.com/watch?v={video_id}"
     schemas = [
-        # Schema v10
+        # Schema v10 direct
+        {"url": url, "downloadMode": "audio", "audioFormat": "mp3", "alwaysProxy": False},
+        # Schema v10 proxy
         {"url": url, "downloadMode": "audio", "audioFormat": "mp3", "alwaysProxy": True},
-        # Schema v7
+        # Schema v7 direct
+        {"url": url, "audioOnly": True, "aFormat": "mp3", "alwaysProxy": False},
+        # Schema v7 proxy
         {"url": url, "audioOnly": True, "aFormat": "mp3", "alwaysProxy": True}
     ]
     target = instance.rstrip('/') + '/'
     for schema in schemas:
         try:
-            r = requests.post(target, headers=headers, json=schema, timeout=2.0)
+            r = requests.post(target, headers=headers, json=schema, timeout=2.5)
             if r.status_code == 200:
                 res_data = r.json()
                 stream_url = res_data.get("url") or res_data.get("picker")
-                if stream_url:
+                if stream_url and "/tunnel" not in stream_url:
                     return instance, stream_url
         except Exception:
             pass
@@ -1085,15 +1109,15 @@ def resolve_direct_url(video_id):
     print(f"[Direct Resolver] Resolving durable URL for {video_id}...")
 
     resolvers = [
+        ("yt-dlp", extract_stream_url_fast),
         ("Invidious", fetch_invidious_stream_url),
         ("Piped", fetch_piped_stream_url),
-        ("yt-dlp", extract_stream_url_fast),
     ]
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=len(resolvers)) as executor:
         future_to_name = {executor.submit(func, video_id): name for name, func in resolvers}
         try:
-            for future in concurrent.futures.as_completed(future_to_name, timeout=4.5):
+            for future in concurrent.futures.as_completed(future_to_name, timeout=12.0):
                 name = future_to_name[future]
                 try:
                     res = future.result()
@@ -1106,6 +1130,14 @@ def resolve_direct_url(video_id):
                     print(f"[Direct Resolver] {name} exception: {e}")
         except concurrent.futures.TimeoutError:
             print("[Direct Resolver] as_completed loop timed out")
+
+    # Fallback to general yt-dlp
+    try:
+        ydl_res = extract_stream_url(video_id)
+        if ydl_res and "/tunnel" not in ydl_res:
+            return ydl_res
+    except Exception:
+        pass
 
     # Last resort: try Cobalt but only accept non-tunnel redirect URLs
     try:
@@ -1127,7 +1159,7 @@ def stream(video_id):
         # Point proxy_url to the unified /play endpoint instead
         play_url = f"/play/{video_id}"
         # Also resolve a direct URL for client-side fallback
-        url = resolve_stream_url(video_id)
+        url = resolve_direct_url(video_id) or resolve_stream_url(video_id)
         if not url:
             url = play_url  # fallback to play endpoint
         return jsonify({
@@ -1146,11 +1178,12 @@ def play(video_id):
 
     # 1. Check cache first (fast path)
     stream_url = get_cached_stream_url(video_id)
-    if not stream_url:
-        # 2. Use the parallel resolver – this caches internally via set_cached_stream_url
-        stream_url = resolve_stream_url(video_id)
+    if not stream_url or "/tunnel" in stream_url:
+        # 2. Use direct resolver to guarantee fetchable URL for proxying
+        stream_url = resolve_direct_url(video_id) or resolve_stream_url(video_id)
         if not stream_url:
             return "Could not resolve a playable audio stream", 503
+        set_cached_stream_url(video_id, stream_url)
 
     # 3. Forward request to resolved URL, passing Range header if present
     headers = {"User-Agent": ua}
@@ -1163,9 +1196,10 @@ def play(video_id):
             # If the cached URL expired, purge and retry once
             if video_id in stream_cache:
                 del stream_cache[video_id]
-            stream_url = resolve_stream_url(video_id)
+            stream_url = resolve_direct_url(video_id) or resolve_stream_url(video_id)
             if not stream_url:
                 return "Stream expired", 503
+            set_cached_stream_url(video_id, stream_url)
             r = requests.get(stream_url, headers=headers, stream=True, timeout=12.0)
     except Exception as e:
         return f"Proxy error: {e}", 500

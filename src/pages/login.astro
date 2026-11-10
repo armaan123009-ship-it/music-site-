@@ -31,6 +31,10 @@ import { Music, ArrowLeft, ShieldCheck } from 'lucide-react';
                     <span id="google-btn-text" class="text-base font-bold tracking-tight">Continue with Google</span>
                 </button>
 
+                <button id="guest-btn" type="button" class="w-full py-3.5 bg-white/5 hover:bg-white/10 text-white font-bold rounded-2xl transition-all border border-white/10 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]">
+                    <span>Continue as Guest</span>
+                </button>
+
                 <div id="notice-msg" class="hidden text-xs text-primary bg-primary/10 p-3 rounded-2xl border border-primary/20 text-center font-medium"></div>
             </div>
 
@@ -46,37 +50,45 @@ import { Music, ArrowLeft, ShieldCheck } from 'lucide-react';
 </Layout>
 
 <script>
-    import { navigate } from 'astro:transitions/client';
+    import { getAppHref } from '../lib/utils';
     import { getCurrentUser } from '../lib/supabase';
     import { syncUserProfile, getActiveUser } from '../lib/supabaseDb';
     import { performGoogleSignIn, checkGoogleRedirectHash, initGoogleAuth } from '../lib/googleAuth';
 
     const googleBtn = document.getElementById('google-btn') as HTMLButtonElement;
     const googleBtnText = document.getElementById('google-btn-text') as HTMLSpanElement;
+    const guestBtn = document.getElementById('guest-btn') as HTMLButtonElement;
     const noticeMsg = document.getElementById('notice-msg') as HTMLDivElement;
 
     // Check if session exists or user returned from Google OAuth redirect
     const active = getActiveUser();
     if (active) {
-        navigate('/profile');
+        window.location.href = getAppHref('/profile');
     } else {
         getCurrentUser().then(user => {
-            if (user) navigate('/profile');
+            if (user && localStorage.getItem('user_signed_out') !== 'true') {
+                window.location.href = getAppHref('/profile');
+            }
         });
     }
 
     checkGoogleRedirectHash().then((user) => {
         if (user) {
-            navigate('/profile');
+            localStorage.removeItem('user_signed_out');
+            window.location.href = getAppHref('/profile');
         }
     }).catch(console.error);
 
     // Initialize Google Identity Services
     initGoogleAuth((user) => {
-        if (user) navigate('/profile');
+        if (user) {
+            localStorage.removeItem('user_signed_out');
+            window.location.href = getAppHref('/profile');
+        }
     });
 
     const activateArmaanSession = async () => {
+        localStorage.removeItem('user_signed_out');
         const profile = {
             uid: 'google-armaan-main',
             email: 'armaan123009@gmail.com',
@@ -86,8 +98,13 @@ import { Music, ArrowLeft, ShieldCheck } from 'lucide-react';
             provider: 'google'
         };
         await syncUserProfile(profile);
-        navigate('/profile');
+        window.location.href = getAppHref('/profile');
     };
+
+    guestBtn?.addEventListener('click', () => {
+        localStorage.removeItem('user_signed_out');
+        window.location.href = getAppHref('/explore');
+    });
 
     const isCapacitor = typeof window !== 'undefined' && (
         Boolean((window as any).Capacitor) ||
@@ -111,7 +128,7 @@ import { Music, ArrowLeft, ShieldCheck } from 'lucide-react';
         try {
             const user = await performGoogleSignIn();
             if (user) {
-                navigate('/profile');
+                window.location.href = getAppHref('/profile');
             } else {
                 await activateArmaanSession();
             }
