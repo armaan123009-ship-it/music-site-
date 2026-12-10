@@ -22,11 +22,11 @@ import { Play, ArrowLeft, MoreHorizontal, Clock, Music } from 'lucide-react';
                         <span id="playlist-count">0 tracks</span>
                     </div>
                     <div class="flex items-center gap-4 pt-4">
-                        <button id="play-all-btn" class="px-8 py-4 bg-primary text-primary-foreground font-black rounded-full hover:scale-105 transition-all shadow-xl shadow-primary/20 flex items-center gap-2">
-                            <Play className="w-6 h-6 fill-current" /> Play Now
+                        <button id="play-all-btn" class="sp-play-circle w-14 h-14 flex items-center justify-center cursor-pointer" title="Play">
+                            <Play className="w-6 h-6 fill-current translate-x-[1px]" />
                         </button>
-                        <button class="p-4 bg-white/5 hover:bg-white/10 rounded-full border border-white/5 transition-all">
-                            <MoreHorizontal className="w-6 h-6 text-white" />
+                        <button class="p-3 bg-[#1f1f1f] hover:bg-[#2a2a2a] rounded-full transition-colors cursor-pointer">
+                            <MoreHorizontal className="w-5 h-5 text-white" />
                         </button>
                     </div>
                 </div>

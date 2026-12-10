@@ -15,15 +15,15 @@ const navItems = [
 ];
 ---
 
-<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-card/90 liquid-glass border-t border-border px-3 py-1.5 flex items-center justify-around safe-bottom transition-all duration-200">
+<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-[#121212]/95 backdrop-blur-xl border-t border-white/[0.06] px-2 py-1.5 flex items-center justify-around safe-bottom transition-all duration-200">
     {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-4 min-w-16 rounded-xl relative transition-colors duration-150 omni-press touch-manipulation select-none group cursor-pointer ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`} data-id={item.id}>
-                <Icon className={`w-5 h-5 transition-transform duration-150 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
+            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-4 min-w-16 relative transition-colors duration-150 omni-press touch-manipulation select-none group cursor-pointer ${isActive ? 'text-white' : 'text-muted-foreground hover:text-white'}`} data-id={item.id}>
+                <Icon className={`w-5 h-5 transition-transform duration-150 ${isActive ? 'text-white' : 'text-muted-foreground group-hover:text-white'}`} />
                 
-                <span class={`text-[10px] font-medium tracking-tight transition-colors duration-150 ${isActive ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                <span class={`text-[10px] tracking-tight transition-colors duration-150 ${isActive ? 'text-white font-bold' : 'text-muted-foreground font-normal group-hover:text-white'}`}>
                     {item.label}
                 </span>
             </a>

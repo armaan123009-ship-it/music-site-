@@ -5,46 +5,95 @@ import { Play, Sparkles, Radio, ArrowRight } from 'lucide-react';
 const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "Focus", "Romance"];
 ---
 
-<Layout title="Music — Listen Now" activeNav="home">
-	<!-- Main Content Area -->
-	<div id="main-content-area" class="px-4 py-6 sm:px-8 sm:py-8 md:px-10 space-y-10 max-w-[1440px] mx-auto">
+<Layout title="Spotify — Web Player: Music for everyone" activeNav="home">
+	<!-- Main Content Area (Content-First #121212 Darkness) -->
+	<div id="main-content-area" class="px-4 py-4 sm:px-6 sm:py-5 space-y-7 max-w-[1600px] mx-auto">
 
-			<!-- Minimalist Editorial Hero with Live 60fps Omni Acoustic Wave Canvas -->
-			<section class="omni-enter relative isolate overflow-hidden rounded-2xl border border-white/[0.08] bg-card">
-				<canvas id="omni-wave-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
-				<div class="relative z-10 px-6 py-8 sm:px-10 sm:py-11 flex flex-col md:flex-row md:items-end justify-between gap-6 bg-gradient-to-r from-card/95 via-card/75 to-transparent">
-					<div class="max-w-xl space-y-3">
-						<div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-							<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-							<span>Listen Now</span>
-							<span class="text-white/20">•</span>
-							<span class="font-mono-tabular">Lossless Audio</span>
-						</div>
-						<h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.08] tracking-tight text-foreground">
-							Sound, distilled.
-						</h1>
-						<p class="text-sm text-muted-foreground leading-relaxed max-w-md">
-							Instant streaming, background playback, and your personal library synced across web and Android.
-						</p>
-						<div class="pt-2 flex flex-wrap items-center gap-3">
-							<button class="mood-filter-trigger omni-press inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90 cursor-pointer" data-query="Trending music">
-								<Play className="h-3.5 w-3.5 fill-current" /> Play Trending
-							</button>
-							<a href="/explore" class="omni-press inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-5 py-2.5 text-xs sm:text-sm font-medium text-foreground hover:bg-white/[0.08] transition-colors">
-								Browse Catalog <ArrowRight className="h-3.5 w-3.5" />
-							</a>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			<!-- Minimalist Mood Filter Tabs -->
-			<section aria-label="Mood filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-white/[0.06] pb-3">
-				{moodFilters.map((mood, idx) => (
-					<button class={`mood-filter-trigger omni-press px-4 py-1.5 rounded-full transition-colors whitespace-nowrap text-xs sm:text-[13px] font-medium cursor-pointer ${idx === 0 ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.05]'}`} data-query={mood}>
+			<!-- Spotify Pill Filter Bar -->
+			<section aria-label="Mood filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+				<button class="mood-filter-trigger omni-press px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-white text-black" data-query="Trending music">
+					All
+				</button>
+				{moodFilters.map((mood) => (
+					<button class="mood-filter-trigger omni-press px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-[#1f1f1f] text-white hover:bg-[#2a2a2a]" data-query={mood}>
 						{mood}
 					</button>
 				))}
+			</section>
+
+			<!-- Spotify Iconic 6-Tile Quick Shortcuts Grid -->
+			<section class="omni-enter space-y-3.5">
+				<div class="flex items-center justify-between">
+					<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Good evening</h1>
+					<div class="hidden sm:flex items-center gap-2">
+						<button class="mood-filter-trigger sp-pill-cta bg-primary text-primary-foreground px-4 py-1.5 text-[11px] cursor-pointer flex items-center gap-1.5" data-query="Trending music">
+							<Play className="w-3 h-3 fill-current" /> Play Mix
+						</button>
+					</div>
+				</div>
+
+				<div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="xTvyyoF_LZY" data-title="Shape of You" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Shape of You" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Shape of You</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="ORrFJ63nlcA" data-title="Perfect" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Perfect" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Perfect</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="kOn-HdEg6AQ" data-title="Beat It" data-artist="Michael Jackson" data-artist-id="" data-artwork="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Beat It" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Beat It</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="28jp-30w8Lg" data-title="Paparazzi" data-artist="Lady Gaga" data-artist-id="" data-artwork="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Paparazzi" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Paparazzi</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="1f5dO89GtuE" data-title="Runaway" data-artist="AURORA" data-artist-id="" data-artwork="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Runaway" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Runaway</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id="fcnDmrtj6Sk" data-title="Dai Dai" data-artist="Shakira" data-artist-id="" data-artwork="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg">
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Dai Dai" />
+							<span class="text-xs sm:text-sm font-bold text-white truncate">Dai Dai</span>
+						</div>
+						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+				</div>
 			</section>
 
 			<!-- Dynamic Home Sections -->
@@ -178,32 +227,32 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 
 				if (isQuickPicks) {
 					return `
-						<section class="omni-enter space-y-5">
+						<section class="omni-enter space-y-4">
 							<div class="flex items-baseline justify-between">
-								<h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">${section.title || 'Quick picks'}</h2>
-								<button class="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer">Play all</button>
+								<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">${section.title || 'Quick picks'}</h2>
+								<button class="text-xs font-bold uppercase tracking-[1.4px] text-muted-foreground hover:text-white transition-colors cursor-pointer">Show all</button>
 							</div>
 
-							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-1">
+							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
 								${section.items.slice(0, 12).map((track: any, tIdx: number) => {
 									const details = getMockDetails(track.id);
 									return `
-										<div class="track-trigger omni-row flex items-center justify-between py-2.5 px-2.5 rounded-xl border-b border-white/[0.04] group cursor-pointer"
-											 style="animation: omniEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 30, 300)}ms both;"
+										<div class="track-trigger omni-row flex items-center justify-between py-2 px-2.5 rounded-[6px] group cursor-pointer"
+											 style="animation: omniEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 25, 250)}ms both;"
 											 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
-											<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-												<div class="relative w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0">
-													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-													<div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+											<div class="flex items-center gap-3 pointer-events-none min-w-0 flex-1">
+												<div class="relative w-11 h-11 rounded-[4px] overflow-hidden bg-[#181818] shrink-0">
+													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
+													<div class="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
 														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-white fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 													</div>
 												</div>
 												<div class="min-w-0">
-													<h3 class="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">${track.title}</h3>
-													<p class="text-xs text-muted-foreground truncate mt-0.5">${track.artist} <span class="text-white/20">•</span> <span class="font-mono-tabular">${details}</span></p>
+													<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">${track.title}</h3>
+													<p class="text-xs text-muted-foreground truncate mt-0.5">${track.artist} • ${details}</p>
 												</div>
 											</div>
-											<button class="queue-add omni-press p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/[0.08] opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
+											<button class="queue-add omni-press p-2 rounded-full text-muted-foreground hover:text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 											</button>
 										</div>
@@ -214,31 +263,26 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 					`;
 				} else {
 					return `
-						<section class="omni-enter space-y-5">
+						<section class="omni-enter space-y-4">
 							<div class="flex items-baseline justify-between">
-								<h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">${section.title}</h2>
+								<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">${section.title}</h2>
 							</div>
 
-							<!-- Horizontal scroll container on mobile, clean grid on desktop -->
-							<div class="flex overflow-x-auto gap-4 md:grid md:grid-cols-4 xl:grid-cols-6 md:gap-5 pb-2 no-scrollbar snap-x snap-mandatory">
+							<!-- Horizontal scroll on mobile, dense 5-6 col Spotify #181818 cards on desktop -->
+							<div class="flex overflow-x-auto gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-6 md:gap-4 pb-2 no-scrollbar snap-x snap-mandatory">
 								${section.items.map((track: any, tIdx: number) => `
-									<div class="track-trigger group flex-shrink-0 w-36 sm:w-44 md:w-auto space-y-2.5 cursor-pointer snap-start"
-										 style="animation: omniEnter 420ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 35, 320)}ms both;"
+									<div class="track-trigger sp-card group flex-shrink-0 w-36 sm:w-44 md:w-auto p-3 space-y-3 cursor-pointer snap-start"
+										 style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 30, 280)}ms both;"
 										 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
-										<div class="relative aspect-square rounded-xl overflow-hidden bg-muted border border-white/[0.06]">
-											<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-											<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3">
-												<div class="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
-													<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-												</div>
-												<button class="queue-add omni-press p-2 bg-black/50 rounded-full backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-black/70">
-													<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-white"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-												</button>
+										<div class="relative aspect-square rounded-[6px] overflow-hidden bg-[#121212] shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+											<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
+											<div class="sp-play-circle w-11 h-11 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 											</div>
 										</div>
-										<div class="space-y-0.5">
-											<h3 class="font-medium text-sm truncate text-foreground group-hover:text-primary transition-colors">${track.title}</h3>
-											<p class="text-xs text-muted-foreground truncate">${track.artist}</p>
+										<div class="space-y-1">
+											<h3 class="font-bold text-[15px] truncate text-white">${track.title}</h3>
+											<p class="text-[13px] text-muted-foreground truncate">${track.artist}</p>
 										</div>
 									</div>
 								`).join('')}
@@ -361,87 +405,8 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 					});
 				}
 			});
-			// Initialize 60fps Omni Acoustic Wave Canvas
-			initOmniWaveCanvas();
 		}
 	});
-
-	let omniWaveRaf: number | null = null;
-	function initOmniWaveCanvas() {
-		const canvas = document.getElementById('omni-wave-canvas') as HTMLCanvasElement | null;
-		if (!canvas) return;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-
-		if (omniWaveRaf) cancelAnimationFrame(omniWaveRaf);
-
-		let width = 0;
-		let height = 0;
-		const resize = () => {
-			const rect = canvas.getBoundingClientRect();
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			width = rect.width;
-			height = rect.height;
-			canvas.width = Math.max(1, Math.floor(width * dpr));
-			canvas.height = Math.max(1, Math.floor(height * dpr));
-			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		};
-		resize();
-		window.addEventListener('resize', resize);
-
-		let pointerX = 0.5;
-		let targetPointerX = 0.5;
-		const hero = canvas.parentElement;
-		hero?.addEventListener('pointermove', (e) => {
-			const rect = hero.getBoundingClientRect();
-			if (rect.width > 0) targetPointerX = (e.clientX - rect.left) / rect.width;
-		});
-
-		let phase = 0;
-		const draw = () => {
-			if (!document.body.contains(canvas)) return;
-			const audioEl = document.querySelector('audio') as HTMLAudioElement | null;
-			const isPlaying = audioEl && !audioEl.paused;
-			const speed = isPlaying ? 0.036 : 0.014;
-			const energy = isPlaying ? 1.35 : 0.85;
-
-			phase += speed;
-			pointerX += (targetPointerX - pointerX) * 0.06;
-
-			ctx.clearRect(0, 0, width, height);
-
-			const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#FA2D48';
-
-			const waves = [
-				{ amp: 24 * energy, freq: 0.0085, offset: 0, alpha: 0.35, lineWidth: 1.6 },
-				{ amp: 16 * energy, freq: 0.012, offset: 1.4, alpha: 0.22, lineWidth: 1.2 },
-				{ amp: 10 * energy, freq: 0.018, offset: 2.8, alpha: 0.14, lineWidth: 1.0 },
-			];
-
-			waves.forEach((w, idx) => {
-				ctx.beginPath();
-				const baseY = height * (0.58 + idx * 0.06);
-				for (let x = 0; x <= width; x += 6) {
-					const norm = x / Math.max(1, width);
-					const focusEnv = Math.exp(-Math.pow((norm - pointerX) * 2.2, 2));
-					const y =
-						baseY +
-						Math.sin(x * w.freq + phase + w.offset) * w.amp * (0.45 + 0.55 * focusEnv) +
-						Math.cos(x * w.freq * 0.5 - phase * 0.8) * (w.amp * 0.35);
-					if (x === 0) ctx.moveTo(x, y);
-					else ctx.lineTo(x, y);
-				}
-				ctx.strokeStyle = primary;
-				ctx.globalAlpha = w.alpha;
-				ctx.lineWidth = w.lineWidth;
-				ctx.stroke();
-			});
-			ctx.globalAlpha = 1;
-
-			omniWaveRaf = requestAnimationFrame(draw);
-		};
-		omniWaveRaf = requestAnimationFrame(draw);
-	}
 </script>
 
 <style>

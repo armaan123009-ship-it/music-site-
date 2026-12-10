@@ -2,21 +2,20 @@
 import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-react';
 ---
 
-<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border px-4 md:px-8 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3 sm:py-3 flex flex-col gap-3">
+<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/95 backdrop-blur-xl px-4 md:px-6 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3 sm:py-3 flex flex-col gap-3">
     <!-- Main Row -->
     <div class="flex items-center justify-between w-full gap-3">
         <!-- Logo -->
         <a href="/" class="flex items-center gap-2 shrink-0 omni-press xl:hidden">
-            <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
+            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-md">
                 <Play className="w-3.5 h-3.5 text-primary-foreground fill-current translate-x-[1px]" />
             </div>
-            <span class="font-display text-base font-bold tracking-tight text-foreground hidden sm:inline">Music</span>
         </a>
 
-        <!-- Clean Precision Search Bar -->
-        <div class="relative flex-1 max-w-md group">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-foreground transition-colors pointer-events-none" />
-            <input id="global-search-input" type="text" placeholder="Search songs, artists, albums..." class="w-full bg-card border border-border rounded-lg py-2 pl-9 pr-3.5 text-xs sm:text-[13px] font-medium focus:outline-none focus:border-white/25 transition-colors text-foreground placeholder:text-muted-foreground" />
+        <!-- Spotify 500px Pill Search Input with Inset Border -->
+        <div class="relative flex-1 max-w-[460px] group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground group-focus-within:text-white transition-colors pointer-events-none" />
+            <input id="global-search-input" type="text" placeholder="What do you want to play?" class="sp-input-inset w-full py-2.5 pl-11 pr-4 text-[13px] sm:text-sm font-normal focus:outline-none text-white placeholder:text-muted-foreground" />
         </div>
 
         <!-- Right Side Actions -->

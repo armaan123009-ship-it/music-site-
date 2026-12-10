@@ -9,32 +9,32 @@ const stats = [
 ];
 ---
 
-<Layout title="Your Library | Music" activeNav="library">
-    <div class="px-4 py-6 sm:px-8 sm:py-8 md:px-10 space-y-10 max-w-[1440px] mx-auto">
+<Layout title="Spotify — Your Library" activeNav="library">
+    <div class="px-4 py-5 sm:px-6 sm:py-6 space-y-8 max-w-[1600px] mx-auto">
         <!-- Library Header -->
-        <div class="border-b border-border pb-5 space-y-1">
-            <p class="font-mono-tabular text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Collection</p>
-            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Library</h1>
+        <div class="flex items-center justify-between">
+            <h1 class="text-2xl font-bold tracking-tight text-white">Your Library</h1>
+            <button id="create-playlist-btn" class="sp-pill-cta px-4 py-2 bg-[#1f1f1f] hover:bg-[#2a2a2a] text-[11px] text-white cursor-pointer">+ New Playlist</button>
         </div>
 
         <!-- Library Stats Strip -->
-        <section class="grid grid-cols-3 gap-3 sm:gap-4 omni-enter">
+        <section class="grid grid-cols-3 gap-3 omni-enter">
             {stats.map((stat) => (
-                <div class="p-4 sm:p-5 rounded-xl bg-card border border-border flex flex-col gap-1.5 hover:border-white/20 transition-colors">
+                <div class="sp-card p-4 flex flex-col gap-1">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] sm:text-xs font-medium text-muted-foreground truncate">{stat.label}</span>
+                        <span class="text-xs font-bold text-muted-foreground truncate">{stat.label}</span>
                         <stat.icon className="w-4 h-4 text-primary shrink-0" />
                     </div>
-                    <span id={stat.id} class="font-display font-mono-tabular text-xl sm:text-3xl font-bold tracking-tight text-foreground">{stat.count}</span>
+                    <span id={stat.id} class="text-xl sm:text-2xl font-bold tracking-tight text-white">{stat.count}</span>
                 </div>
             ))}
         </section>
 
         <!-- Playlists & Liked Songs -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
-            <section class="space-y-4">
-                <div class="flex items-center justify-between border-b border-border pb-3">
-                    <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2.5 text-foreground">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <section class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-white">
                         <Heart className="w-5 h-5 text-primary fill-current" /> Liked Songs
                     </h2>
                 </div>
@@ -43,14 +43,13 @@ const stats = [
                 </div>
             </section>
 
-            <section class="space-y-4">
-                <div class="flex items-center justify-between border-b border-border pb-3">
-                    <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2.5 text-foreground">
-                        <ListMusic className="w-5 h-5 text-foreground" /> Playlists
+            <section class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-white">
+                        <ListMusic className="w-5 h-5 text-white" /> Playlists
                     </h2>
-                    <button id="create-playlist-btn" class="omni-press px-3.5 py-1.5 bg-foreground text-background hover:opacity-90 rounded-full text-xs font-semibold transition-all cursor-pointer">+ New Playlist</button>
                 </div>
-                <div id="lib-playlists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div id="lib-playlists-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <!-- Playlists -->
                 </div>
             </section>
@@ -111,14 +110,17 @@ const stats = [
                     playlistGrid.innerHTML = '<p class="text-sm text-muted-foreground col-span-2 py-4">No playlists created yet. Tap "+ New Playlist" to create one.</p>';
                 } else {
                     playlistGrid.innerHTML = playlists.map((pl: any, idx: number) => `
-                        <div class="playlist-trigger omni-press p-4 sm:p-5 rounded-xl bg-card border border-border hover:border-white/20 hover:bg-accent/40 transition-colors cursor-pointer group"
+                        <div class="playlist-trigger sp-card omni-press p-3.5 cursor-pointer group"
                              style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 35, 250)}ms both;"
                              data-id="${pl.id}">
-                            <div class="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.06] flex items-center justify-center mb-3.5 text-foreground group-hover:text-primary transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                            <div class="aspect-square rounded-[6px] bg-[#252525] flex items-center justify-center mb-3 text-muted-foreground group-hover:text-white transition-colors relative shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                                <div class="sp-play-circle w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </div>
                             </div>
-                            <h3 class="font-semibold text-base text-foreground truncate group-hover:text-primary transition-colors">${pl.name}</h3>
-                            <p class="font-mono-tabular text-xs text-muted-foreground mt-0.5">${(pl.songs || []).length} tracks</p>
+                            <h3 class="font-bold text-[15px] text-white truncate">${pl.name}</h3>
+                            <p class="text-[13px] text-muted-foreground mt-0.5">${(pl.songs || []).length} songs</p>
                         </div>
                     `).join('');
                 }

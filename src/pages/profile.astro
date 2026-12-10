@@ -5,20 +5,19 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
 
 <Layout title="Your Profile | Premium Music" activeNav="profile">
     <!-- Profile Header -->
-    <header class="relative h-64 bg-gradient-to-br from-primary to-blue-600">
-        <div class="absolute inset-0 bg-black/20"></div>
-        <div class="absolute -bottom-16 left-8 md:left-16 flex items-end gap-6">
-            <div class="w-32 h-32 rounded-3xl bg-card border-4 border-background flex items-center justify-center shadow-2xl overflow-hidden relative">
+    <header class="relative h-56 bg-gradient-to-b from-[#252525] to-[#121212]">
+        <div class="absolute -bottom-14 left-6 md:left-12 flex items-end gap-5">
+            <div class="w-28 h-28 rounded-full bg-[#181818] border-4 border-[#121212] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.5)] overflow-hidden relative">
                 <img id="profile-avatar" src="" alt="Profile" class="w-full h-full object-cover hidden" />
-                <User id="profile-avatar-placeholder" className="w-16 h-16 text-muted-foreground" />
+                <User id="profile-avatar-placeholder" className="w-12 h-12 text-muted-foreground" />
             </div>
-            <div class="pb-4 space-y-1">
-                <h1 id="profile-username" class="text-4xl font-black tracking-tight text-white drop-shadow-md">Loading...</h1>
-                <p id="profile-email" class="text-white/80 font-medium">Premium Member</p>
+            <div class="pb-3 space-y-1">
+                <h1 id="profile-username" class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Loading...</h1>
+                <p id="profile-email" class="text-sm text-muted-foreground font-normal">Spotify Member</p>
             </div>
         </div>
-        <div class="absolute top-8 left-8">
-            <a href="/" class="p-3 bg-black/20 backdrop-blur-md rounded-full text-white hover:bg-black/40 transition-all flex items-center gap-2">
+        <div class="absolute top-6 left-6">
+            <a href="/" class="p-2.5 bg-black/50 rounded-full text-white hover:bg-black/75 transition-colors flex items-center justify-center omni-press">
                 <ArrowLeft className="w-5 h-5" />
             </a>
         </div>

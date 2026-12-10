@@ -680,6 +680,102 @@
     --sidebar-border: rgba(255, 245, 235, 0.07);
 }
 
+.theme-spotify-green {
+    --background: #121212;
+    --foreground: #ffffff;
+    --card: #181818;
+    --card-foreground: #ffffff;
+    --popover: #282828;
+    --popover-foreground: #ffffff;
+    --primary: #1ed760;
+    --primary-foreground: #000000;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #b3b3b3;
+    --accent: #252525;
+    --accent-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: #1f1f1f;
+    --ring: #1ed760;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #1ed760;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-border: rgba(255, 255, 255, 0.06);
+}
+
+/* =========================================================
+   SPOTIFY DESIGN SYSTEM COMPONENTS & ELEVATION
+   ========================================================= */
+.sp-card {
+    background-color: var(--card);
+    border-radius: 8px;
+    transition: background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.sp-card:hover {
+    background-color: #252525;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.sp-shortcut {
+    background-color: rgba(255, 255, 255, 0.07);
+    border-radius: 6px;
+    transition: background-color 200ms ease;
+}
+
+.sp-shortcut:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.sp-play-circle {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    border-radius: 50%;
+    box-shadow: 0 8px 8px rgba(0, 0, 0, 0.35);
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 150ms ease, opacity 200ms ease;
+}
+
+.sp-play-circle:hover {
+    transform: scale(1.06);
+    filter: brightness(1.06);
+}
+
+.sp-play-circle:active {
+    transform: scale(0.95);
+}
+
+.sp-pill-cta {
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    font-weight: 700;
+    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease, filter 150ms ease;
+}
+
+.sp-pill-cta:hover {
+    transform: scale(1.03);
+}
+
+.sp-pill-cta:active {
+    transform: scale(0.97);
+}
+
+.sp-input-inset {
+    background-color: #1f1f1f;
+    border-radius: 500px;
+    box-shadow: rgb(18, 18, 18) 0px 1px 0px, rgba(124, 124, 124, 0.45) 0px 0px 0px 1px inset;
+    transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.sp-input-inset:focus-within,
+.sp-input-inset:focus {
+    background-color: #252525;
+    box-shadow: rgb(18, 18, 18) 0px 1px 0px, #ffffff 0px 0px 0px 2px inset;
+}
+
 /* =========================================================
    GOOGLE OMNI / FLUID PHYSICS MOTION PRIMITIVES
    ========================================================= */
