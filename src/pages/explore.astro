@@ -12,103 +12,93 @@ const exploreCategories = [
 const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "Chill", "Dance"];
 ---
 
-<Layout title="Explore Latest Songs | Premium Music" activeNav="explore">
-    <div class="p-3 sm:p-6 md:p-12 space-y-6 md:space-y-12">
-            <!-- Dedicated Spicetify Mobile & Desktop Search Bar -->
+<Layout title="Browse & Explore | Music" activeNav="explore">
+    <div class="px-4 py-6 sm:px-8 sm:py-8 md:px-10 space-y-10 max-w-[1440px] mx-auto">
+            <!-- Clean Precision Search Bar -->
             <div class="relative w-full max-w-2xl mx-auto group">
-                <div class="absolute inset-0 bg-primary/10 rounded-2xl blur-md opacity-0 group-focus-within:opacity-100 transition-opacity pointer-events-none"></div>
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
-                <input id="explore-search-input" type="text" placeholder="What do you want to listen to?" class="w-full bg-white/10 border border-white/10 rounded-2xl py-3 pl-12 pr-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary focus:bg-white/15 transition-all text-white placeholder:text-muted-foreground shadow-xl" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground group-focus-within:text-foreground transition-colors pointer-events-none" />
+                <input id="explore-search-input" type="text" placeholder="Search songs, artists, albums, or genres..." class="w-full bg-card border border-border rounded-xl py-3 pl-11 pr-4 text-sm font-medium focus:outline-none focus:border-white/25 transition-colors text-foreground placeholder:text-muted-foreground" />
             </div>
 
             <!-- Dynamic Search Results Section (Shown when user searches) -->
-            <div id="explore-search-results" class="hidden space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 id="explore-search-title" class="text-xl md:text-2xl font-black tracking-tight text-white">Search Results</h2>
-                    <button id="clear-search-btn" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-all cursor-pointer">Clear Search</button>
+            <div id="explore-search-results" class="hidden space-y-5 omni-enter">
+                <div class="flex items-center justify-between border-b border-border pb-3">
+                    <h2 id="explore-search-title" class="font-display text-xl md:text-2xl font-bold tracking-tight text-foreground">Search Results</h2>
+                    <button id="clear-search-btn" class="omni-press px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-foreground transition-colors cursor-pointer">Clear</button>
                 </div>
-                <div id="explore-search-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+                <div id="explore-search-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-8 gap-y-1"></div>
             </div>
 
             <!-- Explore Content Sections (Hidden during active search) -->
-            <div id="explore-default-content" class="space-y-10 md:space-y-16">
+            <div id="explore-default-content" class="space-y-10 md:space-y-12">
             <!-- Explore Header -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-                <div>
-                    <p class="text-[10px] font-black uppercase tracking-[0.2em] text-primary flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5" /> Latest Music & Discoveries
-                    </p>
-                    <h1 class="text-4xl md:text-5xl font-black tracking-tighter text-white mt-1 flex items-center gap-3">
-                        <Compass className="w-8 h-8 md:w-10 md:h-10 text-primary" /> Explore
-                    </h1>
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-5">
+                <div class="space-y-1">
+                    <p class="font-mono-tabular text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">Catalog</p>
+                    <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Browse</h1>
                 </div>
-                <!-- Genre Pills Filter -->
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                <!-- Minimalist Genre Filter Bar -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
                     {genres.map((g, idx) => (
-                        <button class={`genre-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${idx === 0 ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20' : 'bg-white/5 hover:bg-white/10 text-white border border-white/5'}`} data-genre={g}>
+                        <button class={`genre-filter-btn omni-press px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap ${idx === 0 ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.05]'}`} data-genre={g}>
                             {g}
                         </button>
                     ))}
                 </div>
             </div>
 
-            <!-- Explore Highlight Cards -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <!-- Quick Jump Category Tiles -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 omni-enter">
                 {exploreCategories.map((cat) => (
-                    <div class={`explore-category-trigger p-6 md:p-8 rounded-3xl md:rounded-[2.5rem] ${cat.bg} border border-white/5 group cursor-pointer hover:scale-[1.02] transition-all relative overflow-hidden`} data-target={cat.id}>
-                        <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-white/5 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-500"></div>
-                        <cat.icon className={`w-6 h-6 md:w-8 md:h-8 ${cat.color} mb-3 md:mb-4`} />
-                        <h3 class="text-base md:text-xl font-black text-white">{cat.title}</h3>
-                        <p class="text-xs text-white/50 mt-1">Discover fresh tracks</p>
+                    <div class="explore-category-trigger omni-press p-4 sm:p-5 rounded-xl bg-card border border-border hover:border-white/20 hover:bg-accent/50 group cursor-pointer transition-colors flex items-center gap-3.5" data-target={cat.id}>
+                        <div class="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.06] flex items-center justify-center shrink-0">
+                            <cat.icon className={`w-5 h-5 ${cat.color}`} />
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-sm sm:text-base font-semibold text-foreground truncate">{cat.title}</h3>
+                            <p class="text-xs text-muted-foreground truncate">Explore picks</p>
+                        </div>
                     </div>
                 ))}
             </section>
 
             <!-- Latest Releases & Fresh Drops Section -->
-            <section id="latest-releases-section" class="space-y-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-yellow-400">Fresh Drops</p>
-                        <h2 class="text-2xl md:text-3xl font-black tracking-tighter text-white">Latest Releases 2026</h2>
-                    </div>
-                    <span class="text-xs font-bold text-muted-foreground uppercase tracking-wider">Just Added</span>
+            <section id="latest-releases-section" class="space-y-5">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">New Releases</h2>
+                    <span class="font-mono-tabular text-xs text-muted-foreground">Fresh Drops</span>
                 </div>
-                <div id="latest-releases-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-                    <div class="flex items-center gap-2 opacity-50 col-span-2">
-                        <div class="w-4 h-4 rounded-full bg-primary animate-pulse"></div> 
-                        <span class="text-xs font-bold uppercase tracking-widest text-white">Loading fresh drops...</span>
+                <div id="latest-releases-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+                    <div class="flex items-center gap-2.5 opacity-60 col-span-2 py-4">
+                        <div class="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                        <span class="text-xs font-medium text-muted-foreground">Loading new releases...</span>
                     </div>
                 </div>
             </section>
 
             <!-- Dynamic Trending Charts via API -->
-            <section id="trending-section" class="space-y-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-orange-400">Global Hits</p>
-                        <h2 class="text-2xl md:text-3xl font-black tracking-tighter text-white">Top Charts & Worldwide Trends</h2>
-                    </div>
+            <section id="trending-section" class="space-y-5">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">Top Charts</h2>
+                    <span class="font-mono-tabular text-xs text-muted-foreground">Worldwide</span>
                 </div>
-                <div id="explore-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-                    <div class="flex items-center gap-2 opacity-50 col-span-2">
-                        <div class="w-4 h-4 rounded-full bg-primary animate-pulse"></div> 
-                        <span class="text-xs font-bold uppercase tracking-widest text-white">Fetching trends...</span>
+                <div id="explore-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+                    <div class="flex items-center gap-2.5 opacity-60 col-span-2 py-4">
+                        <div class="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                        <span class="text-xs font-medium text-muted-foreground">Fetching charts...</span>
                     </div>
                 </div>
             </section>
 
             <!-- Moods & Genres Dynamic Section -->
-            <section id="genre-tracks-section" class="space-y-6">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400">Vibe Selector</p>
-                        <h2 id="genre-section-title" class="text-2xl md:text-3xl font-black tracking-tighter text-white">Curated by Genre</h2>
-                    </div>
+            <section id="genre-tracks-section" class="space-y-5">
+                <div class="flex items-baseline justify-between">
+                    <h2 id="genre-section-title" class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">Curated by Genre</h2>
                 </div>
-                <div id="genre-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-                    <div class="flex items-center gap-2 opacity-50 col-span-2">
-                        <div class="w-4 h-4 rounded-full bg-primary animate-pulse"></div> 
-                        <span class="text-xs font-bold uppercase tracking-widest text-white">Loading genre selections...</span>
+                <div id="genre-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-5">
+                    <div class="flex items-center gap-2.5 opacity-60 col-span-2 py-4">
+                        <div class="w-3.5 h-3.5 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                        <span class="text-xs font-medium text-muted-foreground">Loading genre selections...</span>
                     </div>
                 </div>
             </section>
@@ -122,20 +112,20 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
 
     const escapeAttr = (str: any) => str ? String(str).replace(/"/g, '&quot;') : '';
 
-    const renderTrackCard = (track: any, rank?: number) => `
-        <div class="track-trigger group space-y-3 cursor-pointer" data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}" data-duration="${track.duration || ''}">
-            <div class="relative aspect-square rounded-2xl overflow-hidden border border-white/5 shadow-xl bg-white/5">
-                <img src="${track.image}" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-110 transition-all duration-700 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
-                ${rank ? `<div class="absolute top-2 left-2 w-6 h-6 rounded-lg bg-black/70 backdrop-blur-md flex items-center justify-center text-[10px] font-black text-white border border-white/10">#${rank}</div>` : ''}
-                <div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center shadow-lg shadow-primary/30 group-hover:scale-105 transition-transform">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary-foreground translate-x-0.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+    const renderTrackCard = (track: any, rank?: number, idx: number = 0) => `
+        <div class="track-trigger group space-y-2.5 cursor-pointer" style="animation: omniEnter 400ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 30, 300)}ms both;" data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}" data-duration="${track.duration || ''}">
+            <div class="relative aspect-square rounded-xl overflow-hidden border border-white/[0.06] bg-muted">
+                <img src="${track.image}" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
+                ${rank ? `<div class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md font-mono-tabular text-[11px] font-semibold text-white border border-white/10">#${rank}</div>` : ''}
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end justify-end p-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <div class="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                     </div>
                 </div>
             </div>
-            <div>
-                <h4 class="font-bold text-sm truncate text-white group-hover:text-primary transition-colors">${track.title}</h4>
-                <p class="text-xs text-muted-foreground truncate mt-0.5">${track.artist || 'Unknown Artist'}</p>
+            <div class="space-y-0.5">
+                <h4 class="font-medium text-sm truncate text-foreground group-hover:text-primary transition-colors">${track.title}</h4>
+                <p class="text-xs text-muted-foreground truncate">${track.artist || 'Unknown Artist'}</p>
             </div>
         </div>
     `;
@@ -150,26 +140,26 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
             if (data) {
                 // 1. Latest Releases
                 if (latestGrid && data.latest && data.latest.length > 0) {
-                    latestGrid.innerHTML = data.latest.slice(0, 12).map((t: any) => renderTrackCard(t)).join('');
+                    latestGrid.innerHTML = data.latest.slice(0, 12).map((t: any, idx: number) => renderTrackCard(t, undefined, idx)).join('');
                 }
 
                 // 2. Charts
                 if (trendsGrid && data.charts && data.charts.length > 0) {
-                    trendsGrid.innerHTML = data.charts.slice(0, 12).map((t: any, idx: number) => renderTrackCard(t, idx + 1)).join('');
+                    trendsGrid.innerHTML = data.charts.slice(0, 12).map((t: any, idx: number) => renderTrackCard(t, idx + 1, idx)).join('');
                 }
 
                 // 3. Genres
                 if (genreGrid && data.genres) {
                     const firstGenre = Object.keys(data.genres)[0];
                     if (firstGenre && data.genres[firstGenre]) {
-                        genreGrid.innerHTML = data.genres[firstGenre].slice(0, 12).map((t: any) => renderTrackCard(t)).join('');
+                        genreGrid.innerHTML = data.genres[firstGenre].slice(0, 12).map((t: any, idx: number) => renderTrackCard(t, undefined, idx)).join('');
                     }
                 }
             } else {
                 // Fallback to trending
                 const trending = await fetchTrending();
                 if (trendsGrid && trending.length > 0) {
-                    trendsGrid.innerHTML = trending.slice(0, 12).map((t: any, i: number) => renderTrackCard(t, i + 1)).join('');
+                    trendsGrid.innerHTML = trending.slice(0, 12).map((t: any, i: number) => renderTrackCard(t, i + 1, i)).join('');
                 }
             }
         } catch (e) {
@@ -211,9 +201,9 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
                     b.dataset.bound = "true";
                     b.addEventListener('click', () => {
                         document.querySelectorAll('.genre-filter-btn').forEach(el => {
-                            el.className = 'genre-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-white/5 hover:bg-white/10 text-white border border-white/5';
+                            el.className = 'genre-filter-btn omni-press px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap text-muted-foreground hover:text-foreground hover:bg-white/[0.05]';
                         });
-                        b.className = 'genre-filter-btn px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap bg-primary text-primary-foreground shadow-md shadow-primary/20';
+                        b.className = 'genre-filter-btn omni-press px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer whitespace-nowrap bg-foreground text-background';
                         handleGenreClick(b.dataset.genre || "All");
                     });
                 }
@@ -267,18 +257,21 @@ const genres = ["All", "Pop", "Hip-Hop", "Rock", "Electronic", "R&B", "Indie", "
                 const songs = await searchSongs(query);
                 if (searchGrid) {
                     if (songs && songs.length > 0) {
-                        searchGrid.innerHTML = songs.map((t: any) => `
-                            <div class="track-trigger flex items-center justify-between p-2.5 rounded-2xl bg-white/5 hover:bg-white/10 group transition-all cursor-pointer border border-white/5"
+                        searchGrid.innerHTML = songs.map((t: any, idx: number) => `
+                            <div class="track-trigger omni-row flex items-center justify-between py-2.5 px-2.5 rounded-xl border-b border-white/[0.04] group cursor-pointer"
+                                 style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 25, 250)}ms both;"
                                  data-id="${t.id}" data-title="${escapeAttr(t.title)}" data-artist="${escapeAttr(t.artist)}" data-artist-id="${t.artistId || ''}" data-artwork="${escapeAttr(t.image)}">
                                 <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                                    <img src="${t.image}" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-white/5" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${t.id}/hqdefault.jpg';" />
+                                    <div class="relative w-12 h-12 rounded-lg overflow-hidden bg-muted shrink-0">
+                                        <img src="${t.image}" class="omni-artwork-wrap w-full h-full object-cover" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${t.id}/hqdefault.jpg';" />
+                                    </div>
                                     <div class="min-w-0">
-                                        <h4 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">${t.title}</h4>
-                                        <p class="text-xs text-muted-foreground truncate">${t.artist}</p>
+                                        <h4 class="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">${t.title}</h4>
+                                        <p class="text-xs text-muted-foreground truncate mt-0.5">${t.artist}</p>
                                     </div>
                                 </div>
-                                <div class="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-all shrink-0 ml-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <div class="w-8 h-8 rounded-full bg-white/[0.06] text-foreground flex items-center justify-center group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0 ml-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                 </div>
                             </div>
                         `).join('');
