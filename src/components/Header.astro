@@ -2,22 +2,21 @@
 import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-react';
 ---
 
-<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/75 backdrop-blur-2xl border-b border-white/[0.06] px-4 md:px-8 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3.5 sm:py-3.5 flex flex-col gap-3">
+<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/85 backdrop-blur-xl border-b border-border px-4 md:px-8 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3 sm:py-3 flex flex-col gap-3">
     <!-- Main Row -->
-    <div class="flex items-center justify-between w-full gap-2.5">
+    <div class="flex items-center justify-between w-full gap-3">
         <!-- Logo -->
-        <a href="/" class="flex items-center gap-2.5 shrink-0 spring-press">
-            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-lg shadow-primary/25 ring-1 ring-white/15">
+        <a href="/" class="flex items-center gap-2 shrink-0 omni-press xl:hidden">
+            <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
                 <Play className="w-3.5 h-3.5 text-primary-foreground fill-current translate-x-[1px]" />
             </div>
-            <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-foreground hidden sm:inline">Onda</span>
+            <span class="font-display text-base font-bold tracking-tight text-foreground hidden sm:inline">Music</span>
         </a>
 
-        <!-- Universal Always-Visible Liquid Glass Search Pill (Mobile & Desktop) -->
-        <div class="relative flex-1 max-w-xl group mx-1 sm:mx-4">
-            <div class="absolute inset-0 bg-primary/10 rounded-full blur-md opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-ring transition-colors pointer-events-none" />
-            <input id="global-search-input" type="text" placeholder="Artists, albums, songs..." class="w-full bg-card/75 backdrop-blur-xl border border-white/10 rounded-full py-2 pl-9 pr-3.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-ring/40 focus:bg-card transition-all text-foreground placeholder:text-muted-foreground shadow-sm" />
+        <!-- Clean Precision Search Bar -->
+        <div class="relative flex-1 max-w-md group">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-foreground transition-colors pointer-events-none" />
+            <input id="global-search-input" type="text" placeholder="Search songs, artists, albums..." class="w-full bg-card border border-border rounded-lg py-2 pl-9 pr-3.5 text-xs sm:text-[13px] font-medium focus:outline-none focus:border-white/25 transition-colors text-foreground placeholder:text-muted-foreground" />
         </div>
 
         <!-- Right Side Actions -->

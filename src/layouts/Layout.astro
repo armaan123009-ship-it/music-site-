@@ -33,7 +33,7 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 		<script src="https://accounts.google.com/gsi/client" async defer></script>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Radio+Canada+Big:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&family=Wix+Madefor+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
 		<script is:inline>
 			const applyTheme = () => {
 				const theme = localStorage.getItem('music-theme') || 'theme-onda-crimson';
@@ -101,11 +101,8 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 	<body class="bg-background text-foreground selection:bg-primary/30 antialiased overflow-hidden">
 		<!-- Main App Grid Shell -->
 		<div class="h-screen w-screen flex flex-col overflow-hidden bg-background">
-			<!-- Subtle Liquid Aurora Background Glow -->
-			<div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
-				<div class="absolute top-[-12%] left-[-10%] w-[48%] h-[48%] rounded-full bg-primary/14 blur-[130px] animate-liquid-aurora"></div>
-				<div class="absolute bottom-[-12%] right-[-10%] w-[45%] h-[45%] rounded-full bg-primary/10 blur-[140px] animate-liquid-aurora" style="animation-delay: -7s;"></div>
-			</div>
+			<!-- Clean Studio Canvas (Zero blurry slop) -->
+			<div class="fixed inset-0 z-[-1] bg-background pointer-events-none"></div>
 			
 			<!-- Top Half: Sidebar & main content container -->
 			<div class="flex-1 flex min-h-0 overflow-hidden relative">

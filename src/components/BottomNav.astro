@@ -15,15 +15,15 @@ const navItems = [
 ];
 ---
 
-<nav class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] inset-x-4 z-50 xl:hidden rounded-full bg-card/85 liquid-glass border border-white/10 px-3 py-1.5 flex items-center justify-around transition-all duration-300">
+<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-card/90 liquid-glass border-t border-border px-3 py-1.5 flex items-center justify-around safe-bottom transition-all duration-200">
     {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-3.5 min-w-16 rounded-full relative transition-all duration-200 spring-press touch-manipulation select-none group cursor-pointer ${isActive ? 'bg-white/[0.08] text-ring' : 'text-muted-foreground hover:text-foreground hover:bg-white/5'}`} data-id={item.id}>
-                <Icon className={`w-5 h-5 transition-transform duration-200 group-hover:scale-105 ${isActive ? 'text-ring' : 'text-muted-foreground group-hover:text-foreground'}`} />
+            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-4 min-w-16 rounded-xl relative transition-colors duration-150 omni-press touch-manipulation select-none group cursor-pointer ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`} data-id={item.id}>
+                <Icon className={`w-5 h-5 transition-transform duration-150 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
                 
-                <span class={`text-[10px] font-semibold tracking-tight transition-all duration-200 ${isActive ? 'text-ring' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                <span class={`text-[10px] font-medium tracking-tight transition-colors duration-150 ${isActive ? 'text-foreground font-semibold' : 'text-muted-foreground group-hover:text-foreground'}`}>
                     {item.label}
                 </span>
             </a>

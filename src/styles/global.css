@@ -578,16 +578,18 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Radio Canada Big', 'Geist Variable', sans-serif;
-    }
+    font-family: 'Plus Jakarta Sans', 'Inter', 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.011em;
+  }
   html {
     @apply font-sans;
-    }
+  }
   h1, h2, .font-display {
-    font-family: 'Wix Madefor Display', 'Geist Variable', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'Geist Variable', -apple-system, sans-serif;
+    letter-spacing: -0.03em;
   }
   .font-mono-tabular {
     font-family: 'Spline Sans Mono', monospace;
@@ -596,152 +598,156 @@
 }
 
 /* =========================================================
-   ONDA — LIQUID MINIMALISM THEMES (from Stitch Project)
+   MODERN STUDIO PALETTES (Precision Obsidian + Crisp Hairlines)
    ========================================================= */
 
-/* 1. Onda Crimson Rose (Default Liquid Minimalism) */
-.theme-onda-crimson {
-    --background: #121317;
-    --foreground: #E3E2E7;
-    --card: #1A1B1F;
-    --card-foreground: #E3E2E7;
-    --popover: #1E1F24;
-    --popover-foreground: #E3E2E7;
-    --primary: #C81E45;
-    --primary-foreground: #FFE0E1;
-    --secondary: #292A2E;
-    --secondary-foreground: #FFB2B7;
-    --muted: #1E1F24;
-    --muted-foreground: #AA898A;
-    --accent: #343439;
-    --accent-foreground: #FFB2B7;
-    --border: rgba(227, 190, 191, 0.14);
+.theme-onda-crimson,
+.theme-studio-obsidian {
+    --background: #09090B;
+    --foreground: #FAFAFA;
+    --card: #111114;
+    --card-foreground: #FAFAFA;
+    --popover: #16161A;
+    --popover-foreground: #FAFAFA;
+    --primary: #FA2D48;
+    --primary-foreground: #FFFFFF;
+    --secondary: #1C1C21;
+    --secondary-foreground: #E4E4E7;
+    --muted: #18181B;
+    --muted-foreground: #8E8E93;
+    --accent: #222228;
+    --accent-foreground: #FAFAFA;
+    --border: rgba(255, 255, 255, 0.075);
     --input: rgba(255, 255, 255, 0.08);
-    --ring: #FFB2B7;
-    --sidebar: #0D0E12;
-    --sidebar-foreground: #E3E2E7;
-    --sidebar-primary: #C81E45;
-    --sidebar-primary-foreground: #FFE0E1;
-    --sidebar-accent: #1E1F24;
-    --sidebar-border: rgba(90, 64, 65, 0.35);
+    --ring: #FA2D48;
+    --sidebar: #0C0C0E;
+    --sidebar-foreground: #FAFAFA;
+    --sidebar-primary: #FA2D48;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #18181C;
+    --sidebar-border: rgba(255, 255, 255, 0.065);
 }
 
-/* 2. Onda Nordic Slate (Midnight Sapphire & Ice Blue) */
 .theme-onda-slate {
-    --background: #0C141F;
-    --foreground: #DBE3F3;
-    --card: #141C28;
-    --card-foreground: #DBE3F3;
-    --popover: #18202C;
-    --popover-foreground: #DBE3F3;
-    --primary: #4F6D9A;
-    --primary-foreground: #E7EEFF;
-    --secondary: #222A37;
-    --secondary-foreground: #AAC8FA;
-    --muted: #18202C;
-    --muted-foreground: #8D9199;
-    --accent: #2D3542;
-    --accent-foreground: #AAC8FA;
-    --border: rgba(195, 198, 208, 0.14);
+    --background: #080C12;
+    --foreground: #F1F5F9;
+    --card: #0F1520;
+    --card-foreground: #F1F5F9;
+    --popover: #141C2A;
+    --popover-foreground: #F1F5F9;
+    --primary: #3B82F6;
+    --primary-foreground: #FFFFFF;
+    --secondary: #192232;
+    --secondary-foreground: #E2E8F0;
+    --muted: #141C2A;
+    --muted-foreground: #8A99AD;
+    --accent: #1E293B;
+    --accent-foreground: #F8FAFC;
+    --border: rgba(255, 255, 255, 0.08);
     --input: rgba(255, 255, 255, 0.08);
-    --ring: #AAC8FA;
-    --sidebar: #070F1A;
-    --sidebar-foreground: #DBE3F3;
-    --sidebar-primary: #4F6D9A;
-    --sidebar-primary-foreground: #E7EEFF;
-    --sidebar-accent: #18202C;
-    --sidebar-border: rgba(67, 71, 79, 0.4);
+    --ring: #60A5FA;
+    --sidebar: #0A0E15;
+    --sidebar-foreground: #F1F5F9;
+    --sidebar-primary: #3B82F6;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #141C2A;
+    --sidebar-border: rgba(255, 255, 255, 0.07);
 }
 
-/* 3. Onda Warm Amber (Analog Espresso & Studio Gold) */
 .theme-onda-amber {
-    --background: #18120B;
-    --foreground: #EDE0D3;
-    --card: #211B12;
-    --card-foreground: #EDE0D3;
-    --popover: #251F16;
-    --popover-foreground: #EDE0D3;
-    --primary: #CD7F1A;
-    --primary-foreground: #FFF8F3;
-    --secondary: #302920;
-    --secondary-foreground: #FFB86D;
-    --muted: #251F16;
-    --muted-foreground: #A08D7C;
-    --accent: #3B342A;
-    --accent-foreground: #FFB86D;
-    --border: rgba(216, 195, 176, 0.14);
-    --input: rgba(255, 255, 255, 0.08);
-    --ring: #FFB86D;
-    --sidebar: #130D06;
-    --sidebar-foreground: #EDE0D3;
-    --sidebar-primary: #CD7F1A;
-    --sidebar-primary-foreground: #FFF8F3;
-    --sidebar-accent: #251F16;
-    --sidebar-border: rgba(83, 68, 54, 0.4);
+    --background: #0D0B09;
+    --foreground: #F5F2EE;
+    --card: #15120F;
+    --card-foreground: #F5F2EE;
+    --popover: #1C1814;
+    --popover-foreground: #F5F2EE;
+    --primary: #F59E0B;
+    --primary-foreground: #0D0B09;
+    --secondary: #221D18;
+    --secondary-foreground: #F5F2EE;
+    --muted: #1A1612;
+    --muted-foreground: #9A8F84;
+    --accent: #27211B;
+    --accent-foreground: #F5F2EE;
+    --border: rgba(255, 245, 235, 0.08);
+    --input: rgba(255, 245, 235, 0.08);
+    --ring: #F59E0B;
+    --sidebar: #0F0D0B;
+    --sidebar-foreground: #F5F2EE;
+    --sidebar-primary: #F59E0B;
+    --sidebar-primary-foreground: #0D0B09;
+    --sidebar-accent: #1A1612;
+    --sidebar-border: rgba(255, 245, 235, 0.07);
 }
 
 /* =========================================================
-   LIQUID GLASS & GOOGLE OMNI SPRING MOTION
+   GOOGLE OMNI / FLUID PHYSICS MOTION PRIMITIVES
    ========================================================= */
 .liquid-glass {
-    backdrop-filter: blur(28px) saturate(165%);
-    -webkit-backdrop-filter: blur(28px) saturate(165%);
-    box-shadow:
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-        0 12px 36px -8px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
 }
 
-.liquid-card {
+.omni-surface {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+}
+
+.omni-row {
     transition:
-        transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
-        box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.liquid-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.55);
+.omni-row:hover {
+    background-color: rgba(255, 255, 255, 0.045);
 }
 
-.liquid-card:active {
-    transform: scale(0.98);
-    transition-duration: 120ms;
+.omni-row:active {
+    transform: scale(0.99);
 }
 
-.spring-press {
-    transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease, opacity 150ms ease;
+.omni-artwork-wrap {
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.spring-press:active {
-    transform: scale(0.95);
+.group:hover .omni-artwork-wrap {
+    transform: scale(1.03);
 }
 
-@keyframes liquidAurora {
-    0%, 100% {
-        transform: translate3d(0, 0, 0) scale(1);
+.spring-press,
+.omni-press {
+    transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease, opacity 150ms ease;
+}
+
+.spring-press:active,
+.omni-press:active {
+    transform: scale(0.96);
+}
+
+@keyframes omniEnter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
     }
-    33% {
-        transform: translate3d(3%, -4%, 0) scale(1.06);
-    }
-    66% {
-        transform: translate3d(-3%, 3%, 0) scale(0.96);
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
     }
 }
 
-.animate-liquid-aurora {
-    animation: liquidAurora 18s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-    will-change: transform;
+.omni-enter {
+    animation: omniEnter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes eqBounce {
-    0%, 100% { height: 28%; }
+    0%, 100% { height: 25%; }
     50% { height: 95%; }
 }
 
-.eq-bar-1 { animation: eqBounce 0.7s ease-in-out infinite; }
-.eq-bar-2 { animation: eqBounce 0.55s ease-in-out infinite 0.15s; }
-.eq-bar-3 { animation: eqBounce 0.85s ease-in-out infinite 0.3s; }
+.eq-bar-1 { animation: eqBounce 0.65s ease-in-out infinite; }
+.eq-bar-2 { animation: eqBounce 0.5s ease-in-out infinite 0.14s; }
+.eq-bar-3 { animation: eqBounce 0.8s ease-in-out infinite 0.28s; }
 
 .no-scrollbar::-webkit-scrollbar,
 .scrollbar-hide::-webkit-scrollbar {
