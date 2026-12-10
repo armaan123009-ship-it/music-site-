@@ -15,20 +15,15 @@ const navItems = [
 ];
 ---
 
-<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-background/95 backdrop-blur-3xl border-t border-white/10 px-4 py-2 flex items-center justify-around shadow-[0_-4px_24px_rgba(0,0,0,0.5)] safe-bottom transition-all duration-300">
+<nav class="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] inset-x-4 z-50 xl:hidden rounded-full bg-card/85 liquid-glass border border-white/10 px-3 py-1.5 flex items-center justify-around transition-all duration-300">
     {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-            <a href={item.href} class="bottom-nav-link flex flex-col items-center justify-center gap-1 py-1.5 px-3 min-w-16 rounded-2xl relative transition-all duration-300 hover:bg-white/5 active:scale-95 touch-manipulation select-none group cursor-pointer" data-id={item.id}>
-                <!-- Glowing effect for active item -->
-                {isActive && (
-                    <div class="absolute -top-2 w-10 h-1 bg-primary rounded-full blur-[2px] shadow-[0_0_8px_var(--primary)] animate-pulse"></div>
-                )}
+            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-3.5 min-w-16 rounded-full relative transition-all duration-200 spring-press touch-manipulation select-none group cursor-pointer ${isActive ? 'bg-white/[0.08] text-ring' : 'text-muted-foreground hover:text-foreground hover:bg-white/5'}`} data-id={item.id}>
+                <Icon className={`w-5 h-5 transition-transform duration-200 group-hover:scale-105 ${isActive ? 'text-ring' : 'text-muted-foreground group-hover:text-foreground'}`} />
                 
-                <Icon className={`w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-active:scale-95 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
-                
-                <span class={`text-[10px] font-bold tracking-tight transition-all duration-300 ${isActive ? 'text-white' : 'text-muted-foreground group-hover:text-foreground'}`}>
+                <span class={`text-[10px] font-semibold tracking-tight transition-all duration-200 ${isActive ? 'text-ring' : 'text-muted-foreground group-hover:text-foreground'}`}>
                     {item.label}
                 </span>
             </a>

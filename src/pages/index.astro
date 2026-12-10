@@ -5,40 +5,63 @@ import { Play, Sparkles, Radio, ArrowRight } from 'lucide-react';
 const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "Focus", "Romance"];
 ---
 
-<Layout title="Home | Premium Music Experience" activeNav="home">
+<Layout title="Onda | Liquid Minimalism Music" activeNav="home">
 	<!-- Main Content Area -->
-	<div id="main-content-area" class="p-3 sm:p-6 md:p-10 space-y-6 sm:space-y-10">
-			<!-- Featured listening surface -->
-			<section class="relative isolate overflow-hidden rounded-2xl sm:rounded-[2rem] border border-white/10 bg-gradient-to-br from-primary/30 via-[#151515] to-[#060606] px-4 py-6 sm:px-10 sm:py-10 shadow-2xl shadow-black/30">
-				<div class="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/35 blur-3xl"></div>
-				<div class="absolute bottom-[-10rem] left-1/3 h-64 w-64 rounded-full bg-orange-300/15 blur-3xl"></div>
-				<div class="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-					<div class="max-w-2xl">
-						<p class="mb-2.5 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.24em] text-primary-foreground/80"><Sparkles className="h-3.5 w-3.5" /> Made for your next listen</p>
-						<h1 class="max-w-xl text-2xl sm:text-4xl lg:text-5xl font-black leading-[1.05] tracking-tight text-white">A music room built around your mood.</h1>
-						<p class="mt-2.5 max-w-lg text-xs sm:text-sm leading-relaxed text-white/70">Search any song, stream in the background, and build playlists across all devices.</p>
-						<div class="mt-5 flex flex-wrap gap-2.5">
-							<button class="mood-filter-trigger inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs sm:text-sm font-black text-primary-foreground shadow-lg shadow-primary/30 transition hover:scale-[1.03] cursor-pointer" data-query="Trending music"><Play className="h-4 w-4 fill-current" /> Start listening</button>
-							<a href="/explore" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/20 px-4 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-white/10">Explore music <ArrowRight className="h-4 w-4" /></a>
-						</div>
-					</div>
-					<div class="hidden w-56 rotate-3 rounded-[1.6rem] border border-white/15 bg-gradient-to-br from-white/20 to-white/5 p-4 shadow-2xl backdrop-blur-sm lg:block">
-						<div class="aspect-square rounded-2xl bg-[radial-gradient(circle_at_30%_25%,rgba(255,255,255,.9),rgba(255,255,255,.1)_25%,transparent_26%),linear-gradient(135deg,#ff725c,#4d1d4f_55%,#080808)] p-5">
-							<div class="flex h-full items-end"><Radio className="h-10 w-10 text-white/90" /></div>
-						</div>
-						<p class="mt-4 text-xs font-black uppercase tracking-[0.17em] text-white/50">Your station</p>
-						<p class="mt-1 font-bold text-white">Night-drive signal</p>
-					</div>
+	<div id="main-content-area" class="px-4 py-5 sm:p-8 md:p-10 space-y-8 sm:space-y-10 max-w-7xl mx-auto">
+			<!-- Onda Mood / Format Liquid Glass Filter Capsule -->
+			<section aria-label="Audio format and mood filter" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+				<div class="inline-flex items-center gap-1 p-1.5 rounded-full bg-card/80 backdrop-blur-xl border border-white/10 shadow-sm">
+					{moodFilters.map((mood, idx) => (
+						<button class={`mood-filter-trigger px-4 py-1.5 rounded-full transition-all whitespace-nowrap text-xs sm:text-sm font-semibold tracking-tight cursor-pointer spring-press ${idx === 0 ? 'bg-accent text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground hover:bg-white/5'}`} data-query={mood}>
+							{mood}
+						</button>
+					))}
 				</div>
 			</section>
 
-			<!-- Mood Filter Bar -->
-			<section class="flex gap-2.5 overflow-x-auto pb-2 scrollbar-hide snap-x snap-mandatory">
-				{moodFilters.map((mood) => (
-					<button class="mood-filter-trigger px-5 py-2 rounded-full bg-white/5 border border-white/5 hover:border-primary/40 hover:bg-white/10 transition-all whitespace-nowrap text-xs sm:text-sm font-bold tracking-tight text-white cursor-pointer snap-start" data-query={mood}>
-						{mood}
-					</button>
-				))}
+			<!-- Top Picks Editorial Liquid Glass Hero -->
+			<section class="space-y-4">
+				<div class="flex items-baseline justify-between px-1">
+					<h2 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-foreground">Top Picks</h2>
+					<span class="font-mono-tabular text-xs font-medium text-ring">Updated today</span>
+				</div>
+
+				<article class="relative isolate overflow-hidden rounded-[28px] border border-white/10 bg-card/90 shadow-2xl shadow-black/40 liquid-card">
+					<div class="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/35 blur-3xl animate-liquid-aurora pointer-events-none"></div>
+					<div class="absolute bottom-[-8rem] left-1/4 h-64 w-64 rounded-full bg-ring/15 blur-3xl animate-liquid-aurora pointer-events-none" style="animation-delay: -5s;"></div>
+
+					<div class="relative px-5 py-7 sm:px-10 sm:py-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
+						<div class="max-w-2xl">
+							<span class="mb-4 inline-flex items-center gap-2 rounded-full bg-background/60 backdrop-blur-xl border border-white/10 px-3.5 py-1.5 text-[11px] font-semibold text-foreground shadow-sm">
+								<Sparkles className="h-3.5 w-3.5 text-ring" />
+								<span>Spatial Audio</span>
+								<span class="font-mono-tabular text-muted-foreground">• 24-bit / 96 kHz</span>
+							</span>
+							<h1 class="font-display max-w-xl text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-foreground">Liquid Sessions, Vol. 4</h1>
+							<p class="mt-2.5 max-w-lg text-xs sm:text-sm leading-relaxed text-muted-foreground">Onda Editorial — search any song, stream seamlessly in the background, and curate playlists across all devices.</p>
+							<div class="mt-6 flex flex-wrap items-center gap-3">
+								<button class="mood-filter-trigger inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs sm:text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 hover:opacity-95 spring-press cursor-pointer" data-query="Trending music">
+									<Play className="h-4 w-4 fill-current" /> Play Mix
+								</button>
+								<a href="/explore" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-background/40 backdrop-blur-xl px-5 py-2.5 text-xs sm:text-sm font-semibold text-foreground transition hover:bg-white/10 spring-press">
+									Browse <ArrowRight className="h-4 w-4" />
+								</a>
+							</div>
+						</div>
+						<div class="hidden w-52 rotate-2 rounded-[20px] border border-white/15 bg-background/40 p-3.5 shadow-2xl backdrop-blur-xl lg:block">
+							<div class="aspect-square rounded-2xl bg-[radial-gradient(circle_at_30%_25%,rgba(255,178,183,.85),rgba(200,30,69,.25)_30%,transparent_40%),linear-gradient(135deg,#C81E45,#3a1122_58%,#121317)] p-4 flex items-end justify-between">
+								<Radio className="h-9 w-9 text-white/90" />
+								<div class="flex items-end gap-1 h-5">
+									<span class="w-1 bg-white/80 rounded-full eq-bar-1"></span>
+									<span class="w-1 bg-white/80 rounded-full eq-bar-2"></span>
+									<span class="w-1 bg-white/80 rounded-full eq-bar-3"></span>
+								</div>
+							</div>
+							<p class="mt-3 font-mono-tabular text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Onda Station</p>
+							<p class="mt-0.5 text-sm font-semibold text-foreground">Night-drive signal</p>
+						</div>
+					</div>
+				</article>
 			</section>
 
 			<!-- Dynamic Home Sections -->
@@ -172,36 +195,36 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 
 				if (isQuickPicks) {
 					return `
-						<section class="animate-in fade-in duration-700 space-y-6">
-							<div class="flex items-end justify-between">
-								<div class="space-y-1">
-									<p class="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Curated for you</p>
-									<h2 class="text-3xl font-black tracking-tighter text-white">${section.title || 'Quick picks'}</h2>
+						<section class="animate-in fade-in duration-700 space-y-5">
+							<div class="flex items-end justify-between px-1">
+								<div class="space-y-0.5">
+									<p class="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.2em] text-ring">Curated for you</p>
+									<h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">${section.title || 'Quick picks'}</h2>
 								</div>
 								<div class="flex items-center gap-3">
-									<button class="px-4 py-1.5 rounded-full bg-white/5 border border-white/5 hover:bg-white/10 text-xs font-bold text-white transition-all cursor-pointer">Play all</button>
+									<button class="px-4 py-1.5 rounded-full bg-card/80 backdrop-blur-xl border border-white/10 hover:bg-white/10 text-xs font-semibold text-foreground transition-all cursor-pointer spring-press">Play all</button>
 								</div>
 							</div>
 
-							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-3.5 gap-x-6">
+							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-3 gap-x-5">
 								${section.items.slice(0, 12).map((track: any) => {
 									const details = getMockDetails(track.id);
 									return `
-										<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
+										<div class="track-trigger liquid-card flex items-center justify-between p-2.5 rounded-2xl bg-card/40 hover:bg-card/85 border border-transparent hover:border-white/10 group cursor-pointer"
 											 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
 											<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-												<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
+												<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/10 bg-muted shrink-0 shadow-sm">
 													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
 													<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
 														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-white fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 													</div>
 												</div>
 												<div class="min-w-0">
-													<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">${track.title}</h3>
-													<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">${track.artist} • ${details}</p>
+													<h3 class="font-semibold text-sm text-foreground truncate group-hover:text-ring transition-colors">${track.title}</h3>
+													<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">${track.artist} • <span class="font-mono-tabular">${details}</span></p>
 												</div>
 											</div>
-											<button class="queue-add p-2.5 bg-white/5 rounded-xl border border-white/5 text-muted-foreground hover:text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all ml-2">
+											<button class="queue-add p-2.5 bg-white/5 rounded-full border border-white/10 text-muted-foreground hover:text-foreground hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all ml-2 spring-press">
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 											</button>
 										</div>

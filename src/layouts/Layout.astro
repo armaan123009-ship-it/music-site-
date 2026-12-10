@@ -33,10 +33,10 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 		<script src="https://accounts.google.com/gsi/client" async defer></script>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Radio+Canada+Big:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&family=Wix+Madefor+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
 		<script is:inline>
 			const applyTheme = () => {
-				const theme = localStorage.getItem('music-theme') || 'theme-spotify-green';
+				const theme = localStorage.getItem('music-theme') || 'theme-onda-crimson';
 				const el = document.documentElement;
 				// Remove any existing theme- classes
 				Array.from(el.classList).forEach(c => {
@@ -101,10 +101,10 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 	<body class="bg-background text-foreground selection:bg-primary/30 antialiased overflow-hidden">
 		<!-- Main App Grid Shell -->
 		<div class="h-screen w-screen flex flex-col overflow-hidden bg-background">
-			<!-- Subtle Background Glow -->
+			<!-- Subtle Liquid Aurora Background Glow -->
 			<div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
-				<div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/10 blur-[120px]"></div>
-				<div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-blue-500/10 blur-[120px]"></div>
+				<div class="absolute top-[-12%] left-[-10%] w-[48%] h-[48%] rounded-full bg-primary/14 blur-[130px] animate-liquid-aurora"></div>
+				<div class="absolute bottom-[-12%] right-[-10%] w-[45%] h-[45%] rounded-full bg-primary/10 blur-[140px] animate-liquid-aurora" style="animation-delay: -7s;"></div>
 			</div>
 			
 			<!-- Top Half: Sidebar & main content container -->
@@ -116,7 +116,7 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 					{showNav && <Header />}
 					
 					<!-- Scrollable Content Area -->
-					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-44 xl:pb-28">
+					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-48 xl:pb-28">
 						<slot />
 					</div>
 				</div>

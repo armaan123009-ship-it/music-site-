@@ -326,19 +326,19 @@ import {
         </div>
     </div>
 
-    <!-- Bottom Mini Player (Positioned above BottomNav on mobile) -->
+    <!-- Bottom Mini Player (Floating Liquid Glass Capsule on Mobile, Full Dock on Desktop) -->
     <div
         id="audio-player"
-        class="fixed bottom-16 xl:bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-2xl border-t border-white/10 p-2.5 sm:p-3.5 transition-transform duration-500 translate-y-full"
+        class="fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom,0px))] inset-x-4 xl:inset-x-0 xl:bottom-0 z-40 rounded-full xl:rounded-none bg-card/85 xl:bg-background/90 liquid-glass border border-white/10 xl:border-x-0 xl:border-b-0 px-3 py-2 sm:px-4 sm:py-2.5 xl:p-3.5 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full"
     >
-        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4">
             <!-- Track Info -->
             <div
                 id="mini-info"
-                class="flex items-center gap-3 w-[70%] sm:w-1/3 cursor-pointer group min-w-0"
+                class="flex items-center gap-2.5 sm:gap-3 w-[65%] sm:w-1/3 cursor-pointer group min-w-0"
             >
                 <div
-                    class="relative w-11 h-11 rounded-lg overflow-hidden border border-border shrink-0"
+                    class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full xl:rounded-xl overflow-hidden border border-white/15 shrink-0 shadow-sm"
                 >
                     <img
                         id="player-artwork"
@@ -358,13 +358,13 @@ import {
                 <div class="flex flex-col overflow-hidden min-w-0">
                     <span
                         id="player-title"
-                        class="text-sm font-bold truncate text-white"
+                        class="text-xs sm:text-sm font-semibold truncate text-foreground"
                         >Select a track</span
                     >
                     <span
                         id="player-artist"
-                        class="text-xs text-muted-foreground truncate"
-                        >Premium Music</span
+                        class="text-[11px] sm:text-xs text-muted-foreground truncate"
+                        >Onda Audio</span
                     >
                 </div>
             </div>
