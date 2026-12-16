@@ -10,8 +10,9 @@ import {
     ListMusic,
     ChevronUp,
     Sparkles,
-    MoreVertical,
     Download,
+    Mic2,
+    ExternalLink,
 } from "lucide-react";
 ---
 
@@ -20,42 +21,47 @@ import {
     transition:persist
     style="display: contents;"
 >
-    <!-- Full Screen Immersive Player Overlay -->
+    <!-- Full Screen Immersive Player Overlay (DISCO.ac Bright Studio Canvas) -->
     <div
         id="immersive-player"
-        class="fixed inset-0 z-[60] bg-background/95 backdrop-blur-3xl transition-all duration-500 translate-y-full flex flex-col pt-12 pb-6 px-6 overflow-y-auto scrollbar-hide"
+        class="fixed inset-0 z-[60] bg-white/98 backdrop-blur-2xl text-black transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full flex flex-col pt-8 sm:pt-12 pb-6 px-4 sm:px-6 overflow-y-auto scrollbar-hide"
     >
         <!-- Top Bar -->
         <div
-            class="flex items-center justify-between w-full max-w-7xl mx-auto z-20"
+            class="flex items-center justify-between w-full max-w-7xl mx-auto z-20 gap-3"
         >
             <button
                 id="close-immersive"
-                class="p-3 bg-white/10 hover:bg-white/20 active:scale-90 rounded-full transition-all text-white cursor-pointer flex items-center justify-center"
+                class="p-2.5 bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black active:scale-90 rounded-full transition-all text-black cursor-pointer flex items-center justify-center"
                 aria-label="Close"
             >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
+                    width="22"
+                    height="22"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
                     stroke-width="2.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="w-6 h-6"><path d="m6 9 6 6 6-6"></path></svg
+                    class="w-5 h-5"><path d="m6 9 6 6 6-6"></path></svg
                 >
             </button>
             <span
-                class="text-xs font-black uppercase tracking-widest text-muted-foreground text-center flex-1"
+                class="text-xs font-black uppercase tracking-[0.2em] text-black/60 text-center flex-1"
                 >Now Playing</span
             >
-            <button
-                class="p-2.5 hover:bg-white/5 rounded-full transition-all text-white cursor-pointer"
+            <a
+                id="immersive-open-lyrics-page"
+                href="/lyrics"
+                class="px-3.5 py-2 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] text-black border-2 border-black text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-[2px_2px_0px_#000] active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                title="Open dedicated Lyrics page"
             >
-                <MoreVertical className="w-5 h-5 text-muted-foreground" />
-            </button>
+                <Mic2 className="w-3.5 h-3.5" />
+                <span>Lyrics</span>
+                <ExternalLink className="w-3 h-3" />
+            </a>
         </div>
 
         <!-- Center Content -->
@@ -66,22 +72,22 @@ import {
             <!-- Left Column: Artwork, Info, Slider, Controls -->
             <div
                 id="immersive-left-column"
-                class="w-full lg:w-1/2 flex flex-col items-center justify-center text-center space-y-6 md:space-y-8 shrink-0 max-w-md mx-auto"
+                class="w-full lg:w-1/2 flex flex-col items-center justify-center text-center space-y-6 md:space-y-7 shrink-0 max-w-md mx-auto"
             >
                 <!-- Glowing Artwork Container -->
                 <div
-                    class="relative w-64 h-64 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 group mx-auto"
+                    class="relative w-60 h-60 sm:w-72 sm:h-72 md:w-80 md:h-80 lg:w-96 lg:h-96 group mx-auto"
                 >
                     <!-- Outer Glow Layer -->
                     <div
                         id="immersive-artwork-glow"
-                        class="absolute inset-0 opacity-60 rounded-[2.5rem] blur-[35px] pointer-events-none transition-all duration-500"
-                        style="background: linear-gradient(137deg, var(--primary) 0%, #7c7c7c 100%)"
+                        class="absolute -inset-2 opacity-45 rounded-[2rem] blur-[28px] pointer-events-none transition-all duration-500"
+                        style="background: linear-gradient(137deg, #FFF44F 0%, #4A90E2 100%)"
                     >
                     </div>
                     <!-- Foreground Image -->
                     <div
-                        class="relative w-full h-full rounded-[2.5rem] overflow-hidden shadow-[0_0_80px_rgba(0,0,0,0.5)] border border-white/10 z-10 bg-card"
+                        class="relative w-full h-full rounded-2xl overflow-hidden shadow-[6px_6px_0px_#000] border-2 border-black z-10 bg-zinc-100"
                     >
                         <img
                             id="immersive-artwork"
@@ -92,10 +98,6 @@ import {
                             onload="this.classList.remove('opacity-0')"
                             onerror="this.onerror=null; if(this.dataset && this.dataset.id) { this.src='https://i.ytimg.com/vi/' + this.dataset.id + '/hqdefault.jpg'; } else { this.src='/favicon.svg'; }"
                         />
-                        <div
-                            class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none z-10"
-                        >
-                        </div>
                     </div>
                 </div>
 
@@ -106,38 +108,39 @@ import {
                     <div class="flex-1 text-left min-w-0">
                         <h1
                             id="immersive-title"
-                            class="text-2xl md:text-3xl font-black tracking-tight text-white truncate"
+                            class="text-2xl md:text-3xl font-black tracking-tight text-black truncate"
                         >
                             Select a track
                         </h1>
                         <p
                             id="immersive-artist"
-                            class="text-sm md:text-base text-primary font-bold truncate"
+                            class="text-sm md:text-base text-[#4A90E2] font-bold truncate"
                         >
-                            Premium Artist
+                            Onda Audio
                         </p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                         <!-- Add to Playlist option -->
                         <button
                             id="immersive-playlist-btn"
-                            class="p-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-full transition-all text-muted-foreground hover:text-white group shrink-0 cursor-pointer"
+                            class="p-2.5 bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black rounded-full transition-all text-black group shrink-0 cursor-pointer"
                             title="Add to Playlist"
                         >
-                            <ListMusic className="w-5 h-5 text-white" />
+                            <ListMusic className="w-5 h-5 text-black" />
                         </button>
                         <!-- Download option -->
                         <button
                             id="immersive-download-btn"
-                            class="p-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-full transition-all text-muted-foreground hover:text-white group shrink-0 cursor-pointer"
+                            class="p-2.5 bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black rounded-full transition-all text-black group shrink-0 cursor-pointer"
                             title="Download track"
                         >
-                            <Download className="w-5 h-5 text-white" />
+                            <Download className="w-5 h-5 text-black" />
                         </button>
                         <!-- Like option -->
                         <button
                             id="immersive-like-btn"
-                            class="p-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-full transition-all text-muted-foreground group shrink-0 cursor-pointer"
+                            class="p-2.5 bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black rounded-full transition-all text-black group shrink-0 cursor-pointer"
+                            title="Like track"
                         >
                             <svg
                                 id="immersive-like-icon"
@@ -165,23 +168,23 @@ import {
                         class="group relative w-full h-7 flex items-center cursor-pointer"
                         id="immersive-progress-container"
                     >
-                        <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden relative">
+                        <div class="w-full h-2 bg-black/10 rounded-full overflow-hidden relative">
                             <div
                                 id="immersive-progress-bar"
-                                class="h-full bg-primary rounded-full transition-all duration-100 ease-linear shadow-[0_0_8px_var(--primary)]"
+                                class="h-full bg-[#4A90E2] rounded-full transition-all duration-100 ease-linear"
                                 style="width: 0%"
                             >
                             </div>
                         </div>
                         <div
                             id="immersive-progress-handle"
-                            class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-white border-2 border-primary rounded-full shadow-lg pointer-events-none transition-transform duration-150 group-active:scale-125"
+                            class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-[#FFF44F] border-2 border-black rounded-full shadow-md pointer-events-none transition-transform duration-150 group-active:scale-125"
                             style="left: 0%"
                         >
                         </div>
                     </div>
                     <div
-                        class="flex justify-between text-[10px] font-bold text-muted-foreground/80 tracking-wider"
+                        class="flex justify-between text-[11px] font-bold text-black/60 tracking-wider tabular-nums"
                     >
                         <span id="immersive-current-time">0:00</span>
                         <span id="immersive-duration">0:00</span>
@@ -194,42 +197,44 @@ import {
                 >
                     <button
                         id="immersive-shuffle-btn"
-                        class="text-muted-foreground hover:text-foreground transition-colors p-2 rounded-full hover:bg-white/5 cursor-pointer"
+                        class="text-black/60 hover:text-black transition-all p-2.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
                         title="Shuffle"
                     >
                         <Shuffle className="w-5 h-5" />
                     </button>
                     <button
                         id="immersive-prev-btn"
-                        class="text-white hover:scale-110 transition-transform p-2 cursor-pointer"
+                        class="text-black hover:scale-110 active:scale-95 transition-transform p-2 cursor-pointer"
+                        title="Previous"
                     >
-                        <SkipBack className="w-6 h-6 fill-current text-white" />
+                        <SkipBack className="w-6 h-6 fill-current text-black" />
                     </button>
                     <!-- Play/Pause Button -->
                     <button
                         id="immersive-play-pause-btn"
-                        class="w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-xl shadow-primary/20 shrink-0 cursor-pointer"
+                        class="w-15 h-15 md:w-16 md:h-16 rounded-full bg-[#FFF44F] text-black border-2 border-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[3px_3px_0px_#000] shrink-0 cursor-pointer"
                     >
                         <Play
                             id="immersive-play-icon"
-                            className="w-6 h-6 md:w-7 md:h-7 fill-current text-primary-foreground"
+                            className="w-6 h-6 md:w-7 md:h-7 fill-current text-black ml-0.5"
                         />
                         <Pause
                             id="immersive-pause-icon"
-                            className="w-6 h-6 md:w-7 md:h-7 fill-current hidden text-primary-foreground"
+                            className="w-6 h-6 md:w-7 md:h-7 fill-current hidden text-black"
                         />
                     </button>
                     <button
                         id="immersive-next-btn"
-                        class="text-white hover:scale-110 transition-transform p-2 cursor-pointer"
+                        class="text-black hover:scale-110 active:scale-95 transition-transform p-2 cursor-pointer"
+                        title="Next"
                     >
                         <SkipForward
-                            className="w-6 h-6 fill-current text-white"
+                            className="w-6 h-6 fill-current text-black"
                         />
                     </button>
                     <button
                         id="immersive-repeat-btn"
-                        class="text-muted-foreground hover:text-foreground transition-colors p-2 rounded-full hover:bg-white/5 cursor-pointer"
+                        class="text-black/60 hover:text-black transition-all p-2.5 rounded-full border border-transparent hover:bg-black/5 relative cursor-pointer"
                         title="Repeat"
                     >
                         <Repeat className="w-5 h-5" />
@@ -240,37 +245,37 @@ import {
             <!-- Right Column: Tabs Section (Lyrics / Queue / Related) -->
             <div
                 id="immersive-right-column"
-                class="w-full lg:w-1/2 flex flex-col h-[380px] lg:h-[520px] bg-muted/5 rounded-[2rem] border border-white/5 overflow-hidden"
+                class="w-full lg:w-1/2 flex flex-col h-[380px] lg:h-[520px] bg-zinc-50 rounded-2xl border-2 border-black shadow-[4px_4px_0px_#000] overflow-hidden"
             >
-                <div class="flex border-b border-white/5 bg-[#121214]">
+                <div class="flex border-b-2 border-black bg-white p-1.5 gap-1.5">
                     <button
                         id="tab-queue"
-                        class="flex-1 py-4 text-xs font-bold border-b-2 border-primary bg-primary/5 transition-all flex items-center justify-center gap-2 text-white cursor-pointer"
+                        class="flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-full border border-black bg-[#FFF44F] text-black transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                         Up next
                     </button>
                     <button
                         id="tab-lyrics"
-                        class="flex-1 py-4 text-xs font-bold border-b-2 border-transparent hover:bg-white/5 transition-all flex items-center justify-center gap-2 text-white/60 cursor-pointer"
+                        class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-full border border-transparent hover:bg-black/5 transition-all flex items-center justify-center gap-2 text-black/60 cursor-pointer"
                     >
                         Lyrics
                     </button>
                     <button
                         id="tab-related"
-                        class="flex-1 py-4 text-xs font-bold border-b-2 border-transparent hover:bg-white/5 transition-all flex items-center justify-center gap-2 text-white/60 cursor-pointer"
+                        class="flex-1 py-2.5 text-xs font-bold uppercase tracking-wider rounded-full border border-transparent hover:bg-black/5 transition-all flex items-center justify-center gap-2 text-black/60 cursor-pointer"
                     >
                         Related
                     </button>
                 </div>
 
-                <div class="flex-1 overflow-y-auto p-5 relative scrollbar-hide">
+                <div class="flex-1 overflow-y-auto p-4 sm:p-5 relative scrollbar-hide">
                     <!-- Up Next Queue Content -->
-                    <div id="queue-content" class="space-y-4">
+                    <div id="queue-content" class="space-y-3">
                         <div
-                            class="flex items-center justify-between pb-3 border-b border-white/5 mb-2 sticky top-0 bg-background/95 backdrop-blur-md z-10"
+                            class="flex items-center justify-between pb-3 border-b border-black/10 mb-2 sticky top-0 bg-zinc-50/95 backdrop-blur-md z-10"
                         >
                             <span
-                                class="text-xs font-bold text-white/80 uppercase tracking-widest"
+                                class="text-xs font-black text-black/70 uppercase tracking-widest"
                                 >Queue list</span
                             >
                             <label
@@ -283,11 +288,11 @@ import {
                                     checked
                                 />
                                 <div
-                                    class="w-8 h-4.5 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3.5 after:w-3.5 after:transition-all peer-checked:bg-primary"
+                                    class="w-9 h-5 bg-black/15 border border-black/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:border-black after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#4A90E2]"
                                 >
                                 </div>
                                 <span
-                                    class="ms-2 text-xs font-bold text-white/80"
+                                    class="ms-2 text-xs font-bold text-black/80"
                                     >Autoplay</span
                                 >
                             </label>
@@ -300,20 +305,20 @@ import {
                     <!-- Lyrics Content -->
                     <div
                         id="lyrics-content"
-                        class="hidden text-base md:text-lg font-medium leading-relaxed text-white/80 space-y-4 text-center"
+                        class="hidden text-base md:text-lg font-medium leading-relaxed text-black/85 space-y-4 text-center"
                     >
-                        <p class="opacity-50 italic">
+                        <p class="opacity-50 italic text-black">
                             Select a track to see lyrics...
                         </p>
                     </div>
 
                     <!-- Related Content -->
-                    <div id="related-content" class="hidden space-y-4">
+                    <div id="related-content" class="hidden space-y-3">
                         <div
-                            class="flex items-center justify-between pb-3 border-b border-white/5 mb-2 sticky top-0 bg-background/95 backdrop-blur-md z-10"
+                            class="flex items-center justify-between pb-3 border-b border-black/10 mb-2 sticky top-0 bg-zinc-50/95 backdrop-blur-md z-10"
                         >
                             <span
-                                class="text-xs font-bold text-white/80 uppercase tracking-widest"
+                                class="text-xs font-black text-black/70 uppercase tracking-widest"
                                 >Recommended tracks</span
                             >
                         </div>
@@ -326,19 +331,19 @@ import {
         </div>
     </div>
 
-    <!-- Bottom Mini Player (Spotify Now-Playing Bar) -->
+    <!-- Bottom Mini Player (DISCO.ac High-Contrast Floating / Docked Bar) -->
     <div
         id="audio-player"
-        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-2 xl:inset-x-0 xl:bottom-0 z-40 rounded-lg xl:rounded-none bg-[#252525] xl:bg-[#000000] border-t border-white/[0.06] px-3 py-2 sm:px-4 sm:py-2.5 xl:px-4 xl:py-3 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full shadow-[0_8px_24px_rgba(0,0,0,0.5)] xl:shadow-none"
+        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-2 xl:inset-x-0 xl:bottom-0 z-40 rounded-2xl xl:rounded-none bg-white/95 backdrop-blur-xl text-black border-2 border-black xl:border-x-0 xl:border-b-0 xl:border-t-2 px-3 py-2 sm:px-4 sm:py-2.5 xl:px-6 xl:py-3 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full shadow-[0_8px_30px_rgba(0,0,0,0.12)] xl:shadow-none"
     >
-        <div class="max-w-full mx-auto flex items-center justify-between gap-3 sm:gap-4">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4">
             <!-- Track Info -->
             <div
                 id="mini-info"
-                class="flex items-center gap-3 w-[65%] sm:w-1/3 cursor-pointer group min-w-0"
+                class="flex items-center gap-2.5 sm:gap-3 w-[60%] sm:w-1/3 cursor-pointer group min-w-0"
             >
                 <div
-                    class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-[6px] overflow-hidden bg-[#181818] shrink-0"
+                    class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden border border-black/20 bg-zinc-100 shrink-0"
                 >
                     <img
                         id="player-artwork"
@@ -358,12 +363,12 @@ import {
                 <div class="flex flex-col overflow-hidden min-w-0">
                     <span
                         id="player-title"
-                        class="text-xs sm:text-sm font-semibold truncate text-foreground"
+                        class="text-xs sm:text-sm font-black truncate text-black"
                         >Select a track</span
                     >
                     <span
                         id="player-artist"
-                        class="text-[11px] sm:text-xs text-muted-foreground truncate"
+                        class="text-[11px] sm:text-xs font-semibold text-black/60 truncate"
                         >Onda Audio</span
                     >
                 </div>
@@ -371,47 +376,50 @@ import {
 
             <!-- Controls (Center on Desktop) -->
             <div class="hidden md:flex flex-col items-center gap-1.5 w-1/3">
-                <div class="flex items-center gap-5">
+                <div class="flex items-center gap-3.5">
                     <button
                         id="shuffle-btn"
-                        class="text-muted-foreground hover:text-foreground transition-colors relative p-1.5 rounded-full hover:bg-white/5 cursor-pointer"
+                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
                         title="Shuffle"><Shuffle className="w-4 h-4" /></button
                     >
                     <button
                         id="prev-btn"
-                        class="text-foreground hover:scale-110 transition-transform p-1 cursor-pointer"
+                        class="text-black hover:scale-110 active:scale-95 transition-transform p-1 cursor-pointer"
+                        title="Previous"
                         ><SkipBack
-                            className="w-4.5 h-4.5 fill-current text-white"
+                            className="w-4.5 h-4.5 fill-current text-black"
                         /></button
                     >
                     <button
                         id="play-pause-btn"
-                        class="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20 shrink-0 cursor-pointer"
+                        class="w-10 h-10 rounded-full bg-[#FFF44F] text-black border-2 border-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[2px_2px_0px_#000] shrink-0 cursor-pointer"
+                        title="Play / Pause"
                     >
                         <Play
                             id="play-icon"
-                            className="w-4.5 h-4.5 fill-current text-primary-foreground"
+                            className="w-4.5 h-4.5 fill-current text-black ml-0.5"
                         />
                         <Pause
                             id="pause-icon"
-                            className="w-4.5 h-4.5 fill-current hidden text-primary-foreground"
+                            className="w-4.5 h-4.5 fill-current hidden text-black"
                         />
                     </button>
                     <button
                         id="next-btn"
-                        class="text-foreground hover:scale-110 transition-transform p-1 cursor-pointer"
+                        class="text-black hover:scale-110 active:scale-95 transition-transform p-1 cursor-pointer"
+                        title="Next"
                         ><SkipForward
-                            className="w-4.5 h-4.5 fill-current text-white"
+                            className="w-4.5 h-4.5 fill-current text-black"
                         /></button
                     >
                     <button
                         id="repeat-btn"
-                        class="text-muted-foreground hover:text-foreground transition-colors relative p-1.5 rounded-full hover:bg-white/5 cursor-pointer"
+                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
                         title="Repeat"><Repeat className="w-4 h-4" /></button
                     >
                     <button
                         id="autoplay-btn"
-                        class="text-muted-foreground hover:text-foreground transition-colors relative p-1.5 rounded-full hover:bg-white/5 cursor-pointer"
+                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
                         title="Autoplay recommendations"
                         ><Sparkles className="w-4 h-4" /></button
                     >
@@ -420,46 +428,46 @@ import {
                 <div class="flex items-center gap-3 w-full max-w-md">
                     <span
                         id="current-time"
-                        class="text-[10px] tabular-nums text-muted-foreground w-10 text-right"
+                        class="text-[10px] font-bold tabular-nums text-black/60 w-10 text-right"
                         >0:00</span
                     >
                     <div
-                        class="group relative flex-1 h-1 bg-white/10 rounded-full cursor-pointer"
+                        class="group relative flex-1 h-1.5 bg-black/10 rounded-full cursor-pointer"
                         id="progress-container"
                     >
                         <div
                             id="progress-bar"
-                            class="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-100 ease-linear"
+                            class="absolute top-0 left-0 h-full bg-[#4A90E2] rounded-full transition-all duration-100 ease-linear"
                             style="width: 0%"
                         >
                         </div>
                         <div
                             id="progress-handle"
-                            class="absolute top-1/2 -translate-y-1/2 -ml-1.5 w-3 h-3 bg-white border border-primary rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none"
+                            class="absolute top-1/2 -translate-y-1/2 -ml-1.5 w-3.5 h-3.5 bg-[#FFF44F] border-2 border-black rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none"
                             style="left: 0%"
                         >
                         </div>
                     </div>
                     <span
                         id="duration"
-                        class="text-[10px] tabular-nums text-muted-foreground w-10"
+                        class="text-[10px] font-bold tabular-nums text-black/60 w-10"
                         >0:00</span
                     >
                 </div>
             </div>
 
-            <!-- Mobile Controls (Like + Playlist + Play/Pause + Next) -->
+            <!-- Mobile Controls (Like + Playlist + Lyrics + Play/Pause + Next) -->
             <div class="flex items-center gap-1 md:hidden shrink-0 z-10">
                 <button
                     id="mobile-mini-like"
-                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-125 transition-transform"
+                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-125 transition-transform"
                     title="Like song"
                 >
                     <svg
                         id="mobile-mini-like-icon"
                         xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
+                        width="19"
+                        height="19"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -474,54 +482,73 @@ import {
                 </button>
                 <button
                     id="mobile-mini-playlist"
-                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-110 transition-transform"
+                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
                     title="Add to playlist"
                 >
-                    <ListMusic className="w-5 h-5 text-white" />
+                    <ListMusic className="w-5 h-5 text-black" />
                 </button>
+                <a
+                    id="mobile-mini-lyrics"
+                    href="/lyrics"
+                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
+                    title="Open Lyrics page"
+                >
+                    <Mic2 className="w-4.5 h-4.5 text-black" />
+                </a>
                 <button
                     id="mobile-mini-play-pause"
-                    class="p-2 text-white transition-all cursor-pointer active:scale-95"
+                    class="w-9 h-9 rounded-full bg-[#FFF44F] border border-black text-black flex items-center justify-center transition-all cursor-pointer active:scale-95"
                 >
                     <Play
                         id="mobile-play-icon"
-                        className="w-6 h-6 fill-current text-white"
+                        className="w-5 h-5 fill-current text-black ml-0.5"
                     />
                     <Pause
                         id="mobile-pause-icon"
-                        className="w-6 h-6 fill-current hidden text-white"
+                        className="w-5 h-5 fill-current hidden text-black"
                     />
                 </button>
                 <button
                     id="mobile-mini-next"
-                    class="p-2 text-white/70 hover:text-white cursor-pointer active:scale-110 transition-transform"
+                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
                 >
-                    <SkipForward className="w-5 h-5 fill-current text-white" />
+                    <SkipForward className="w-5 h-5 fill-current text-black" />
                 </button>
             </div>
 
             <!-- Volume & Actions -->
-            <div class="hidden md:flex items-center justify-end gap-4 w-1/3">
+            <div class="hidden md:flex items-center justify-end gap-2.5 w-1/3">
+                <!-- Dedicated Lyrics Page Link -->
+                <a
+                    id="mini-lyrics-btn"
+                    href="/lyrics"
+                    class="px-3 py-1.5 rounded-full bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black transition-all text-black text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+                    title="Open full Lyrics page"
+                >
+                    <Mic2 className="w-3.5 h-3.5" />
+                    <span class="hidden lg:inline">Lyrics</span>
+                </a>
                 <!-- Add to Playlist Button -->
                 <button
                     id="mini-playlist-btn"
-                    class="p-2 hover:bg-white/10 rounded-full transition-all text-muted-foreground hover:text-white group cursor-pointer"
+                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
                     title="Add to playlist"
                 >
-                    <ListMusic className="w-4.5 h-4.5 text-white" />
+                    <ListMusic className="w-4.5 h-4.5 text-black" />
                 </button>
                 <!-- Download Button -->
                 <button
                     id="mini-download-btn"
-                    class="p-2 hover:bg-white/10 rounded-full transition-all text-muted-foreground group cursor-pointer"
+                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
                     title="Download song"
                 >
-                    <Download className="w-4.5 h-4.5 text-white" />
+                    <Download className="w-4.5 h-4.5 text-black" />
                 </button>
                 <!-- Like Button -->
                 <button
                     id="mini-like-btn"
-                    class="p-2 hover:bg-white/10 rounded-full transition-all text-muted-foreground group cursor-pointer"
+                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
+                    title="Like song"
                 >
                     <svg
                         id="mini-like-icon"
@@ -541,14 +568,14 @@ import {
                     >
                 </button>
                 <div class="flex items-center gap-2">
-                    <Volume2 className="w-4 h-4 text-muted-foreground" />
+                    <Volume2 className="w-4 h-4 text-black/70" />
                     <div
                         id="volume-container"
-                        class="w-20 h-1 bg-muted rounded-full cursor-pointer relative overflow-hidden group"
+                        class="w-20 h-1.5 bg-black/15 rounded-full cursor-pointer relative overflow-hidden group"
                     >
                         <div
                             id="volume-bar"
-                            class="absolute top-0 left-0 h-full bg-foreground"
+                            class="absolute top-0 left-0 h-full bg-black"
                             style="width: 80%"
                         >
                         </div>
@@ -556,29 +583,30 @@ import {
                 </div>
                 <button
                     id="toggle-immersive-btn"
-                    class="p-2 hover:bg-white/5 rounded-full transition-all shrink-0 cursor-pointer"
+                    class="p-2 hover:bg-black/5 rounded-full transition-all shrink-0 cursor-pointer"
+                    title="Expand player"
                 >
-                    <ListMusic className="w-4.5 h-4.5 text-white" />
+                    <ChevronUp className="w-4.5 h-4.5 text-black" />
                 </button>
             </div>
         </div>
 
         <!-- Progress Bar for Mobile (Top of Mini Player with Generous 24px Hit Area) -->
         <div
-            class="absolute -top-2.5 left-0 right-0 h-6 flex items-center md:hidden cursor-pointer group z-30 px-0.5"
+            class="absolute -top-2.5 left-0 right-0 h-6 flex items-center md:hidden cursor-pointer group z-30 px-2"
             id="mobile-progress-container"
         >
-            <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden relative">
+            <div class="w-full h-1 bg-black/15 rounded-full overflow-hidden relative">
                 <div
                     id="mobile-progress-bar"
-                    class="h-full bg-primary rounded-full transition-all duration-100 ease-linear shadow-[0_0_8px_var(--primary)]"
+                    class="h-full bg-[#4A90E2] rounded-full transition-all duration-100 ease-linear"
                     style="width: 0%"
                 >
                 </div>
             </div>
             <div
                 id="mobile-progress-handle"
-                class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-white border-2 border-primary rounded-full shadow-lg pointer-events-none transition-transform duration-150 group-active:scale-125"
+                class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-[#FFF44F] border-2 border-black rounded-full shadow-md pointer-events-none transition-transform duration-150 group-active:scale-125"
                 style="left: 0%"
             >
             </div>
@@ -601,30 +629,48 @@ import {
         </div>
     </div>
 
-    <!-- Add to Playlist Modal -->
+    <!-- Add to Playlist Modal (DISCO.ac High-Contrast Card) -->
     <div
         id="add-to-playlist-modal"
         transition:persist="add-to-playlist-modal"
-        class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4"
+        class="fixed inset-0 z-[80] bg-black/50 backdrop-blur-sm hidden flex items-center justify-center p-4"
     >
-        <div class="bg-card border border-white/10 w-full max-w-sm rounded-3xl p-6 space-y-5 shadow-2xl">
+        <div class="bg-white text-black border-2 border-black w-full max-w-sm rounded-2xl p-6 space-y-5 shadow-[6px_6px_0px_#000]">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-black text-white flex items-center gap-2">
-                    <ListMusic className="w-5 h-5 text-primary" /> Add to Playlist
+                <h3 class="text-lg font-black text-black flex items-center gap-2 uppercase tracking-tight">
+                    <ListMusic className="w-5 h-5 text-[#4A90E2]" /> Add to Playlist
                 </h3>
-                <button id="close-playlist-modal-btn" class="p-2 text-muted-foreground hover:text-white rounded-full transition-colors cursor-pointer text-sm">
+                <button id="close-playlist-modal-btn" class="w-8 h-8 flex items-center justify-center text-black/70 hover:text-black hover:bg-black/5 rounded-full transition-colors cursor-pointer text-sm font-bold">
                     ✕
                 </button>
             </div>
             
-            <button id="modal-create-playlist-btn" class="w-full py-3 bg-primary text-primary-foreground font-bold rounded-2xl flex items-center justify-center gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-primary/20 cursor-pointer text-sm">
+            <button id="modal-create-playlist-btn" class="w-full py-3 bg-[#FFF44F] hover:bg-[#ffe81a] text-black border-2 border-black font-black rounded-full flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-[0.98] shadow-[2px_2px_0px_#000] cursor-pointer text-sm">
                 <span>+ Create New Playlist</span>
             </button>
 
-            <div class="space-y-1">
-                <p class="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-1">Your Playlists</p>
+            <form id="modal-create-playlist-form" class="hidden space-y-2.5 p-3 rounded-xl bg-zinc-50 border-2 border-black">
+                <input
+                    id="modal-new-playlist-input"
+                    type="text"
+                    placeholder="Playlist name..."
+                    maxlength="60"
+                    class="w-full px-4 py-2 rounded-full border-2 border-black bg-white text-black text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#4A90E2]"
+                />
+                <div class="flex items-center gap-2 justify-end">
+                    <button type="button" id="modal-cancel-create-btn" class="px-4 py-1.5 rounded-full border border-black/20 text-xs font-bold text-black/70 hover:text-black hover:bg-black/5 cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="modal-submit-create-btn" class="px-4 py-1.5 rounded-full bg-[#4A90E2] hover:bg-[#357abd] text-white border border-black text-xs font-black cursor-pointer">
+                        Create & Add
+                    </button>
+                </div>
+            </form>
+
+            <div class="space-y-1.5">
+                <p class="text-[11px] font-black text-black/60 uppercase tracking-wider px-1">Your Playlists</p>
                 <div id="modal-playlists-list" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                    <p class="text-xs text-muted-foreground p-3 italic">Loading your playlists...</p>
+                    <p class="text-xs text-black/50 p-3 italic">Loading your playlists...</p>
                 </div>
             </div>
         </div>
@@ -656,12 +702,38 @@ import {
     // Tiny silent WAV data URI to keep the mobile browser audio context "warm" during track transitions.
     const SILENT_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
-    // Premium gradients for background glows
+    // DISCO.ac bright studio gradients for artwork glow
     const GLOW_GRADIENTS = [
-        "linear-gradient(137deg, var(--primary) 0%, #7c7c7c 100%)",
-        "linear-gradient(137deg, var(--primary) 0%, #1e1e1e 100%)",
-        "linear-gradient(137deg, var(--primary) 0%, #000000 100%)",
+        "linear-gradient(137deg, #FFF44F 0%, #4A90E2 100%)",
+        "linear-gradient(137deg, #FF6B9D 0%, #FFC93C 100%)",
+        "linear-gradient(137deg, #667EEA 0%, #FF6B9D 100%)",
     ];
+
+    function escapeHtml(str: any): string {
+        if (str === null || str === undefined) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function extractCobaltUrl(data: any): string | null {
+        if (!data) return null;
+        if (typeof data.url === "string" && data.url && !data.url.includes("/tunnel")) {
+            return data.url;
+        }
+        if (Array.isArray(data.picker)) {
+            for (const item of data.picker) {
+                const candidate = typeof item === "string" ? item : item?.url;
+                if (typeof candidate === "string" && candidate && !candidate.includes("/tunnel")) {
+                    return candidate;
+                }
+            }
+        }
+        return null;
+    }
 
     function getGlowGradient(title: string) {
         if (!title) return GLOW_GRADIENTS[0];
@@ -687,6 +759,7 @@ import {
         currentStreamUrl: null,
         currentProxyUrl: null,
         streamUrlCache: {},
+        lyricsCache: {},
         parsedLyrics: [],
         lastActiveLyricIdx: -1,
         lyricOffsetMs: 0,
@@ -1059,8 +1132,8 @@ import {
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
-                        const sUrl = data.url || data.picker;
-                        if (sUrl && !sUrl.includes("/tunnel")) {
+                        const sUrl = extractCobaltUrl(data);
+                        if (sUrl) {
                             return { streamUrl: sUrl, proxyUrl: sUrl };
                         }
                         throw new Error("No valid direct stream URL");
@@ -1085,8 +1158,8 @@ import {
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
-                        const sUrl = data.url || data.picker;
-                        if (sUrl && !sUrl.includes("/tunnel")) {
+                        const sUrl = extractCobaltUrl(data);
+                        if (sUrl) {
                             return { streamUrl: sUrl, proxyUrl: sUrl };
                         }
                         throw new Error("No valid direct stream URL");
@@ -1157,8 +1230,8 @@ import {
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
-                        const sUrl = data.url || data.picker;
-                        if (sUrl && !sUrl.includes("/tunnel")) return sUrl;
+                        const sUrl = extractCobaltUrl(data);
+                        if (sUrl) return sUrl;
                         throw new Error("No stream URL");
                     })
             );
@@ -1181,8 +1254,8 @@ import {
                     .then(async res => {
                         if (!res.ok) throw new Error("Status " + res.status);
                         const data = await res.json();
-                        const sUrl = data.url || data.picker;
-                        if (sUrl && !sUrl.includes("/tunnel")) return sUrl;
+                        const sUrl = extractCobaltUrl(data);
+                        if (sUrl) return sUrl;
                         throw new Error("No stream URL");
                     })
             );
@@ -1304,10 +1377,10 @@ import {
             toast = document.createElement("div");
             toast.id = "player-toast";
             toast.className =
-                "fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] bg-zinc-900 border border-white/10 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-2xl transition-all duration-300 opacity-0 translate-y-2 pointer-events-none flex items-center gap-2";
+                "fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] bg-black border-2 border-[#FFF44F] text-white text-xs font-black px-4 py-2.5 rounded-full shadow-[4px_4px_0px_rgba(0,0,0,0.3)] transition-all duration-300 opacity-0 translate-y-2 pointer-events-none flex items-center gap-2";
             document.body.appendChild(toast);
         }
-        toast.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span><span>${message}</span>`;
+        toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#FFF44F] animate-ping"></span><span>${escapeHtml(message)}</span>`;
         toast.classList.remove(
             "opacity-0",
             "translate-y-2",
@@ -1338,17 +1411,44 @@ import {
         document.getElementById("immersive-artwork"),
     ];
 
+    function getLyricsPageHref(track?: any): string {
+        if (!track || !track.id) return "/lyrics";
+        const params = new URLSearchParams();
+        params.set("id", String(track.id));
+        if (track.title) params.set("title", String(track.title));
+        if (track.artist) params.set("artist", String(track.artist));
+        return `/lyrics?${params.toString()}`;
+    }
+
+    function syncLyricsPageLinks(track?: any) {
+        const href = getLyricsPageHref(track);
+        ["immersive-open-lyrics-page", "mini-lyrics-btn", "mobile-mini-lyrics", "lyrics-tab-open-page"].forEach((id) => {
+            const el = document.getElementById(id) as HTMLAnchorElement | null;
+            if (el) el.href = href;
+        });
+    }
+
+    function getCurrentPlaybackTime(): number {
+        if (state.usingYoutubeEmbed && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+            try {
+                const t = ytPlayer.getCurrentTime();
+                return isFinite(t) && t >= 0 ? t : 0;
+            } catch (e) {}
+        }
+        return audio && isFinite(audio.currentTime) && audio.currentTime >= 0 ? audio.currentTime : 0;
+    }
+
     function updateArtistUI(track: any) {
         artistEls().forEach((el) => {
             if (!el) return;
             if (track && track.artistId) {
                 const isImmersive = el.id === 'immersive-artist';
                 const linkClass = isImmersive 
-                    ? "hover:underline text-primary font-black hover:text-white transition-all"
-                    : "hover:underline hover:text-white transition-all";
-                el.innerHTML = `<a href="/artist?id=${track.artistId}" class="${linkClass}">${track.artist}</a>`;
+                    ? "hover:underline text-[#4A90E2] font-bold hover:text-black transition-all"
+                    : "hover:underline hover:text-black transition-all";
+                el.innerHTML = `<a href="/artist?id=${encodeURIComponent(track.artistId)}" class="${linkClass}">${escapeHtml(track.artist)}</a>`;
             } else {
-                el.textContent = track ? track.artist : '';
+                el.textContent = track ? (track.artist || '') : '';
             }
         });
     }
@@ -1481,10 +1581,11 @@ import {
             try {
                 const duration = getDuration();
                 if (duration > 0) {
+                    const position = Math.min(duration, Math.max(0, getCurrentPlaybackTime()));
                     navigator.mediaSession.setPositionState({
                         duration: duration,
-                        playbackRate: audio.playbackRate || 1.0,
-                        position: audio.currentTime,
+                        playbackRate: audio?.playbackRate || 1.0,
+                        position: position,
                     });
                 }
             } catch (e) {
@@ -1620,12 +1721,13 @@ import {
         );
         try {
             const data = await apiFetch(`/stream/${track.id}`);
-            if (data && data.url) {
-                const proxyUrl = data.proxy_url.startsWith("http")
-                    ? data.proxy_url
-                    : `${API_BASE}${data.proxy_url}`;
+            if (data && (data.url || data.proxy_url)) {
+                const rawProxy = data.proxy_url || `/play/${track.id}`;
+                const proxyUrl = rawProxy.startsWith("http")
+                    ? rawProxy
+                    : `${API_BASE}${rawProxy}`;
                 state.streamUrlCache[track.id] = {
-                    streamUrl: data.url,
+                    streamUrl: data.url || proxyUrl,
                     proxyUrl: proxyUrl,
                 };
                 console.log(
@@ -1670,8 +1772,8 @@ import {
                     );
                     if (cobaltRes.ok) {
                         const cobaltData = await cobaltRes.json();
-                        const sUrl = cobaltData.url || cobaltData.picker;
-                        if (sUrl && !sUrl.includes("/tunnel")) {
+                        const sUrl = extractCobaltUrl(cobaltData);
+                        if (sUrl) {
                             state.streamUrlCache[track.id] = {
                                 streamUrl: sUrl,
                                 proxyUrl: sUrl,
@@ -1767,21 +1869,23 @@ import {
         const currentSessionId = playbackSessionId;
         try {
             // Update UI details immediately for instant feedback
+            const artworkSrc = track.image || track.artwork || (track.id ? `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg` : "/favicon.svg");
             titleEls().forEach((el) => el && (el.textContent = track.title));
             updateArtistUI(track);
+            syncLyricsPageLinks(track);
             artworkEls().forEach((el) => {
                 if (el) {
                     el.classList.add("opacity-0");
                     el.dataset.id = track.id;
-                    (el as HTMLImageElement).src = track.image;
+                    (el as HTMLImageElement).src = artworkSrc;
                 }
             });
             updateLikeUI(track.id);
 
             // Force browser to load the artwork image immediately
-            if (track.image) {
+            if (artworkSrc) {
                 const imgLoader = new Image();
-                imgLoader.src = track.image;
+                imgLoader.src = artworkSrc;
             }
 
             // Update artwork glow gradient dynamically
@@ -1794,35 +1898,10 @@ import {
             audio.onerror = null;
             audio.pause();
 
-            // Use native HTML5 audio streaming for background play, lockscreen media session & native controls.
-            // YouTube embed is reserved strictly as a fallback if direct streaming encounters an error.
-            if (state.usingYoutubeEmbed) {
-                updateMediaSession(track);
-                miniPlayer?.classList.remove("translate-y-full");
-                if (!playWithYoutubeEmbed(track)) {
-                    syncPlayPauseUI(false);
-                    showToast("This track could not be opened.");
-                }
-
-                if (state.activeTab === "lyrics") {
-                    updateLyrics(track.id);
-                } else {
-                    const lyr = lyricsContent();
-                    if (lyr)
-                        lyr.innerHTML =
-                            '<p class="opacity-50 italic">Select a track to see lyrics...</p>';
-                }
-                updateRelatedUI(track.id);
-                updateQueueUI();
-                saveState();
-                return;
-            }
-
-            // Stop previous embed and pause audio cleanly while preparing new track
+            // Always try native HTML5 audio streaming first for each track;
+            // YouTube embed is reserved strictly as a per-track fallback if direct/proxy streaming fails.
+            state.usingYoutubeEmbed = false;
             stopYoutubeEmbed();
-            try {
-                audio.pause();
-            } catch (e) {}
 
             let streamUrl = null;
             let proxyUrl = null;
@@ -1843,11 +1922,12 @@ import {
                     console.log(`[Fast Load] Racing backend resolver and client resolver in parallel for: ${track.title}`);
                     const result = await Promise.any([
                         apiFetch(`/stream/${track.id}`).then((data) => {
-                            if (data && data.url) {
-                                const pUrl = data.proxy_url.startsWith("http")
-                                    ? data.proxy_url
-                                    : `${API_BASE}${data.proxy_url}`;
-                                return { streamUrl: data.url, proxyUrl: pUrl };
+                            if (data && (data.url || data.proxy_url)) {
+                                const rawProxy = data.proxy_url || `/play/${track.id}`;
+                                const pUrl = rawProxy.startsWith("http")
+                                    ? rawProxy
+                                    : `${API_BASE}${rawProxy}`;
+                                return { streamUrl: data.url || pUrl, proxyUrl: pUrl };
                             }
                             throw new Error("Backend resolve failed");
                         }),
@@ -1951,6 +2031,9 @@ import {
                     console.log("[Playback] Obsolete session error, ignoring");
                     return;
                 }
+                if (!audio.src || audio.src === window.location.href || audio.src === SILENT_DATA_URI) {
+                    return;
+                }
                 console.warn("[Playback] Browser triggered audio.onerror");
                 playbackAttempts++;
                 if (playbackAttempts <= 2) {
@@ -1961,6 +2044,7 @@ import {
                     if (!playWithYoutubeEmbed(track)) {
                         syncPlayPauseUI(false);
                         releaseWakeLock();
+                        showToast("Unable to play this track. Please try another.");
                     }
                 }
             };
@@ -2061,18 +2145,30 @@ import {
 
     async function updateLyrics(id: string) {
         const lyr = lyricsContent();
-        if (lyr)
-            lyr.innerHTML =
-                '<p class="animate-pulse text-sm text-white/50 text-center py-8">Fetching synchronized lyrics...</p>';
+        if (!lyr || !id) return;
 
         let track = state.currentQueue[state.currentIndex];
-        let queryParams = "";
-        if (track) {
-            const curDuration = (audio && audio.duration && !isNaN(audio.duration)) ? Math.round(audio.duration) : (track.duration || '');
-            queryParams = `?title=${encodeURIComponent(track.title)}&artist=${encodeURIComponent(track.artist)}&duration=${encodeURIComponent(curDuration)}`;
+        const lyricsHref = getLyricsPageHref(track || { id });
+
+        state.lyricsCache = state.lyricsCache || {};
+        let data = state.lyricsCache[id];
+
+        if (!data) {
+            lyr.innerHTML =
+                '<p class="animate-pulse text-sm text-black/50 font-semibold text-center py-8">Fetching synchronized lyrics...</p>';
+
+            let queryParams = "";
+            if (track) {
+                const curDuration = (audio && audio.duration && !isNaN(audio.duration)) ? Math.round(audio.duration) : (track.duration || '');
+                queryParams = `?title=${encodeURIComponent(track.title)}&artist=${encodeURIComponent(track.artist)}&duration=${encodeURIComponent(curDuration)}`;
+            }
+
+            data = await apiFetch(`/api/lyrics/${id}${queryParams}`);
+            if (data && data.lyrics && data.lyrics !== "No lyrics found.") {
+                state.lyricsCache[id] = data;
+            }
         }
 
-        const data = await apiFetch(`/api/lyrics/${id}${queryParams}`);
         const lyrUpdate = lyricsContent();
         if (lyrUpdate && data) {
             const isSynced = data.synced;
@@ -2083,22 +2179,22 @@ import {
                 state.lastActiveLyricIdx = -1;
 
                 lyrUpdate.innerHTML = `
-                    <div class="flex items-center justify-between pb-3 px-4 border-b border-white/5 text-xs text-white/50 mb-2 sticky top-0 bg-background/80 backdrop-blur-md z-10">
-                        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Synchronized Lyrics</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 px-2 border-b border-black/10 text-xs text-black/70 mb-2 sticky top-0 bg-zinc-50/95 backdrop-blur-md z-10">
+                        <span class="flex items-center gap-1.5 font-bold"><span class="w-2 h-2 rounded-full bg-[#4A90E2] animate-pulse"></span> Synced Lyrics</span>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] text-white/40">Adjust:</span>
-                            <button id="lyrics-sync-minus" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-xs cursor-pointer active:scale-95 transition-all" title="Shift lyrics earlier">-0.5s</button>
-                            <span id="lyrics-sync-offset" class="font-mono text-xs text-primary font-bold px-1">${((state.lyricOffsetMs || 0) / 1000).toFixed(1)}s</span>
-                            <button id="lyrics-sync-plus" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-white font-mono text-xs cursor-pointer active:scale-95 transition-all" title="Shift lyrics later">+0.5s</button>
+                            <button id="lyrics-sync-minus" class="px-2.5 py-0.5 rounded-full bg-black/5 hover:bg-[#FFF44F] border border-black/15 text-black font-mono text-xs cursor-pointer active:scale-95 transition-all" title="Shift lyrics earlier">-0.5s</button>
+                            <span id="lyrics-sync-offset" class="font-mono text-xs text-[#4A90E2] font-black px-1">${((state.lyricOffsetMs || 0) / 1000).toFixed(1)}s</span>
+                            <button id="lyrics-sync-plus" class="px-2.5 py-0.5 rounded-full bg-black/5 hover:bg-[#FFF44F] border border-black/15 text-black font-mono text-xs cursor-pointer active:scale-95 transition-all" title="Shift lyrics later">+0.5s</button>
+                            <a id="lyrics-tab-open-page" href="${lyricsHref}" class="ml-1 px-2.5 py-0.5 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] border border-black text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-all">Full Page ↗</a>
                         </div>
                     </div>
-                    <div id="lyrics-lines-container" class="space-y-6 text-center py-10 px-4 transition-all duration-300">
+                    <div id="lyrics-lines-container" class="space-y-4 text-center py-6 px-2">
                         ${state.parsedLyrics
                             .map(
                                 (line: any, idx: number) => `
-                            <p class="lyric-line text-lg sm:text-2xl font-black text-white/40 transition-all duration-500 cursor-pointer select-none leading-relaxed px-2 py-1 hover:text-white" 
+                            <p class="lyric-line text-lg sm:text-xl font-bold text-black/35 transition-all duration-300 cursor-pointer select-none leading-relaxed px-3 py-1 rounded-xl hover:text-black" 
                                data-time="${line.time}" data-index="${idx}">
-                                ${line.text}
+                                ${escapeHtml(line.text)}
                             </p>
                         `,
                             )
@@ -2113,7 +2209,7 @@ import {
                     const offsetEl = document.getElementById('lyrics-sync-offset');
                     if (offsetEl) offsetEl.textContent = `${(state.lyricOffsetMs / 1000).toFixed(1)}s`;
                     state.lastActiveLyricIdx = -1;
-                    updateActiveLyric(audio.currentTime);
+                    updateActiveLyric(getCurrentPlaybackTime());
                 });
 
                 document.getElementById('lyrics-sync-plus')?.addEventListener('click', (e) => {
@@ -2122,35 +2218,57 @@ import {
                     const offsetEl = document.getElementById('lyrics-sync-offset');
                     if (offsetEl) offsetEl.textContent = `${(state.lyricOffsetMs / 1000).toFixed(1)}s`;
                     state.lastActiveLyricIdx = -1;
-                    updateActiveLyric(audio.currentTime);
+                    updateActiveLyric(getCurrentPlaybackTime());
                 });
 
-                lyrUpdate.querySelectorAll(".lyric-line").forEach((el) => {
-                    el.addEventListener("click", () => {
-                        const seekTime = parseFloat(
-                            (el as HTMLElement).dataset.time!,
-                        );
-                        if (!isNaN(seekTime)) {
+                document.getElementById('lyrics-tab-open-page')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    toggleImmersive(false);
+                    navigate(lyricsHref);
+                });
+
+                const linesContainer = document.getElementById('lyrics-lines-container');
+                linesContainer?.addEventListener('click', (e) => {
+                    const el = (e.target as HTMLElement)?.closest('.lyric-line') as HTMLElement | null;
+                    if (!el) return;
+                    const seekTime = parseFloat(el.dataset.time || '');
+                    if (!isNaN(seekTime)) {
+                        if (state.usingYoutubeEmbed && ytPlayer && typeof ytPlayer.seekTo === "function") {
+                            try { ytPlayer.seekTo(seekTime, true); } catch (err) {}
+                        } else if (audio) {
                             audio.currentTime = seekTime;
-                            state.lastActiveLyricIdx = -1;
-                            updateActiveLyric(seekTime); // Highlight and scroll immediately on click!
                         }
-                    });
+                        state.lastActiveLyricIdx = -1;
+                        updateActiveLyric(seekTime);
+                    }
                 });
 
                 // Highlight active line immediately when loaded!
-                updateActiveLyric(audio.currentTime);
+                updateActiveLyric(getCurrentPlaybackTime());
             } else {
                 state.parsedLyrics = [];
                 state.lastActiveLyricIdx = -1;
                 lyrUpdate.innerHTML =
                     lyrics && lyrics !== "No lyrics found."
-                        ? `<div class="text-center text-white/95 text-base md:text-lg leading-loose px-2 py-4">${lyrics.replace(/\n/g, "<br/>")}</div>`
-                        : '<p class="text-sm text-white/40 text-center py-8">No lyrics found for this track.</p>';
+                        ? `<div class="flex justify-end pb-2"><a id="lyrics-tab-open-page" href="${lyricsHref}" class="px-3 py-1 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] border border-black text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-all">Full Page ↗</a></div>
+                           <div class="text-center text-black/90 text-base md:text-lg font-medium leading-loose px-2 py-2">${escapeHtml(lyrics).replace(/\n/g, "<br/>")}</div>`
+                        : `<div class="flex justify-end pb-2"><a id="lyrics-tab-open-page" href="${lyricsHref}" class="px-3 py-1 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] border border-black text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-all">Full Page ↗</a></div>
+                           <p class="text-sm text-black/50 font-semibold text-center py-8">No lyrics found for this track.</p>`;
+                document.getElementById('lyrics-tab-open-page')?.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    toggleImmersive(false);
+                    navigate(lyricsHref);
+                });
             }
         } else if (lyrUpdate) {
             lyrUpdate.innerHTML =
-                '<p class="text-sm text-white/40 text-center py-8">No lyrics found for this track.</p>';
+                `<div class="flex justify-end pb-2"><a id="lyrics-tab-open-page" href="${lyricsHref}" class="px-3 py-1 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] border border-black text-black font-black text-[11px] uppercase tracking-wider cursor-pointer transition-all">Full Page ↗</a></div>
+                 <p class="text-sm text-black/50 font-semibold text-center py-8">No lyrics found for this track.</p>`;
+            document.getElementById('lyrics-tab-open-page')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                toggleImmersive(false);
+                navigate(lyricsHref);
+            });
         }
     }
 
@@ -2184,39 +2302,30 @@ import {
             }
         }
 
-        // Performance optimization: only query and update DOM styles when the active line changes
+        // Performance optimization: only update previous & new active line (O(1) DOM writes)
         if (state.lastActiveLyricIdx === activeIdx) return;
+        const prevIdx = state.lastActiveLyricIdx;
         state.lastActiveLyricIdx = activeIdx;
 
-        const lineElements = linesContainer.querySelectorAll(".lyric-line");
-        lineElements.forEach((el, idx) => {
-            const htmlEl = el as HTMLElement;
-            if (idx === activeIdx) {
-                htmlEl.classList.remove("text-white/40");
-                htmlEl.classList.add("text-primary", "font-black");
-                htmlEl.style.opacity = "1";
-                htmlEl.style.filter = "blur(0px)";
-                htmlEl.style.transform = "scale(1.08)";
-                htmlEl.style.textShadow = "0 0 20px var(--primary)";
-                htmlEl.style.transition = "all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
-                htmlEl.scrollIntoView({ behavior: "smooth", block: "center" });
-            } else {
-                htmlEl.classList.add("text-white/40");
-                htmlEl.classList.remove("text-primary", "font-black");
-                htmlEl.style.opacity = "0.3";
-                htmlEl.style.filter = "blur(1px)";
-                htmlEl.style.transform = "scale(0.95)";
-                htmlEl.style.textShadow = "none";
-                htmlEl.style.transition = "all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)";
-            }
-        });
+        const lineElements = linesContainer.children;
+        if (prevIdx >= 0 && prevIdx < lineElements.length) {
+            const prevEl = lineElements[prevIdx] as HTMLElement;
+            prevEl.classList.remove("text-black", "font-black", "scale-105", "bg-[#FFF44F]/75");
+            prevEl.classList.add("text-black/35", "font-bold");
+        }
+        if (activeIdx >= 0 && activeIdx < lineElements.length) {
+            const activeEl = lineElements[activeIdx] as HTMLElement;
+            activeEl.classList.remove("text-black/35", "font-bold");
+            activeEl.classList.add("text-black", "font-black", "scale-105", "bg-[#FFF44F]/75");
+            activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
     }
 
     async function updateRelatedUI(id: string) {
         const relContainer = document.getElementById("related-list-container");
         if (!relContainer) return;
         relContainer.innerHTML =
-            '<p class="animate-pulse text-xs text-white/50 text-center py-8">Fetching suggestions...</p>';
+            '<p class="animate-pulse text-xs text-black/50 font-semibold text-center py-8">Fetching suggestions...</p>';
         try {
             const currentTrack = state.currentQueue[state.currentIndex];
             const tracks = await fetchSuggestions(id, currentTrack?.title || '', currentTrack?.artist || '');
@@ -2224,17 +2333,17 @@ import {
                 relContainer.innerHTML = tracks
                     .map(
                         (track: any) => `
-                    <div class="track-trigger flex items-center justify-between p-3 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer related-item"
-                         data-id="${track.id}" data-title="${track.title}" data-artist="${track.artist}" data-artwork="${track.image}">
+                    <div class="track-trigger flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF44F]/30 border border-transparent hover:border-black group transition-all cursor-pointer related-item"
+                         data-id="${escapeHtml(track.id)}" data-title="${escapeHtml(track.title)}" data-artist="${escapeHtml(track.artist)}" data-artwork="${escapeHtml(track.image)}">
                         <div class="flex items-center gap-3 pointer-events-none min-w-0 flex-1">
-                            <img src="${track.image}" referrerpolicy="no-referrer" class="w-10 h-10 rounded-xl object-cover shrink-0 transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
+                            <img src="${escapeHtml(track.image)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" class="w-10 h-10 rounded-lg border border-black/15 object-cover shrink-0 bg-zinc-200" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${escapeHtml(track.id)}/hqdefault.jpg';" />
                             <div class="min-w-0">
-                                <p class="font-bold text-sm text-white truncate">${track.title}</p>
-                                <p class="text-xs text-muted-foreground truncate">${track.artist}</p>
+                                <p class="font-bold text-sm text-black truncate">${escapeHtml(track.title)}</p>
+                                <p class="text-xs text-black/60 font-medium truncate">${escapeHtml(track.artist)}</p>
                             </div>
                         </div>
-                        <button class="opacity-0 group-hover:opacity-100 p-2 bg-primary text-primary-foreground rounded-xl transition-all shadow-md pointer-events-none">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                        <button class="opacity-0 group-hover:opacity-100 p-2 bg-[#FFF44F] text-black border border-black rounded-full transition-all shadow-sm pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                         </button>
                     </div>
                 `,
@@ -2242,11 +2351,11 @@ import {
                     .join("");
             } else {
                 relContainer.innerHTML =
-                    '<p class="text-xs text-white/40 text-center py-8">No suggestions found.</p>';
+                    '<p class="text-xs text-black/50 font-semibold text-center py-8">No suggestions found.</p>';
             }
         } catch (e) {
             relContainer.innerHTML =
-                '<p class="text-xs text-red-400 text-center py-8">Error loading suggestions.</p>';
+                '<p class="text-xs text-red-600 font-semibold text-center py-8">Error loading suggestions.</p>';
         }
     }
 
@@ -2296,15 +2405,59 @@ import {
     function updateQueueUI() {
         const qContainer = queueListContainer();
         if (!qContainer) return;
+
+        // Bind event delegation once to avoid re-attaching hundreds of listeners on every queue update
+        if (!qContainer.dataset.delegated) {
+            qContainer.dataset.delegated = "true";
+            qContainer.addEventListener("click", (e) => {
+                const target = e.target as HTMLElement;
+                const removeBtn = target.closest(".queue-remove-btn") as HTMLElement | null;
+                if (removeBtn) {
+                    e.stopPropagation();
+                    const index = parseInt(removeBtn.dataset.index || "-1", 10);
+                    if (index >= 0) removeFromQueue(index);
+                    return;
+                }
+                const upBtn = target.closest(".queue-move-up-btn") as HTMLElement | null;
+                if (upBtn) {
+                    e.stopPropagation();
+                    const index = parseInt(upBtn.dataset.index || "-1", 10);
+                    if (index >= 0) moveQueueItem(index, "up");
+                    return;
+                }
+                const downBtn = target.closest(".queue-move-down-btn") as HTMLElement | null;
+                if (downBtn) {
+                    e.stopPropagation();
+                    const index = parseInt(downBtn.dataset.index || "-1", 10);
+                    if (index >= 0) moveQueueItem(index, "down");
+                    return;
+                }
+                const item = target.closest(".queue-item") as HTMLElement | null;
+                if (item && !target.closest("button")) {
+                    syncUnlockAudio();
+                    const index = parseInt(item.dataset.index || "-1", 10);
+                    if (index >= 0 && state.currentQueue[index]) {
+                        state.currentIndex = index;
+                        fetchStreamAndPlay(state.currentQueue[state.currentIndex]);
+                    }
+                }
+            });
+        }
+
+        if (!state.currentQueue || state.currentQueue.length === 0) {
+            qContainer.innerHTML = '<p class="text-xs text-black/50 font-semibold text-center py-8">Queue is empty.</p>';
+            return;
+        }
+
         qContainer.innerHTML = state.currentQueue
             .map(
                 (track: any, idx: number) => `
-            <div class="flex items-center justify-between p-3 rounded-2xl ${idx === state.currentIndex ? "bg-primary text-primary-foreground font-bold shadow-lg shadow-primary/10" : "hover:bg-white/5"} transition-all cursor-pointer queue-item group/item" data-index="${idx}">
+            <div class="flex items-center justify-between p-2.5 rounded-xl ${idx === state.currentIndex ? "bg-[#FFF44F] text-black border-2 border-black font-bold shadow-[2px_2px_0px_#000]" : "hover:bg-black/5 border border-transparent text-black"} transition-all cursor-pointer queue-item group/item" data-index="${idx}">
                 <div class="flex items-center gap-3 pointer-events-none min-w-0 flex-1">
-                    <img src="${track.image}" referrerpolicy="no-referrer" class="w-10 h-10 rounded-xl object-cover shrink-0 transition-opacity duration-300 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
+                    <img src="${escapeHtml(track.image || track.artwork || `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`)}" referrerpolicy="no-referrer" loading="lazy" decoding="async" class="w-10 h-10 rounded-lg border border-black/15 object-cover shrink-0 bg-zinc-200" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${escapeHtml(track.id)}/hqdefault.jpg';" />
                     <div class="min-w-0">
-                        <p class="font-bold text-sm ${idx === state.currentIndex ? "text-primary-foreground" : "text-white"} truncate">${track.title}</p>
-                        <p class="text-xs opacity-70 ${idx === state.currentIndex ? "text-primary-foreground/85" : "text-white/70"} truncate">${track.artist}</p>
+                        <p class="font-bold text-sm text-black truncate">${escapeHtml(track.title)}</p>
+                        <p class="text-xs text-black/65 font-medium truncate">${escapeHtml(track.artist)}</p>
                     </div>
                 </div>
                 
@@ -2312,7 +2465,7 @@ import {
                     ${
                         idx > 0
                             ? `
-                        <button class="queue-move-up-btn p-1.5 hover:bg-white/10 rounded-lg ${idx === state.currentIndex ? "text-primary-foreground/70 hover:text-primary-foreground" : "text-white/60 hover:text-white"} transition-all cursor-pointer" data-index="${idx}" title="Move track up">
+                        <button class="queue-move-up-btn p-1.5 hover:bg-black/10 rounded-full text-black/70 hover:text-black transition-all cursor-pointer" data-index="${idx}" title="Move track up">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m18 15-6-6-6 6"/></svg>
                         </button>
                     `
@@ -2322,14 +2475,14 @@ import {
                     ${
                         idx < state.currentQueue.length - 1
                             ? `
-                        <button class="queue-move-down-btn p-1.5 hover:bg-white/10 rounded-lg ${idx === state.currentIndex ? "text-primary-foreground/70 hover:text-primary-foreground" : "text-white/60 hover:text-white"} transition-all cursor-pointer" data-index="${idx}" title="Move track down">
+                        <button class="queue-move-down-btn p-1.5 hover:bg-black/10 rounded-full text-black/70 hover:text-black transition-all cursor-pointer" data-index="${idx}" title="Move track down">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><path d="m6 9 6 6 6-6"/></svg>
                         </button>
                     `
                             : ""
                     }
                     
-                    <button class="queue-remove-btn p-1.5 hover:bg-white/10 rounded-lg ${idx === state.currentIndex ? "text-primary-foreground/70 hover:text-red-300" : "text-white/60 hover:text-red-400"} transition-all cursor-pointer" data-index="${idx}" title="Remove track from queue">
+                    <button class="queue-remove-btn p-1.5 hover:bg-red-500/15 rounded-full text-black/60 hover:text-red-600 transition-all cursor-pointer" data-index="${idx}" title="Remove track from queue">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
@@ -2337,42 +2490,6 @@ import {
         `,
             )
             .join("");
-
-        qContainer.querySelectorAll(".queue-remove-btn").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const index = parseInt((btn as HTMLElement).dataset.index!);
-                removeFromQueue(index);
-            });
-        });
-
-        qContainer.querySelectorAll(".queue-move-up-btn").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const index = parseInt((btn as HTMLElement).dataset.index!);
-                moveQueueItem(index, "up");
-            });
-        });
-
-        qContainer.querySelectorAll(".queue-move-down-btn").forEach((btn) => {
-            btn.addEventListener("click", (e) => {
-                e.stopPropagation();
-                const index = parseInt((btn as HTMLElement).dataset.index!);
-                moveQueueItem(index, "down");
-            });
-        });
-
-        qContainer.querySelectorAll(".queue-item").forEach((item) => {
-            item.addEventListener("click", (e) => {
-                const target = e.target as HTMLElement;
-                if (target.closest("button")) return;
-
-                syncUnlockAudio();
-                const index = parseInt((item as HTMLElement).dataset.index!);
-                state.currentIndex = index;
-                fetchStreamAndPlay(state.currentQueue[state.currentIndex]);
-            });
-        });
     }
 
     async function fetchAutoplayAndPlay() {
@@ -2433,64 +2550,7 @@ import {
 
         state.currentIndex = nextIndex;
         const track = state.currentQueue[state.currentIndex];
-
-        if (useYoutubeEmbed || state.usingYoutubeEmbed) {
-            fetchStreamAndPlay(track);
-            return;
-        }
-
-        // Synchronous cache play check
-        const cached = state.streamUrlCache && state.streamUrlCache[track.id];
-        if (cached && (cached.proxyUrl || cached.streamUrl)) {
-            console.log(
-                `[Sync Autoplay] Cache hit for ${track.title}. Transitioning synchronously.`,
-            );
-
-            // Always use proxy when it exists to route requests through our Vercel proxy.
-            const useProxy = !!cached.proxyUrl;
-            const playUrl = useProxy ? cached.proxyUrl : cached.streamUrl;
-
-            // Set source directly
-            audio.src = playUrl;
-
-            // Sync UI details synchronously
-            titleEls().forEach((el) => el && (el.textContent = track.title));
-            updateArtistUI(track);
-            artworkEls().forEach(
-                (el) => el && ((el as HTMLImageElement).src = track.image),
-            );
-
-            const glowEl = document.getElementById("immersive-artwork-glow");
-            if (glowEl) glowEl.style.background = getGlowGradient(track.title);
-
-            updateMediaSession(track);
-            updateQueueUI();
-            updateRelatedUI(track.id);
-            if (state.activeTab === "lyrics") {
-                updateLyrics(track.id);
-            }
-
-            requestWakeLock();
-            audio
-                .play()
-                .then(() => {
-                    syncPlayPauseUI(true);
-                    state.isPreFetching = false;
-                    preFetchNextTrack();
-                })
-                .catch((err) => {
-                    console.warn(
-                        "[Sync Autoplay] Play rejected, falling back to fetchStreamAndPlay",
-                        err,
-                    );
-                    fetchStreamAndPlay(track);
-                });
-        } else {
-            console.log(
-                `[Sync Autoplay] Cache miss for ${track.title}. Falling back to async fetch.`,
-            );
-            fetchStreamAndPlay(track);
-        }
+        fetchStreamAndPlay(track);
     }
 
     function nextTrack() {
@@ -2519,19 +2579,19 @@ import {
     }
 
     function updateControlsUI() {
-        const sBtn = shuffleBtn();
-        const immSBtn = document.getElementById("immersive-shuffle-btn");
-        if (state.isShuffle) {
-            sBtn?.classList.add("text-primary");
-            sBtn?.classList.remove("text-muted-foreground");
-            immSBtn?.classList.add("text-primary");
-            immSBtn?.classList.remove("text-muted-foreground");
-        } else {
-            sBtn?.classList.remove("text-primary");
-            sBtn?.classList.add("text-muted-foreground");
-            immSBtn?.classList.remove("text-primary");
-            immSBtn?.classList.add("text-muted-foreground");
-        }
+        const setPillActive = (btn: HTMLElement | null, active: boolean, activeBg = "bg-[#FFF44F]", activeText = "text-black") => {
+            if (!btn) return;
+            if (active) {
+                btn.classList.add(activeBg, activeText, "border-black");
+                btn.classList.remove("text-black/60", "border-transparent");
+            } else {
+                btn.classList.remove("bg-[#FFF44F]", "bg-[#4A90E2]", "text-black", "text-white", "border-black");
+                btn.classList.add("text-black/60", "border-transparent");
+            }
+        };
+
+        setPillActive(shuffleBtn(), state.isShuffle);
+        setPillActive(document.getElementById("immersive-shuffle-btn"), state.isShuffle);
 
         const rBtn = repeatBtn();
         const immRBtn = document.getElementById("immersive-repeat-btn");
@@ -2539,20 +2599,17 @@ import {
         const applyRepeatStyle = (btn: HTMLElement | null) => {
             if (!btn) return;
             if (state.repeatMode === "none") {
-                btn.classList.add("text-muted-foreground");
-                btn.classList.remove("text-primary");
+                setPillActive(btn, false);
                 btn.querySelector(".repeat-badge")?.remove();
             } else if (state.repeatMode === "all") {
-                btn.classList.add("text-primary");
-                btn.classList.remove("text-muted-foreground");
+                setPillActive(btn, true);
                 btn.querySelector(".repeat-badge")?.remove();
             } else if (state.repeatMode === "one") {
-                btn.classList.add("text-primary");
-                btn.classList.remove("text-muted-foreground");
+                setPillActive(btn, true);
                 if (!btn.querySelector(".repeat-badge")) {
                     const badge = document.createElement("span");
                     badge.className =
-                        "repeat-badge absolute -top-1 -right-1 text-[8px] font-black bg-primary text-primary-foreground rounded-full w-3.5 h-3.5 flex items-center justify-center";
+                        "repeat-badge absolute -top-1 -right-1 text-[8px] font-black bg-[#4A90E2] text-white border border-black rounded-full w-3.5 h-3.5 flex items-center justify-center";
                     badge.innerText = "1";
                     btn.appendChild(badge);
                 }
@@ -2564,15 +2621,8 @@ import {
 
         const aBtn = autoplayBtn();
         const aTgl = autoplayToggle();
-        if (state.isAutoplay) {
-            aBtn?.classList.add("text-primary");
-            aBtn?.classList.remove("text-muted-foreground");
-            if (aTgl) aTgl.checked = true;
-        } else {
-            aBtn?.classList.remove("text-primary");
-            aBtn?.classList.add("text-muted-foreground");
-            if (aTgl) aTgl.checked = false;
-        }
+        setPillActive(aBtn, state.isAutoplay, "bg-[#4A90E2]", "text-white");
+        if (aTgl) aTgl.checked = !!state.isAutoplay;
     }
 
     function handleShuffleToggle() {
@@ -2656,8 +2706,9 @@ import {
             const track = state.currentQueue[state.currentIndex];
             titleEls().forEach((el) => el && (el.textContent = track.title));
             updateArtistUI(track);
+            syncLyricsPageLinks(track);
             artworkEls().forEach(
-                (el) => el && ((el as HTMLImageElement).src = track.image),
+                (el) => el && ((el as HTMLImageElement).src = track.image || track.artwork || `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`),
             );
 
             const glowEl = document.getElementById("immersive-artwork-glow");
@@ -2699,9 +2750,10 @@ import {
                         (el) => el && (el.textContent = track.title),
                     );
                     updateArtistUI(track);
+                    syncLyricsPageLinks(track);
                     artworkEls().forEach(
                         (el) =>
-                            el && ((el as HTMLImageElement).src = track.image),
+                            el && ((el as HTMLImageElement).src = track.image || track.artwork || `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`),
                     );
 
                     const glowEl = document.getElementById(
@@ -2902,7 +2954,7 @@ import {
                     if (state.isPlaying) togglePlay();
                 });
                 navigator.mediaSession.setActionHandler("previoustrack", () => {
-                    playPrevTrack();
+                    prevTrack();
                 });
                 navigator.mediaSession.setActionHandler("nexttrack", () => {
                     playNextTrack();
@@ -3080,6 +3132,85 @@ import {
         // Playlist modal dynamic getters
         const playlistModal = () => document.getElementById("add-to-playlist-modal");
         const modalPlaylistsList = () => document.getElementById("modal-playlists-list");
+        const createPlaylistForm = () => document.getElementById("modal-create-playlist-form") as HTMLFormElement | null;
+        const newPlaylistInput = () => document.getElementById("modal-new-playlist-input") as HTMLInputElement | null;
+
+        let pendingPlaylistTrack: any = null;
+
+        const getLocalPlaylistsSync = (userId: string): any[] => {
+            const plMap = new Map<string, any>();
+            const keys = [`local_playlists_${userId}`, "local_playlists_guest"];
+            for (const k of keys) {
+                try {
+                    const arr = JSON.parse(localStorage.getItem(k) || "[]");
+                    if (Array.isArray(arr)) {
+                        arr.forEach((p: any) => {
+                            if (p && p.id && !plMap.has(p.id)) plMap.set(p.id, p);
+                        });
+                    }
+                } catch (e) {}
+            }
+            return Array.from(plMap.values());
+        };
+
+        const renderModalPlaylists = (playlists: any[], track: any, userId: string) => {
+            const listEl = modalPlaylistsList();
+            if (!listEl) return;
+
+            if (playlists.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-black/60 font-medium p-3">No playlists yet. Tap "+ Create New Playlist" above!</p>';
+                return;
+            }
+
+            listEl.innerHTML = playlists.map((pl: any) => {
+                const hasSong = Array.isArray(pl.songs) && pl.songs.some((s: any) => s.id === track.id);
+                return `
+                    <button class="playlist-modal-item w-full flex items-center justify-between p-3 rounded-xl bg-zinc-50 hover:bg-[#FFF44F]/30 border border-black/15 hover:border-black text-left transition-all cursor-pointer group" data-playlist-id="${escapeHtml(pl.id)}" data-has-song="${hasSong ? 'true' : 'false'}">
+                        <div class="min-w-0 pr-2">
+                            <p class="font-bold text-sm text-black truncate">${escapeHtml(pl.name)}</p>
+                            <p class="text-[11px] text-black/60 font-medium">${(pl.songs || []).length} songs</p>
+                        </div>
+                        <span class="text-xs font-black px-3 py-1 rounded-full shrink-0 border ${hasSong ? 'bg-[#4A90E2] text-white border-black' : 'bg-white text-black border-black/20 group-hover:bg-[#FFF44F] group-hover:border-black'}">
+                            ${hasSong ? '✓ Added' : '+ Add'}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            // Bind delegation once on listEl
+            if (!listEl.dataset.delegated) {
+                listEl.dataset.delegated = "true";
+                listEl.addEventListener("click", async (e) => {
+                    const item = (e.target as HTMLElement).closest(".playlist-modal-item") as HTMLButtonElement | null;
+                    if (!item || item.disabled) return;
+                    const plId = item.dataset.playlistId;
+                    const targetTrack = pendingPlaylistTrack || (state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null);
+                    if (!plId || !targetTrack) return;
+
+                    if (item.dataset.hasSong === "true") {
+                        showToast("Already in this playlist");
+                        return;
+                    }
+
+                    item.disabled = true;
+                    const activeUser = await getCurrentUser() || getActiveUser();
+                    const uId = activeUser ? activeUser.uid : "guest";
+                    await addSongToPlaylist(uId, plId, {
+                        id: targetTrack.id,
+                        title: targetTrack.title,
+                        artist: targetTrack.artist,
+                        artistId: targetTrack.artistId,
+                        thumbnail: targetTrack.image || targetTrack.artwork,
+                        image: targetTrack.image || targetTrack.artwork,
+                        duration: targetTrack.duration
+                    });
+                    showToast("Added to playlist!");
+                    const curModal = playlistModal();
+                    if (curModal) curModal.classList.add("hidden");
+                    window.dispatchEvent(new CustomEvent('reload-library-data'));
+                });
+            }
+        };
 
         const openAddToPlaylistModal = async (customTrack?: any) => {
             const track = customTrack || (state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null);
@@ -3087,67 +3218,32 @@ import {
                 showToast("Select or play a song first to add it to a playlist!");
                 return;
             }
+            pendingPlaylistTrack = track;
+
+            // Reset create form state
+            const form = createPlaylistForm();
+            const input = newPlaylistInput();
+            if (form) form.classList.add("hidden");
+            if (input) input.value = "";
+
             const modal = playlistModal();
             if (modal) modal.classList.remove("hidden");
 
-            const user = await getCurrentUser() || getActiveUser();
-            const userId = user ? user.uid : 'guest';
-            let playlists: any[] = await getUserPlaylists(userId);
-            if (playlists.length === 0) {
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key && key.startsWith('local_playlists_')) {
-                        try {
-                            const arr = JSON.parse(localStorage.getItem(key) || '[]');
-                            playlists.push(...arr);
-                        } catch (e) {}
-                    }
-                }
-            }
+            const activeUser = getActiveUser();
+            const quickUid = activeUser ? activeUser.uid : "guest";
+            // Instant 0ms render from local storage
+            const localPls = getLocalPlaylistsSync(quickUid);
+            renderModalPlaylists(localPls, track, quickUid);
 
-            const listEl = modalPlaylistsList();
-            if (listEl) {
-                if (playlists.length === 0) {
-                    listEl.innerHTML = '<p class="text-xs text-muted-foreground p-3">No playlists yet. Tap "+ Create New Playlist" above!</p>';
-                } else {
-                    listEl.innerHTML = playlists.map((pl: any) => {
-                        const hasSong = Array.isArray(pl.songs) && pl.songs.some((s: any) => s.id === track.id);
-                        return `
-                            <button class="playlist-modal-item w-full flex items-center justify-between p-3 rounded-2xl bg-white/5 hover:bg-white/10 text-left transition-all cursor-pointer group" data-playlist-id="${pl.id}">
-                                <div>
-                                    <p class="font-bold text-sm text-white group-hover:text-primary transition-colors">${pl.name}</p>
-                                    <p class="text-[11px] text-muted-foreground">${(pl.songs || []).length} songs</p>
-                                </div>
-                                <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${hasSong ? 'bg-primary/20 text-primary' : 'bg-white/10 text-white/60'}">
-                                    ${hasSong ? '✓ Added' : '+ Add'}
-                                </span>
-                            </button>
-                        `;
-                    }).join('');
-
-                    listEl.querySelectorAll('.playlist-modal-item').forEach(item => {
-                        item.addEventListener('click', async () => {
-                            const plId = (item as HTMLElement).dataset.playlistId;
-                            if (plId) {
-                                const uId = user ? user.uid : 'guest';
-                                await addSongToPlaylist(uId, plId, {
-                                    id: track.id,
-                                    title: track.title,
-                                    artist: track.artist,
-                                    artistId: track.artistId,
-                                    thumbnail: track.image || track.artwork,
-                                    image: track.image || track.artwork,
-                                    duration: track.duration
-                                });
-                                showToast(`Added to playlist! 🎵`);
-                                const curModal = playlistModal();
-                                if (curModal) curModal.classList.add("hidden");
-                                window.dispatchEvent(new CustomEvent('reload-library-data'));
-                            }
-                        });
-                    });
+            // Background sync with Supabase
+            try {
+                const user = await getCurrentUser() || activeUser;
+                const userId = user ? user.uid : "guest";
+                const remotePls = await getUserPlaylists(userId);
+                if (Array.isArray(remotePls) && remotePls.length > 0) {
+                    renderModalPlaylists(remotePls, track, userId);
                 }
-            }
+            } catch (e) {}
         };
 
         bindControl("mini-playlist-btn", () => openAddToPlaylistModal(), true);
@@ -3156,10 +3252,10 @@ import {
 
         (window as any).openAddToPlaylistModal = openAddToPlaylistModal;
 
-        // Document-level delegation for modal close & creation
+        // Document-level delegation for modal close & inline creation
         if (!(window as any).__playlistModalDelegated) {
             (window as any).__playlistModalDelegated = true;
-            document.addEventListener('click', async (e) => {
+            document.addEventListener('click', (e) => {
                 const target = e.target as HTMLElement;
                 if (!target) return;
 
@@ -3169,40 +3265,121 @@ import {
                 }
 
                 if (target.closest("#modal-create-playlist-btn")) {
-                    const name = prompt("Enter new playlist name:", "My Awesome Mix");
-                    if (name && name.trim()) {
-                        const user = await getCurrentUser() || getActiveUser();
-                        const userId = user ? user.uid : 'guest';
-                        const newPl = await createPlaylist(userId, name.trim());
-                        if (newPl && state.currentIndex !== -1 && state.currentQueue[state.currentIndex]) {
-                            const track = state.currentQueue[state.currentIndex];
-                            await addSongToPlaylist(userId, newPl.id, {
-                                id: track.id,
-                                title: track.title,
-                                artist: track.artist,
-                                artistId: track.artistId,
-                                thumbnail: track.image || track.artwork,
-                                image: track.image || track.artwork,
-                                duration: track.duration
-                            });
-                            showToast(`Created & added to "${name.trim()}"! 🎵`);
-                            const curModal = playlistModal();
-                            if (curModal) curModal.classList.add("hidden");
-                            window.dispatchEvent(new CustomEvent('reload-library-data'));
+                    const form = createPlaylistForm();
+                    const input = newPlaylistInput();
+                    if (form) {
+                        form.classList.toggle("hidden");
+                        if (!form.classList.contains("hidden") && input) {
+                            input.focus();
                         }
                     }
+                }
+
+                if (target.closest("#modal-cancel-create-btn")) {
+                    const form = createPlaylistForm();
+                    if (form) form.classList.add("hidden");
+                }
+            });
+
+            document.addEventListener('submit', async (e) => {
+                const form = (e.target as HTMLElement)?.closest("#modal-create-playlist-form") as HTMLFormElement | null;
+                if (!form) return;
+                e.preventDefault();
+
+                const input = newPlaylistInput();
+                const name = input?.value?.trim();
+                if (!name) {
+                    showToast("Please enter a playlist name");
+                    return;
+                }
+
+                const submitBtn = document.getElementById("modal-submit-create-btn") as HTMLButtonElement | null;
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const user = await getCurrentUser() || getActiveUser();
+                    const userId = user ? user.uid : 'guest';
+                    const newPl = await createPlaylist(userId, name);
+                    const targetTrack = pendingPlaylistTrack || (state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null);
+                    if (newPl && targetTrack) {
+                        await addSongToPlaylist(userId, newPl.id, {
+                            id: targetTrack.id,
+                            title: targetTrack.title,
+                            artist: targetTrack.artist,
+                            artistId: targetTrack.artistId,
+                            thumbnail: targetTrack.image || targetTrack.artwork,
+                            image: targetTrack.image || targetTrack.artwork,
+                            duration: targetTrack.duration
+                        });
+                        showToast(`Created & added to "${name}"!`);
+                        form.classList.add("hidden");
+                        if (input) input.value = "";
+                        const curModal = playlistModal();
+                        if (curModal) curModal.classList.add("hidden");
+                        window.dispatchEvent(new CustomEvent('reload-library-data'));
+                    }
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
                 }
             });
         }
 
         // Download bindings
+        let isDownloading = false;
+        const triggerBrowserDownload = (url: string, filename: string, isCapacitor: boolean) => {
+            if (isCapacitor) {
+                window.open(url, "_system");
+                return;
+            }
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.rel = "noopener noreferrer";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        };
+
+        const tryBlobDownload = async (url: string, filename: string): Promise<boolean> => {
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 15000);
+                const res = await fetch(url, { signal: controller.signal });
+                clearTimeout(timer);
+                if (!res.ok) return false;
+                const contentType = res.headers.get("content-type") || "";
+                if (contentType.includes("text/html") || contentType.includes("application/json")) {
+                    return false;
+                }
+                const blob = await res.blob();
+                if (!blob || blob.size < 1024) return false;
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        };
+
         const handleDownload = async () => {
+            if (isDownloading) {
+                showToast("Download already in progress...");
+                return;
+            }
             if (
                 state.currentIndex === -1 ||
                 !state.currentQueue[state.currentIndex]
             )
                 return;
             const track = state.currentQueue[state.currentIndex];
+            const safeTitle = (track.title || "audio").replace(/[^\w\s-]/g, "").trim() || "audio";
+            const safeName = `${safeTitle}.mp3`;
 
             const downloadBtns = [
                 document.getElementById("mini-download-btn"),
@@ -3214,104 +3391,76 @@ import {
                 downloadBtns.forEach((btn) => {
                     if (btn) {
                         if (active) {
-                            btn.classList.add("animate-pulse", "text-primary");
+                            btn.classList.add("animate-pulse", "bg-[#FFF44F]", "border-black");
                             btn.setAttribute("title", text);
                         } else {
-                            btn.classList.remove(
-                                "animate-pulse",
-                                "text-primary",
-                            );
+                            btn.classList.remove("animate-pulse", "bg-[#FFF44F]", "border-black");
                             btn.setAttribute("title", "Download song");
                         }
                     }
                 });
             };
 
-            updateDownloadProgress("Preparing...", true);
+            isDownloading = true;
+            updateDownloadProgress("Preparing download...", true);
+            showToast(`Preparing download for "${track.title}"...`);
 
             const isCapacitor = (window as any).Capacitor ||
                 window.location.protocol === 'capacitor:' ||
                 (window.location.hostname === 'localhost' && !window.location.port);
 
-            const isLocalhost =
-                window.location.hostname === "localhost" ||
-                window.location.hostname === "127.0.0.1";
-
-            // Priority 1: Request direct high-speed audio link via backend
             try {
-                updateDownloadProgress("Resolving audio link...", true);
-                const dlData = await apiFetch(`/api/download/${track.id}?mode=json&title=${encodeURIComponent(track.title)}`);
-                
-                if (dlData && dlData.download_url && !dlData.error) {
-                    const downloadUrl = dlData.download_url;
-                    const safeName = dlData.filename || `${track.title}.mp3`;
-                    
-                    if (isCapacitor) {
-                        window.open(downloadUrl, "_system");
-                    } else {
-                        const a = document.createElement("a");
-                        a.href = downloadUrl;
-                        a.download = safeName;
-                        a.target = "_blank";
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
-                    }
-                    updateDownloadProgress("Download started", false);
-                    showToast("Download started! 🎵");
+                // Priority 1: Try backend attachment stream directly via Blob (guarantees real file save with filename)
+                const backendAttachmentUrl = `${API_BASE}/api/download/${encodeURIComponent(track.id)}?title=${encodeURIComponent(safeTitle)}`;
+                if (!isCapacitor && await tryBlobDownload(backendAttachmentUrl, safeName)) {
+                    updateDownloadProgress("Download complete", false);
+                    showToast("Download started!");
                     return;
                 }
-            } catch (jsonDlErr) {
-                console.warn("[Download] Backend JSON notice, falling back to client resolver:", jsonDlErr);
-            }
 
-            // Priority 2: Direct Client-side Cobalt Resolver (runs from client browser IP)
-            try {
+                // Priority 2: Backend JSON URL + Blob or direct download
+                updateDownloadProgress("Resolving audio link...", true);
+                const dlData = await apiFetch(`/api/download/${encodeURIComponent(track.id)}?mode=json&title=${encodeURIComponent(safeTitle)}`);
+                if (dlData && dlData.download_url && !dlData.error) {
+                    const dlFilename = dlData.filename || safeName;
+                    if (!isCapacitor && await tryBlobDownload(dlData.download_url, dlFilename)) {
+                        updateDownloadProgress("Download complete", false);
+                        showToast("Download started!");
+                        return;
+                    }
+                    // Fallback to backend attachment endpoint so browser gets Content-Disposition: attachment
+                    triggerBrowserDownload(backendAttachmentUrl, dlFilename, isCapacitor);
+                    updateDownloadProgress("Download started", false);
+                    showToast("Download started!");
+                    return;
+                }
+
+                // Priority 3: Client-side Cobalt Resolver
                 updateDownloadProgress("Resolving via CDN...", true);
                 const clientUrl = await resolveDownloadClientSide(track.id, 6000);
                 if (clientUrl) {
-                    const safeName = `${track.title}.mp3`;
-                    if (isCapacitor) {
-                        window.open(clientUrl, "_system");
-                    } else {
-                        const a = document.createElement("a");
-                        a.href = clientUrl;
-                        a.download = safeName;
-                        a.target = "_blank";
-                        document.body.appendChild(a);
-                        a.click();
-                        document.body.removeChild(a);
+                    if (!isCapacitor && await tryBlobDownload(clientUrl, safeName)) {
+                        updateDownloadProgress("Download complete", false);
+                        showToast("Download started!");
+                        return;
                     }
+                    triggerBrowserDownload(clientUrl, safeName, isCapacitor);
                     updateDownloadProgress("Download started", false);
-                    showToast("Download started! 🎵");
+                    showToast("Download started!");
                     return;
                 }
-            } catch (clientErr) {
-                console.warn("[Download] Client resolver notice:", clientErr);
-            }
 
-            // Priority 3: Direct pure audio stream link from backend /play/<id>
-            try {
-                updateDownloadProgress("Starting stream download...", true);
-                const playUrl = `${API_BASE}/play/${track.id}`;
-                if (isCapacitor) {
-                    window.open(playUrl, "_system");
-                } else {
-                    const a = document.createElement("a");
-                    a.href = playUrl;
-                    a.download = `${track.title}.mp3`;
-                    a.target = "_blank";
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                }
+                // Priority 4: Backend /api/download attachment endpoint fallback
+                triggerBrowserDownload(backendAttachmentUrl, safeName, isCapacitor);
                 updateDownloadProgress("Download started", false);
-                showToast("Download started! 🎵");
-                return;
+                showToast("Download started!");
             } catch (err) {
-                console.error("[Download] Fallback stream error:", err);
+                console.error("[Download] Error:", err);
                 updateDownloadProgress("Failed", false);
                 showToast("Download failed. Please try again.");
+            } finally {
+                isDownloading = false;
+                setTimeout(() => updateDownloadProgress("Download song", false), 1500);
             }
         };
 
@@ -3597,11 +3746,12 @@ import {
             state.activeTab = activeTab;
             [tQueue, tLyrics, tRelated].forEach((t) => {
                 t?.classList.remove(
-                    "bg-primary/5",
-                    "border-primary",
-                    "text-white",
+                    "bg-[#FFF44F]",
+                    "border-black",
+                    "text-black",
+                    "font-black",
                 );
-                t?.classList.add("text-white/60", "border-transparent");
+                t?.classList.add("text-black/60", "border-transparent", "font-bold");
             });
             [qContent, lyrContent, relContent].forEach((c) =>
                 c?.classList.add("hidden"),
@@ -3618,22 +3768,25 @@ import {
 
             if (activeTab === "queue") {
                 tQueue?.classList.add(
-                    "bg-primary/5",
-                    "border-primary",
-                    "text-white",
+                    "bg-[#FFF44F]",
+                    "border-black",
+                    "text-black",
+                    "font-black",
                 );
-                tQueue?.classList.remove("text-white/60", "border-transparent");
+                tQueue?.classList.remove("text-black/60", "border-transparent", "font-bold");
                 qContent?.classList.remove("hidden");
                 updateQueueUI();
             } else if (activeTab === "lyrics") {
                 tLyrics?.classList.add(
-                    "bg-primary/5",
-                    "border-primary",
-                    "text-white",
+                    "bg-[#FFF44F]",
+                    "border-black",
+                    "text-black",
+                    "font-black",
                 );
                 tLyrics?.classList.remove(
-                    "text-white/60",
+                    "text-black/60",
                     "border-transparent",
+                    "font-bold",
                 );
                 lyrContent?.classList.remove("hidden");
                 if (
@@ -3644,13 +3797,15 @@ import {
                 }
             } else if (activeTab === "related") {
                 tRelated?.classList.add(
-                    "bg-primary/5",
-                    "border-primary",
-                    "text-white",
+                    "bg-[#FFF44F]",
+                    "border-black",
+                    "text-black",
+                    "font-black",
                 );
                 tRelated?.classList.remove(
-                    "text-white/60",
+                    "text-black/60",
                     "border-transparent",
+                    "font-bold",
                 );
                 relContent?.classList.remove("hidden");
                 if (
@@ -3661,6 +3816,21 @@ import {
                 }
             }
         };
+
+        // Wire dedicated /lyrics page links to close immersive overlay & navigate smoothly
+        ["immersive-open-lyrics-page", "mini-lyrics-btn", "mobile-mini-lyrics"].forEach((id) => {
+            const linkEl = document.getElementById(id) as HTMLAnchorElement | null;
+            if (linkEl && !linkEl.dataset.bound) {
+                linkEl.dataset.bound = "true";
+                linkEl.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleImmersive(false);
+                    const curTrack = state.currentIndex !== -1 ? state.currentQueue[state.currentIndex] : null;
+                    navigate(getLyricsPageHref(curTrack));
+                });
+            }
+        });
 
         if (tQueue && !tQueue.dataset.bound) {
             tQueue.dataset.bound = "true";
@@ -3693,11 +3863,15 @@ import {
         (window as any).playTrackListener = async (e: CustomEvent) => {
             let track = e.detail;
             let queue = null;
+            let clickedIndex = -1;
             
-            // Support detailed payload format { track, queue }
+            // Support detailed payload format { track, queue, clickedIndex }
             if (e.detail && e.detail.track) {
                 track = e.detail.track;
                 queue = e.detail.queue;
+                if (typeof e.detail.clickedIndex === "number") {
+                    clickedIndex = e.detail.clickedIndex;
+                }
             }
             
             if (!track || !track.id) return;
@@ -3721,9 +3895,18 @@ import {
                 }));
                 state.originalQueue = [...state.currentQueue];
 
-                let targetIdx = state.currentQueue.findIndex(
-                    (t: any) => t.id === trackIdStr
-                );
+                let targetIdx = -1;
+                if (
+                    clickedIndex >= 0 &&
+                    clickedIndex < state.currentQueue.length &&
+                    state.currentQueue[clickedIndex].id === trackIdStr
+                ) {
+                    targetIdx = clickedIndex;
+                } else {
+                    targetIdx = state.currentQueue.findIndex(
+                        (t: any) => t.id === trackIdStr
+                    );
+                }
                 if (targetIdx === -1 && trackTitleStr) {
                     targetIdx = state.currentQueue.findIndex(
                         (t: any) => t.title === trackTitleStr
@@ -3820,14 +4003,18 @@ import {
                     };
 
                     let queueTracks: any[] = [];
-                    // Strictly scope sibling search to immediate section or container to avoid duplicate track matching
-                    const parentContainer = trigger.closest(".track-list-container, .grid, section") || trigger.parentElement;
+                    let clickedIndex = -1;
+                    // Strictly scope sibling search to immediate list/grid container to avoid cross-section wrong-song matching
+                    const parentContainer = trigger.closest(".track-list-container, #related-list-container, .grid, section") || trigger.parentElement;
                     if (parentContainer) {
                         const siblings = parentContainer.querySelectorAll(".track-trigger");
                         if (siblings.length > 1) {
                             siblings.forEach((sib) => {
                                 const sDs = (sib as HTMLElement).dataset;
                                 if (sDs.id) {
+                                    if (sib === trigger) {
+                                        clickedIndex = queueTracks.length;
+                                    }
                                     queueTracks.push({
                                         id: sDs.id,
                                         title: sDs.title,
@@ -3846,14 +4033,13 @@ import {
                             detail: {
                                 track: clickedTrack,
                                 queue: queueTracks.length > 0 ? queueTracks : undefined,
+                                clickedIndex: clickedIndex >= 0 ? clickedIndex : undefined,
                             },
                         }),
                     );
                 }
             });
         }
-
-        loadState();
     }
 
     document.addEventListener("astro:page-load", initPlayer);
