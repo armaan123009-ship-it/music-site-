@@ -35,6 +35,21 @@ export interface UserSecurityProfile {
     lastLoginAt: number;
     securityLevel: 'enhanced' | 'standard';
     verificationSentAt?: number;
+    isGuest?: boolean;
+}
+
+function sanitizeImageUrl(url: any): string | null {
+    if (!url || typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
+        return trimmed;
+    }
+    return null;
+}
+
+export function isGuestUser(user: Partial<UserSecurityProfile> | null | undefined): boolean {
+    if (!user) return false;
+    return Boolean(user.isGuest || user.uid === 'guest' || user.authProvider === 'guest');
 }
 
 // Local storage fallback helpers
@@ -68,7 +83,8 @@ export async function saveLikedSong(userId: string, song: SongItem): Promise<boo
         setLocalItem(`local_likes_${userId}`, localLikes);
     }
 
-    // 2. Persist to Supabase table `liked_songs`
+    // 2. Persist to Supabase table `liked_songs` (authenticated users only)
+    if (userId === 'guest') return true;
     try {
         const { error } = await supabase
             .from('liked_songs')
@@ -103,6 +119,7 @@ export async function removeLikedSong(userId: string, songId: string): Promise<b
     const localLikes: SongItem[] = getLocalItem(`local_likes_${userId}`, []);
     setLocalItem(`local_likes_${userId}`, localLikes.filter(s => s.id !== songId));
 
+    if (userId === 'guest') return true;
     try {
         const { error } = await supabase
             .from('liked_songs')
@@ -191,6 +208,8 @@ export async function createPlaylist(userId: string, name: string, description: 
     const localPls: Playlist[] = getLocalItem(`local_playlists_${userId}`, []);
     localPls.unshift(newPlaylist);
     setLocalItem(`local_playlists_${userId}`, localPls);
+
+    if (userId === 'guest') return newPlaylist;
 
     try {
         const { error } = await supabase
@@ -281,6 +300,8 @@ export async function addSongToPlaylist(userId: string, playlistId: string, song
         setLocalItem(`local_playlists_${userId}`, localPls);
     }
 
+    if (userId === 'guest') return true;
+
     try {
         const playlists = await getUserPlaylists(userId);
         const pl = playlists.find(p => p.id === playlistId);
@@ -311,6 +332,8 @@ export async function removeSongFromPlaylist(userId: string, playlistId: string,
         setLocalItem(`local_playlists_${userId}`, localPls);
     }
 
+    if (userId === 'guest') return true;
+
     try {
         const playlists = await getUserPlaylists(userId);
         const pl = playlists.find(p => p.id === playlistId);
@@ -337,6 +360,8 @@ export async function deletePlaylist(userId: string, playlistId: string): Promis
     const localPls: Playlist[] = getLocalItem(`local_playlists_${userId}`, []);
     setLocalItem(`local_playlists_${userId}`, localPls.filter(p => p.id !== playlistId));
 
+    if (userId === 'guest') return true;
+
     try {
         await supabase
             .from('playlists')
@@ -359,6 +384,8 @@ export async function followArtist(userId: string, artist: FollowedArtist): Prom
         localFollowing.unshift({ ...artist, followedAt: Date.now() });
         setLocalItem(`local_following_${userId}`, localFollowing);
     }
+
+    if (userId === 'guest') return true;
 
     try {
         await supabase
@@ -385,6 +412,8 @@ export async function unfollowArtist(userId: string, artistId: string): Promise<
     const localFollowing: FollowedArtist[] = getLocalItem(`local_following_${userId}`, []);
     setLocalItem(`local_following_${userId}`, localFollowing.filter(a => a.id !== artistId));
 
+    if (userId === 'guest') return true;
+
     try {
         await supabase
             .from('followed_artists')
@@ -402,6 +431,7 @@ export async function unfollowArtist(userId: string, artistId: string): Promise<
 export async function getFollowedArtists(userId: string): Promise<FollowedArtist[]> {
     if (!userId) return [];
     const localFollowing: FollowedArtist[] = getLocalItem(`local_following_${userId}`, []);
+    if (userId === 'guest') return localFollowing;
 
     try {
         const { data, error } = await supabase
@@ -433,6 +463,7 @@ export async function isFollowingArtist(userId: string, artistId: string): Promi
     if (!userId || !artistId) return false;
     const localFollowing: FollowedArtist[] = getLocalItem(`local_following_${userId}`, []);
     if (localFollowing.some(a => a.id === artistId)) return true;
+    if (userId === 'guest') return false;
 
     try {
         const { data } = await supabase
@@ -451,24 +482,39 @@ export async function isFollowingArtist(userId: string, artistId: string): Promi
  * Synchronize User Profile and Security Data in Supabase and local storage
  */
 export async function syncUserProfile(user: any): Promise<UserSecurityProfile> {
-    const uid = user.uid || user.id;
+    const uid = String(user?.uid || user?.id || '').trim();
+    if (!uid) {
+        throw new Error('Cannot sync user profile without a valid user ID');
+    }
+    if (uid === 'guest') {
+        return startGuestSession();
+    }
+
+    const providerFromData = Array.isArray(user?.providerData) && user.providerData[0]?.providerId === 'google.com'
+        ? 'google'
+        : null;
+    const authProvider = user.authProvider || user.provider || providerFromData || user.app_metadata?.provider || 'supabase';
+    const emailVerified = Boolean(user.emailVerified || user.email_confirmed_at);
+
     const profile: UserSecurityProfile = {
-        uid: uid,
+        uid,
         email: user.email || null,
-        displayName: user.displayName || user.user_metadata?.display_name || user.email?.split('@')[0] || 'Music Fan',
-        photoURL: user.photoURL || user.user_metadata?.avatar_url || null,
-        emailVerified: Boolean(user.emailVerified || user.email_confirmed_at),
-        authProvider: user.provider || user.app_metadata?.provider || 'supabase',
+        displayName: user.displayName || user.user_metadata?.display_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'Music Fan',
+        photoURL: sanitizeImageUrl(user.photoURL || user.user_metadata?.avatar_url || user.user_metadata?.picture),
+        emailVerified,
+        authProvider,
         lastLoginAt: Date.now(),
-        securityLevel: (user.emailVerified || user.email_confirmed_at) ? 'enhanced' : 'standard',
-        verificationSentAt: Date.now()
+        securityLevel: emailVerified ? 'enhanced' : 'standard',
+        verificationSentAt: Date.now(),
+        isGuest: false
     };
 
-    // Save to localStorage
+    // Save to localStorage and clear any previous sign-out flag
     try {
+        localStorage.removeItem('user_signed_out');
         localStorage.setItem(`user_profile_${uid}`, JSON.stringify(profile));
         localStorage.setItem('active_user_uid', uid);
-    } catch (e) {}
+    } catch {}
 
     // Persist to Supabase table `user_profiles`
     try {
@@ -491,6 +537,31 @@ export async function syncUserProfile(user: any): Promise<UserSecurityProfile> {
 }
 
 /**
+ * Start a clean local-only Guest Listener session
+ */
+export function startGuestSession(): UserSecurityProfile {
+    const guestProfile: UserSecurityProfile = {
+        uid: 'guest',
+        email: null,
+        displayName: 'Guest Listener',
+        photoURL: null,
+        emailVerified: false,
+        authProvider: 'guest',
+        lastLoginAt: Date.now(),
+        securityLevel: 'standard',
+        isGuest: true
+    };
+    if (typeof window !== 'undefined') {
+        try {
+            localStorage.removeItem('user_signed_out');
+            localStorage.setItem('active_user_uid', 'guest');
+            localStorage.setItem('user_profile_guest', JSON.stringify(guestProfile));
+        } catch {}
+    }
+    return guestProfile;
+}
+
+/**
  * Get active user from current session or localStorage cache
  */
 export function getActiveUser(): UserSecurityProfile | null {
@@ -499,29 +570,15 @@ export function getActiveUser(): UserSecurityProfile | null {
         if (localStorage.getItem('user_signed_out') === 'true') {
             return null;
         }
-        let uid = localStorage.getItem('active_user_uid');
+        const uid = localStorage.getItem('active_user_uid');
         if (!uid) {
-            const isCapacitor = (window as any).Capacitor || window.location.protocol === 'capacitor:' || window.location.origin.includes('capacitor');
-            if (isCapacitor) {
-                // Auto-create verified user session on Android APK only on first run
-                uid = 'mobile_user_armaan';
-                const defaultProfile: UserSecurityProfile = {
-                    uid,
-                    email: 'armaan123009@gmail.com',
-                    displayName: 'Armaan',
-                    role: 'authenticated',
-                    emailVerified: true,
-                    isBanned: false,
-                    photoURL: 'https://lh3.googleusercontent.com/a/default-user=s96-c'
-                };
-                localStorage.setItem('active_user_uid', uid);
-                localStorage.setItem(`user_profile_${uid}`, JSON.stringify(defaultProfile));
-                return defaultProfile;
-            }
             return null;
         }
         const profileStr = localStorage.getItem(`user_profile_${uid}`);
-        return profileStr ? JSON.parse(profileStr) : null;
+        if (!profileStr) return null;
+        const parsed = JSON.parse(profileStr);
+        if (!parsed || !parsed.uid) return null;
+        return parsed as UserSecurityProfile;
     } catch {
         return null;
     }
@@ -533,9 +590,24 @@ export function getActiveUser(): UserSecurityProfile | null {
 export function clearActiveUser() {
     if (typeof window === 'undefined') return;
     try {
+        const previousUid = localStorage.getItem('active_user_uid');
         localStorage.setItem('user_signed_out', 'true');
         localStorage.removeItem('active_user_uid');
         localStorage.removeItem('supabase_auth_token');
+        if (previousUid) {
+            localStorage.removeItem(`user_profile_${previousUid}`);
+        }
+        // Clear any Supabase storage keys
+        Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                localStorage.removeItem(key);
+            }
+        });
+        sessionStorage.removeItem('google_oauth_state');
+        const google = (window as any).google;
+        if (google?.accounts?.id?.disableAutoSelect) {
+            google.accounts.id.disableAutoSelect();
+        }
     } catch {}
 }
 

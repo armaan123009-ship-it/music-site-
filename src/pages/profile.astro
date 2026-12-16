@@ -1,238 +1,333 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, ShieldAlert, CheckCircle, RefreshCw, Mail } from 'lucide-react';
+import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, CheckCircle, RefreshCw, Mail, Plus } from 'lucide-react';
 ---
 
-<Layout title="Your Profile | Premium Music" activeNav="profile">
-    <!-- Profile Header -->
-    <header class="relative h-56 bg-gradient-to-b from-[#252525] to-[#121212]">
-        <div class="absolute -bottom-14 left-6 md:left-12 flex items-end gap-5">
-            <div class="w-28 h-28 rounded-full bg-[#181818] border-4 border-[#121212] flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.5)] overflow-hidden relative">
-                <img id="profile-avatar" src="" alt="Profile" class="w-full h-full object-cover hidden" />
-                <User id="profile-avatar-placeholder" className="w-12 h-12 text-muted-foreground" />
-            </div>
-            <div class="pb-3 space-y-1">
-                <h1 id="profile-username" class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Loading...</h1>
-                <p id="profile-email" class="text-sm text-muted-foreground font-normal">Spotify Member</p>
-            </div>
-        </div>
-        <div class="absolute top-6 left-6">
-            <a href="/" class="p-2.5 bg-black/50 rounded-full text-white hover:bg-black/75 transition-colors flex items-center justify-center omni-press">
-                <ArrowLeft className="w-5 h-5" />
-            </a>
-        </div>
-    </header>
-
-    <div class="mt-20 px-4 sm:px-8 md:px-16 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
-        <!-- Sidebar Stats -->
-        <div class="space-y-8">
-            <!-- Account Security & Verification Card -->
-            <div class="p-6 rounded-3xl bg-muted/30 border border-border space-y-5">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-bold flex items-center gap-2 text-white">
-                        <ShieldCheck className="w-5 h-5 text-emerald-400" /> Account Security
-                    </h2>
-                    <span id="security-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        Protected
+<Layout title="Your Profile | Music" activeNav="profile">
+    <div class="disco-profile-shell min-h-full bg-[#FFFFFF] text-[#000000]">
+        <!-- DISCO.ac Profile Header -->
+        <header class="relative bg-[#FFF44F] border-b-2 border-[#000000] px-6 md:px-12 pt-6 pb-10">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-8">
+                    <a href="/" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFFFFF] border-2 border-[#000000] text-xs font-bold uppercase tracking-wider text-[#000000] hover:bg-[#000000] hover:text-[#FFFFFF] transition-colors">
+                        <ArrowLeft className="w-4 h-4" /> Home
+                    </a>
+                    <span id="guest-pill" class="hidden px-3.5 py-1 rounded-full bg-[#4A90E2] text-[#FFFFFF] border border-[#000000] text-xs font-bold uppercase tracking-wider">
+                        Guest Mode
                     </span>
                 </div>
 
-                <!-- Verification Status Box -->
-                <div id="email-verification-box" class="p-4 rounded-2xl bg-white/5 border border-white/5 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-muted-foreground flex items-center gap-2">
-                            <Mail className="w-3.5 h-3.5" /> Email Status
-                        </span>
-                        <span id="verification-status-text" class="text-xs font-bold text-white flex items-center gap-1.5">
-                            <CheckCircle className="w-3.5 h-3.5 text-emerald-400" /> Verified
-                        </span>
+                <div class="flex flex-col sm:flex-row sm:items-end gap-5">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#FFFFFF] border-2 border-[#000000] shadow-[4px_4px_0px_#000000] flex items-center justify-center overflow-hidden shrink-0">
+                        <img id="profile-avatar" src="" alt="Profile" class="w-full h-full object-cover hidden" referrerpolicy="no-referrer" />
+                        <User id="profile-avatar-placeholder" className="w-11 h-11 text-[#000000]" />
                     </div>
-
-                    <div id="unverified-actions" class="hidden pt-2 border-t border-white/5 space-y-2">
-                        <p class="text-[11px] text-amber-300 leading-tight">
-                            Please verify your email address to ensure account recovery and safe playlist sync.
-                        </p>
-                        <div class="flex gap-2">
-                            <button id="send-verification-btn" class="flex-1 py-2 px-3 bg-primary text-primary-foreground text-xs font-bold rounded-xl hover:opacity-90 transition-all cursor-pointer">
-                                Send Verification Email
-                            </button>
-                            <button id="refresh-verification-btn" class="p-2 bg-white/10 text-white rounded-xl hover:bg-white/15 transition-all cursor-pointer" title="Refresh verification status">
-                                <RefreshCw className="w-3.5 h-3.5" />
-                            </button>
-                        </div>
-                        <p id="verification-feedback" class="text-[10px] text-muted-foreground hidden"></p>
+                    <div class="space-y-1 min-w-0">
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-[#000000]/70">Listener Profile</p>
+                        <h1 id="profile-username" class="disco-display text-4xl sm:text-5xl font-bold uppercase tracking-tight text-[#000000] leading-none truncate">Loading...</h1>
+                        <p id="profile-email" class="text-sm font-medium text-[#000000]/80 truncate">Checking session...</p>
                     </div>
-                </div>
-
-                <!-- Auth Provider & Cloud Sync Info -->
-                <div class="text-[11px] text-muted-foreground space-y-1.5 px-1">
-                    <p class="flex justify-between">
-                        <span>Provider:</span>
-                        <strong id="auth-provider-text" class="text-white">Google OAuth 2.0</strong>
-                    </p>
-                    <p class="flex justify-between">
-                        <span>Cloud Storage:</span>
-                        <strong class="text-emerald-400">Supabase Cloud Sync Active</strong>
-                    </p>
                 </div>
             </div>
+        </header>
 
-            <div class="p-6 rounded-3xl bg-muted/30 border border-border space-y-6">
-                <h2 class="text-xl font-bold flex items-center gap-2 text-white">
-                    <Settings className="w-5 h-5" /> Account Actions
-                </h2>
-                <div class="flex flex-col gap-3">
-                    <button id="logout-btn" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-destructive/10 text-destructive font-bold hover:bg-destructive hover:text-white transition-all cursor-pointer">
-                        <LogOut className="w-5 h-5" /> Sign Out
+        <!-- Guest Upgrade Banner -->
+        <div id="guest-upgrade-banner" class="hidden bg-[#4A90E2] text-[#FFFFFF] border-b-2 border-[#000000] px-6 md:px-12 py-4">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-sm font-semibold">
+                    You are browsing in Guest Mode. Sign in with any Google account to back up your library to the cloud.
+                </p>
+                <a href="/login" class="inline-flex items-center justify-center px-5 py-2 rounded-full bg-[#FFF44F] text-[#000000] border-2 border-[#000000] text-xs font-bold uppercase tracking-wider hover:bg-[#FFFFFF] transition-colors shrink-0">
+                    Sign in with Google
+                </a>
+            </div>
+        </div>
+
+        <div class="max-w-6xl mx-auto px-6 md:px-12 py-10 grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
+            <!-- Sidebar Stats & Security -->
+            <div class="space-y-6">
+                <!-- Account Security & Verification Card -->
+                <div class="p-6 rounded-lg bg-[#FFFFFF] border-2 border-[#000000] shadow-[4px_4px_0px_#000000] space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="disco-display text-2xl font-bold uppercase tracking-tight flex items-center gap-2 text-[#000000]">
+                            <ShieldCheck className="w-5 h-5 text-[#4A90E2]" /> Security
+                        </h2>
+                        <span id="security-badge" class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFF44F] text-[#000000] border border-[#000000]">
+                            Protected
+                        </span>
+                    </div>
+
+                    <!-- Verification Status Box -->
+                    <div id="email-verification-box" class="p-4 rounded-lg bg-[#F7F7F7] border border-[#000000]/15 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold text-[#000000]/70 flex items-center gap-2">
+                                <Mail className="w-3.5 h-3.5" /> Email Status
+                            </span>
+                            <span id="verification-status-text" class="text-xs font-bold text-[#000000] flex items-center gap-1.5">
+                                <CheckCircle className="w-3.5 h-3.5 text-[#4A90E2]" /> Verified
+                            </span>
+                        </div>
+
+                        <div id="unverified-actions" class="hidden pt-2 border-t border-[#000000]/10 space-y-2">
+                            <p class="text-[11px] text-[#000000]/75 leading-snug">
+                                Verify your email address to enable account recovery and cloud playlist sync.
+                            </p>
+                            <div class="flex gap-2">
+                                <button id="send-verification-btn" type="button" class="flex-1 py-2 px-3 bg-[#000000] text-[#FFFFFF] text-xs font-bold rounded-full hover:opacity-85 transition-opacity cursor-pointer disabled:opacity-50">
+                                    Send Verification Email
+                                </button>
+                                <button id="refresh-verification-btn" type="button" class="p-2 bg-[#FFFFFF] border border-[#000000] text-[#000000] rounded-full hover:bg-[#FFF44F] transition-colors cursor-pointer" title="Refresh verification status">
+                                    <RefreshCw className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                            <p id="verification-feedback" class="text-[11px] font-medium text-[#000000]/80 hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Auth Provider & Cloud Sync Info -->
+                    <div class="text-xs text-[#000000]/75 space-y-2 pt-1">
+                        <p class="flex justify-between">
+                            <span>Provider</span>
+                            <strong id="auth-provider-text" class="text-[#000000]">Google OAuth 2.0</strong>
+                        </p>
+                        <p class="flex justify-between">
+                            <span>Sync Mode</span>
+                            <strong id="cloud-sync-text" class="text-[#4A90E2]">Cloud Sync Active</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="p-6 rounded-lg bg-[#FFF44F] border-2 border-[#000000] shadow-[4px_4px_0px_#000000] space-y-4">
+                    <h2 class="disco-display text-2xl font-bold uppercase tracking-tight text-[#000000]">Your Stats</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-[#FFFFFF] p-4 rounded-lg border border-[#000000]">
+                            <span id="liked-count" class="disco-display text-3xl font-bold block text-[#000000]">0</span>
+                            <span class="text-[11px] text-[#000000]/70 uppercase font-bold tracking-wider">Liked Songs</span>
+                        </div>
+                        <div class="bg-[#FFFFFF] p-4 rounded-lg border border-[#000000]">
+                            <span id="playlist-count" class="disco-display text-3xl font-bold block text-[#000000]">0</span>
+                            <span class="text-[11px] text-[#000000]/70 uppercase font-bold tracking-wider">Playlists</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Actions -->
+                <div class="p-6 rounded-lg bg-[#FFFFFF] border-2 border-[#000000] space-y-4">
+                    <h2 class="disco-display text-2xl font-bold uppercase tracking-tight flex items-center gap-2 text-[#000000]">
+                        <Settings className="w-5 h-5" /> Account
+                    </h2>
+                    <button id="logout-btn" type="button" class="w-full flex items-center justify-center gap-2.5 px-5 py-3 rounded-full bg-[#000000] text-[#FFFFFF] font-bold text-sm hover:bg-[#9F1239] transition-colors cursor-pointer">
+                        <LogOut className="w-4 h-4" />
+                        <span id="logout-btn-text">Sign Out</span>
                     </button>
                 </div>
             </div>
 
-            <div class="p-6 rounded-3xl bg-primary/5 border border-primary/10 space-y-4">
-                <h2 class="text-lg font-bold text-white">Your Stats</h2>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="bg-background/50 p-4 rounded-2xl border border-border">
-                        <span id="liked-count" class="text-2xl font-black block text-white">0</span>
-                        <span class="text-xs text-muted-foreground uppercase font-bold tracking-wider">Liked Songs</span>
+            <!-- Content Area -->
+            <div class="lg:col-span-2 space-y-10">
+                <!-- Liked Songs Section -->
+                <section class="p-6 rounded-lg bg-[#FFFFFF] border-2 border-[#000000]">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="disco-display text-2xl sm:text-3xl font-bold uppercase tracking-tight flex items-center gap-2.5 text-[#000000]">
+                            <Heart className="w-6 h-6 text-[#4A90E2] fill-current" /> Liked Songs
+                        </h2>
                     </div>
-                    <div class="bg-background/50 p-4 rounded-2xl border border-border">
-                        <span id="playlist-count" class="text-2xl font-black block text-white">0</span>
-                        <span class="text-xs text-muted-foreground uppercase font-bold tracking-wider">Playlists</span>
+                    <div id="liked-songs-list" class="space-y-2">
+                        <p class="text-sm text-[#000000]/60">Loading liked songs...</p>
                     </div>
-                </div>
+                </section>
+
+                <!-- Playlists Section -->
+                <section class="p-6 rounded-lg bg-[#FFFFFF] border-2 border-[#000000]">
+                    <div class="flex items-center justify-between gap-3 mb-5">
+                        <h2 class="disco-display text-2xl sm:text-3xl font-bold uppercase tracking-tight flex items-center gap-2.5 text-[#000000]">
+                            <ListMusic className="w-6 h-6 text-[#000000]" /> Your Playlists
+                        </h2>
+                        <button id="profile-create-playlist-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#FFF44F] hover:bg-[#000000] hover:text-[#FFFFFF] border-2 border-[#000000] rounded-full text-xs font-bold uppercase tracking-wider transition-colors text-[#000000] cursor-pointer">
+                            <Plus className="w-3.5 h-3.5" /> New Playlist
+                        </button>
+                    </div>
+
+                    <!-- Inline Create Playlist Form -->
+                    <form id="create-playlist-form" class="hidden mb-5 p-4 rounded-lg bg-[#F7F7F7] border border-[#000000] flex flex-col sm:flex-row gap-2.5">
+                        <input id="new-playlist-name-input" type="text" maxlength="80" placeholder="Playlist name..." class="flex-1 px-4 py-2 rounded-full bg-[#FFFFFF] border border-[#000000] text-sm text-[#000000] focus:outline-none focus:ring-2 focus:ring-[#4A90E2]" required />
+                        <div class="flex gap-2">
+                            <button type="submit" class="px-5 py-2 rounded-full bg-[#000000] text-[#FFFFFF] text-xs font-bold uppercase tracking-wider cursor-pointer hover:opacity-85">Create</button>
+                            <button id="cancel-playlist-btn" type="button" class="px-4 py-2 rounded-full bg-[#FFFFFF] border border-[#000000] text-[#000000] text-xs font-bold uppercase tracking-wider cursor-pointer hover:bg-[#FFF44F]">Cancel</button>
+                        </div>
+                    </form>
+
+                    <div id="playlists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <p class="text-sm text-[#000000]/60">Loading playlists...</p>
+                    </div>
+                </section>
+
+                <!-- Followed Artists Section -->
+                <section class="p-6 rounded-lg bg-[#FFFFFF] border-2 border-[#000000]">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="disco-display text-2xl sm:text-3xl font-bold uppercase tracking-tight flex items-center gap-2.5 text-[#000000]">
+                            <User className="w-6 h-6 text-[#4A90E2]" /> Followed Artists
+                        </h2>
+                    </div>
+                    <div id="followed-artists-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <p class="text-sm text-[#000000]/60">Loading followed artists...</p>
+                    </div>
+                </section>
             </div>
-        </div>
-
-        <!-- Content Area -->
-        <div class="lg:col-span-2 space-y-12">
-            <!-- Liked Songs Section -->
-            <section>
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold flex items-center gap-3 text-white">
-                        <Heart className="w-6 h-6 text-primary fill-current" /> Liked Songs
-                    </h2>
-                </div>
-                <div id="liked-songs-list" class="space-y-2">
-                    <p class="text-sm text-muted-foreground">Loading liked songs...</p>
-                </div>
-            </section>
-
-            <!-- Playlists Section -->
-            <section>
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold flex items-center gap-3 text-white">
-                        <ListMusic className="w-6 h-6 text-blue-500" /> Your Playlists
-                    </h2>
-                    <button id="profile-create-playlist-btn" class="px-4 py-2 bg-muted hover:bg-border/60 rounded-full text-xs font-bold transition-all text-white">+ New Playlist</button>
-                </div>
-                <div id="playlists-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p class="text-sm text-muted-foreground">Loading playlists...</p>
-                </div>
-            </section>
-
-            <!-- Followed Artists Section -->
-            <section>
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-2xl font-bold flex items-center gap-3 text-white">
-                        <User className="w-6 h-6 text-primary" /> Followed Artists
-                    </h2>
-                </div>
-                <div id="followed-artists-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p class="text-sm text-muted-foreground">Loading followed artists...</p>
-                </div>
-            </section>
         </div>
     </div>
 </Layout>
 
-<script>
-    import { navigate } from 'astro:transitions/client';
-    import { isRoute, getAppHref } from '../lib/utils';
-    import { signOut, onAuthStateChange, getCurrentUser } from '../lib/supabase';
-    import { getLikedSongs, getUserPlaylists, createPlaylist, getFollowedArtists, getActiveUser, clearActiveUser } from '../lib/supabaseDb';
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    .disco-profile-shell {
+        font-family: 'Plus Jakarta Sans', 'Geist Variable', sans-serif;
+    }
+    .disco-display {
+        font-family: 'Barlow Condensed', 'Oswald', sans-serif;
+    }
+</style>
 
-    let currentUid: string | null = null;
+<script>
+    import { isRoute, getAppHref } from '../lib/utils';
+    import { signOut, onAuthStateChange, getCurrentUser, resendVerificationEmail } from '../lib/supabase';
+    import { getLikedSongs, getUserPlaylists, createPlaylist, getFollowedArtists, getActiveUser, clearActiveUser, isGuestUser, syncUserProfile } from '../lib/supabaseDb';
+
+    let authSubscription: { unsubscribe: () => void } | null = null;
+    let activeProfileUser: any = null;
+
+    function escapeHtml(val: unknown): string {
+        return String(val ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url: unknown, fallback = '/favicon.svg'): string {
+        if (!url || typeof url !== 'string') return fallback;
+        const trimmed = url.trim();
+        if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || (trimmed.startsWith('/') && !trimmed.startsWith('//'))) {
+            return trimmed;
+        }
+        return fallback;
+    }
 
     async function loadProfileData(user: any) {
-        currentUid = user.uid;
+        activeProfileUser = user;
+        const guest = isGuestUser(user);
 
         const usernameEl = document.getElementById('profile-username');
         const emailEl = document.getElementById('profile-email');
-        const avatarEl = document.getElementById('profile-avatar') as HTMLImageElement;
+        const avatarEl = document.getElementById('profile-avatar') as HTMLImageElement | null;
         const avatarPlaceholder = document.getElementById('profile-avatar-placeholder');
+        const guestPill = document.getElementById('guest-pill');
+        const guestBanner = document.getElementById('guest-upgrade-banner');
         const lkCountEl = document.getElementById('liked-count');
         const plCountEl = document.getElementById('playlist-count');
+        const logoutBtnText = document.getElementById('logout-btn-text');
 
         // Security elements
         const securityBadge = document.getElementById('security-badge');
         const verificationStatusText = document.getElementById('verification-status-text');
         const unverifiedActions = document.getElementById('unverified-actions');
         const authProviderText = document.getElementById('auth-provider-text');
-        const sendVerifyBtn = document.getElementById('send-verification-btn');
+        const cloudSyncText = document.getElementById('cloud-sync-text');
+        const sendVerifyBtn = document.getElementById('send-verification-btn') as HTMLButtonElement | null;
         const refreshVerifyBtn = document.getElementById('refresh-verification-btn');
         const verifyFeedback = document.getElementById('verification-feedback');
 
-        if (usernameEl) usernameEl.textContent = user.displayName || user.email?.split('@')[0] || 'Music Fan';
-        if (emailEl) emailEl.textContent = user.email || 'Premium Member';
+        if (usernameEl) usernameEl.textContent = user.displayName || user.email?.split('@')[0] || 'Music Listener';
+        if (emailEl) emailEl.textContent = guest ? 'Local Guest Session (No Cloud Sync)' : (user.email || 'Signed-in Member');
+        if (logoutBtnText) logoutBtnText.textContent = guest ? 'Exit Guest Mode' : 'Sign Out';
 
-        if (user.photoURL && avatarEl && avatarPlaceholder) {
-            avatarEl.src = user.photoURL;
+        guestPill?.classList.toggle('hidden', !guest);
+        guestBanner?.classList.toggle('hidden', !guest);
+
+        const safePhoto = sanitizeUrl(user.photoURL, '');
+        if (safePhoto && avatarEl && avatarPlaceholder) {
+            avatarEl.src = safePhoto;
             avatarEl.classList.remove('hidden');
             avatarPlaceholder.classList.add('hidden');
+        } else if (avatarEl && avatarPlaceholder) {
+            avatarEl.classList.add('hidden');
+            avatarPlaceholder.classList.remove('hidden');
         }
 
         // Provider info
         const isGoogle = user.authProvider === 'google' || user.provider === 'google' || user.providerData?.some((p: any) => p.providerId === 'google.com');
         if (authProviderText) {
-            authProviderText.textContent = isGoogle ? 'Google OAuth 2.0' : 'Supabase Auth';
+            authProviderText.textContent = guest ? 'Guest (Device Only)' : (isGoogle ? 'Google OAuth 2.0' : 'Supabase Auth');
+        }
+        if (cloudSyncText) {
+            cloudSyncText.textContent = guest ? 'Local Storage Only' : 'Cloud Sync Active';
         }
 
         // Email Verification State
-        const isVerified = Boolean(user.emailVerified);
-        if (isVerified) {
+        if (guest) {
             if (securityBadge) {
-                securityBadge.textContent = 'Enhanced Protection';
-                securityBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                securityBadge.textContent = 'Guest Session';
+                securityBadge.className = 'px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#4A90E2] text-[#FFFFFF] border border-[#000000]';
             }
             if (verificationStatusText) {
-                verificationStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span> Verified`;
+                verificationStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-[#4A90E2]"></span> Local Only`;
+            }
+            unverifiedActions?.classList.add('hidden');
+        } else if (user.emailVerified) {
+            if (securityBadge) {
+                securityBadge.textContent = 'Verified';
+                securityBadge.className = 'px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFF44F] text-[#000000] border border-[#000000]';
+            }
+            if (verificationStatusText) {
+                verificationStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-[#16A34A]"></span> Verified`;
             }
             unverifiedActions?.classList.add('hidden');
         } else {
             if (securityBadge) {
                 securityBadge.textContent = 'Action Required';
-                securityBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/10 text-amber-300 border border-amber-500/20';
+                securityBadge.className = 'px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#FFE4E6] text-[#9F1239] border border-[#000000]';
             }
             if (verificationStatusText) {
-                verificationStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-amber-400"></span> Unverified`;
+                verificationStatusText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-[#D97706]"></span> Unverified`;
             }
             unverifiedActions?.classList.remove('hidden');
 
             if (sendVerifyBtn && !sendVerifyBtn.dataset.bound) {
-                sendVerifyBtn.dataset.bound = "true";
+                sendVerifyBtn.dataset.bound = 'true';
                 sendVerifyBtn.addEventListener('click', async () => {
+                    const targetEmail = activeProfileUser?.email;
+                    if (!targetEmail) return;
+                    sendVerifyBtn.disabled = true;
                     try {
-                        sendVerifyBtn.setAttribute('disabled', 'true');
+                        await resendVerificationEmail(targetEmail);
                         if (verifyFeedback) {
-                            verifyFeedback.textContent = `Verification link dispatched to ${user.email}. Please check your inbox.`;
+                            verifyFeedback.textContent = `Verification link sent to ${targetEmail}. Please check your inbox.`;
                             verifyFeedback.classList.remove('hidden');
                         }
                     } catch (e: any) {
                         if (verifyFeedback) {
-                            verifyFeedback.textContent = e.message || 'Error sending verification email.';
+                            verifyFeedback.textContent = e?.message || 'Unable to send verification email right now.';
                             verifyFeedback.classList.remove('hidden');
                         }
                     } finally {
-                        setTimeout(() => sendVerifyBtn.removeAttribute('disabled'), 30000);
+                        setTimeout(() => { sendVerifyBtn.disabled = false; }, 30000);
                     }
                 });
             }
 
             if (refreshVerifyBtn && !refreshVerifyBtn.dataset.bound) {
-                refreshVerifyBtn.dataset.bound = "true";
+                refreshVerifyBtn.dataset.bound = 'true';
                 refreshVerifyBtn.addEventListener('click', async () => {
-                    const activeUser = await getCurrentUser() || getActiveUser() || user;
-                    loadProfileData(activeUser);
+                    const refreshed = await getCurrentUser();
+                    if (refreshed) {
+                        const synced = await syncUserProfile(refreshed);
+                        loadProfileData(synced);
+                    } else {
+                        const fallback = getActiveUser();
+                        if (fallback) loadProfileData(fallback);
+                    }
                 });
             }
         }
@@ -250,119 +345,169 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Shiel
             const followedGrid = document.getElementById('followed-artists-grid');
             if (followedGrid) {
                 if (followedArtists.length === 0) {
-                    followedGrid.innerHTML = '<p class="text-sm text-muted-foreground col-span-2">Not following any artists yet.</p>';
+                    followedGrid.innerHTML = '<p class="text-sm text-[#000000]/60 sm:col-span-2">Not following any artists yet.</p>';
                 } else {
-                    followedGrid.innerHTML = followedArtists.map((art: any) => `
-                        <a href="/artist?id=${art.id}" class="flex items-center gap-4 p-4 bg-muted/20 border border-border rounded-2xl hover:bg-muted/40 transition-all group">
-                            <img src="${art.image || '/favicon.svg'}" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover bg-muted shrink-0" onerror="this.src='/favicon.svg';" />
-                            <div class="min-w-0">
-                                <h3 class="font-bold text-sm text-white group-hover:text-primary transition-colors truncate">${art.name}</h3>
-                                <p class="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mt-0.5">Artist</p>
-                            </div>
-                        </a>
-                    `).join('');
+                    followedGrid.innerHTML = followedArtists.map((art: any) => {
+                        const safeId = encodeURIComponent(String(art.id || ''));
+                        const safeImg = escapeHtml(sanitizeUrl(art.image));
+                        const safeName = escapeHtml(art.name || 'Artist');
+                        return `
+                            <a href="/artist?id=${safeId}" class="flex items-center gap-4 p-4 bg-[#FFFFFF] border border-[#000000] rounded-lg hover:bg-[#FFF44F] transition-colors group">
+                                <img src="${safeImg}" referrerpolicy="no-referrer" alt="${safeName}" class="w-12 h-12 rounded-full object-cover border border-[#000000] bg-[#F3F4F6] shrink-0" />
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-sm text-[#000000] truncate">${safeName}</h3>
+                                    <p class="text-[10px] text-[#000000]/65 font-bold uppercase tracking-wider mt-0.5">Artist</p>
+                                </div>
+                            </a>
+                        `;
+                    }).join('');
                 }
             }
 
             const likedList = document.getElementById('liked-songs-list');
             if (likedList) {
                 if (likedSongs.length === 0) {
-                    likedList.innerHTML = '<p class="text-sm text-muted-foreground">No liked songs in your library yet.</p>';
+                    likedList.innerHTML = '<p class="text-sm text-[#000000]/60">No liked songs in your library yet.</p>';
                 } else {
-                    likedList.innerHTML = likedSongs.map((track: any) => `
-                        <div class="track-trigger flex items-center justify-between p-3 rounded-xl hover:bg-muted/50 group transition-all cursor-pointer"
-                             data-id="${track.id}" data-title="${track.title || ''}" data-artist="${track.artist || ''}" data-artist-id="${track.artistId || ''}" data-artwork="${track.thumbnail || track.image || ''}">
-                            <div class="flex items-center gap-4 pointer-events-none">
-                                <img src="${track.thumbnail || track.image || '/favicon.svg'}" referrerpolicy="no-referrer" class="w-10 h-10 rounded-lg object-cover bg-muted" />
-                                <div>
-                                    <h3 class="font-bold text-sm text-white">${track.title}</h3>
-                                    <p class="text-xs text-muted-foreground">${track.artist || 'Unknown Artist'}</p>
+                    likedList.innerHTML = likedSongs.map((track: any) => {
+                        const safeId = escapeHtml(track.id || '');
+                        const safeTitle = escapeHtml(track.title || 'Untitled Track');
+                        const safeArtist = escapeHtml(track.artist || 'Unknown Artist');
+                        const safeArtistId = escapeHtml(track.artistId || '');
+                        const safeThumb = escapeHtml(sanitizeUrl(track.thumbnail || track.image));
+                        return `
+                            <div class="track-trigger flex items-center justify-between p-3 rounded-lg border border-transparent hover:border-[#000000] hover:bg-[#FFF44F]/40 group transition-all cursor-pointer"
+                                 data-id="${safeId}" data-title="${safeTitle}" data-artist="${safeArtist}" data-artist-id="${safeArtistId}" data-artwork="${safeThumb}">
+                                <div class="flex items-center gap-3.5 min-w-0 pointer-events-none">
+                                    <img src="${safeThumb}" referrerpolicy="no-referrer" alt="${safeTitle}" class="w-10 h-10 rounded-lg object-cover border border-[#000000]/20 bg-[#F3F4F6] shrink-0" />
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-sm text-[#000000] truncate">${safeTitle}</h3>
+                                        <p class="text-xs text-[#000000]/65 truncate">${safeArtist}</p>
+                                    </div>
                                 </div>
+                                <button type="button" aria-label="Play ${safeTitle}" class="opacity-0 group-hover:opacity-100 p-2 bg-[#000000] text-[#FFF44F] rounded-full transition-opacity pointer-events-none shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                </button>
                             </div>
-                            <button class="opacity-0 group-hover:opacity-100 p-2 bg-primary text-primary-foreground rounded-full transition-all pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                            </button>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
                 }
             }
 
             const playlistGrid = document.getElementById('playlists-grid');
             if (playlistGrid) {
                 if (playlists.length === 0) {
-                    playlistGrid.innerHTML = '<p class="text-sm text-muted-foreground col-span-2">No playlists created yet.</p>';
+                    playlistGrid.innerHTML = '<p class="text-sm text-[#000000]/60 sm:col-span-2">No playlists created yet.</p>';
                 } else {
-                    playlistGrid.innerHTML = playlists.map((pl: any) => `
-                        <div class="playlist-trigger bg-muted/20 border border-border p-5 rounded-2xl hover:bg-muted/40 transition-all cursor-pointer group" data-id="${pl.id}">
-                            <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-4 text-blue-500">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                    playlistGrid.innerHTML = playlists.map((pl: any) => {
+                        const safePlId = escapeHtml(pl.id || '');
+                        const safePlName = escapeHtml(pl.name || 'Untitled Playlist');
+                        const count = Array.isArray(pl.songs) ? pl.songs.length : 0;
+                        return `
+                            <div class="playlist-trigger bg-[#FFFFFF] border border-[#000000] p-5 rounded-lg hover:bg-[#4A90E2] hover:text-[#FFFFFF] transition-colors cursor-pointer group" data-id="${safePlId}">
+                                <div class="w-11 h-11 rounded-full bg-[#FFF44F] border border-[#000000] flex items-center justify-center mb-3 text-[#000000]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                                </div>
+                                <h3 class="font-bold text-base truncate">${safePlName}</h3>
+                                <p class="text-xs opacity-75 mt-0.5">${count} ${count === 1 ? 'track' : 'tracks'}</p>
                             </div>
-                            <h3 class="font-black text-lg text-white">${pl.name}</h3>
-                            <p class="text-sm text-muted-foreground">${(pl.songs || []).length} tracks</p>
-                        </div>
-                    `).join('');
+                        `;
+                    }).join('');
                 }
             }
-
         } catch (err) {
             console.error('Error loading user data:', err);
         }
     }
 
     document.addEventListener('astro:page-load', () => {
-        if (isRoute('/profile')) {
-            const activeUser = getActiveUser();
-            if (activeUser) {
-                loadProfileData(activeUser);
+        if (!isRoute('/profile')) {
+            if (authSubscription) {
+                authSubscription.unsubscribe();
+                authSubscription = null;
             }
+            return;
+        }
 
-            getCurrentUser().then(user => {
-                if (user) {
-                    loadProfileData(user);
-                } else if (!getActiveUser()) {
-                    window.location.href = getAppHref('/login');
-                }
-            }).catch(() => {
-                if (!getActiveUser()) {
-                    window.location.href = getAppHref('/login');
+        const activeUser = getActiveUser();
+        if (activeUser) {
+            loadProfileData(activeUser);
+        }
+
+        getCurrentUser().then(async (user) => {
+            if (user) {
+                const synced = await syncUserProfile(user);
+                loadProfileData(synced);
+            } else if (!getActiveUser()) {
+                window.location.href = getAppHref('/login');
+            }
+        }).catch(() => {
+            if (!getActiveUser()) {
+                window.location.href = getAppHref('/login');
+            }
+        });
+
+        if (authSubscription) {
+            authSubscription.unsubscribe();
+        }
+        const { data } = onAuthStateChange(async (user) => {
+            if (user) {
+                const synced = await syncUserProfile(user);
+                loadProfileData(synced);
+            } else if (!getActiveUser()) {
+                window.location.href = getAppHref('/login');
+            }
+        });
+        authSubscription = data.subscription;
+
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn && !logoutBtn.dataset.bound) {
+            logoutBtn.dataset.bound = 'true';
+            logoutBtn.addEventListener('click', async () => {
+                clearActiveUser();
+                try {
+                    await signOut();
+                } catch {}
+                window.location.href = getAppHref('/login');
+            });
+        }
+
+        const createBtn = document.getElementById('profile-create-playlist-btn');
+        const createForm = document.getElementById('create-playlist-form') as HTMLFormElement | null;
+        const cancelFormBtn = document.getElementById('cancel-playlist-btn');
+        const nameInput = document.getElementById('new-playlist-name-input') as HTMLInputElement | null;
+
+        if (createBtn && !createBtn.dataset.bound) {
+            createBtn.dataset.bound = 'true';
+            createBtn.addEventListener('click', () => {
+                createForm?.classList.remove('hidden');
+                nameInput?.focus();
+            });
+        }
+
+        if (cancelFormBtn && !cancelFormBtn.dataset.bound) {
+            cancelFormBtn.dataset.bound = 'true';
+            cancelFormBtn.addEventListener('click', () => {
+                createForm?.classList.add('hidden');
+                if (nameInput) nameInput.value = '';
+            });
+        }
+
+        if (createForm && !createForm.dataset.bound) {
+            createForm.dataset.bound = 'true';
+            createForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const currentUser = await getCurrentUser() || getActiveUser();
+                if (!currentUser) return;
+                const name = nameInput?.value.trim();
+                if (!name) return;
+                const newPl = await createPlaylist(currentUser.uid, name);
+                if (newPl) {
+                    if (nameInput) nameInput.value = '';
+                    createForm.classList.add('hidden');
+                    loadProfileData(currentUser);
                 }
             });
-
-            onAuthStateChange((user) => {
-                if (user) {
-                    loadProfileData(user);
-                } else if (!getActiveUser()) {
-                    window.location.href = getAppHref('/login');
-                }
-            });
-
-            const logoutBtn = document.getElementById('logout-btn');
-            if (logoutBtn && !logoutBtn.dataset.bound) {
-                logoutBtn.dataset.bound = "true";
-                logoutBtn.addEventListener('click', async () => {
-                    try {
-                        await signOut();
-                    } catch {}
-                    clearActiveUser();
-                    window.location.href = getAppHref('/login');
-                });
-            }
-
-            const createBtn = document.getElementById('profile-create-playlist-btn');
-            if (createBtn && !createBtn.dataset.bound) {
-                createBtn.dataset.bound = "true";
-                createBtn.addEventListener('click', async () => {
-                    const currentUser = await getCurrentUser() || getActiveUser();
-                    if (!currentUser) return;
-                    const name = prompt("Enter playlist name:", "My Playlist");
-                    if (name) {
-                        const newPl = await createPlaylist(currentUser.uid, name);
-                        if (newPl) {
-                            loadProfileData(currentUser);
-                        }
-                    }
-                });
-            }
         }
     });
 </script>

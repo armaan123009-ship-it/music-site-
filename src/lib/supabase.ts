@@ -77,10 +77,37 @@ export async function signInWithEmail(email: string, password: string) {
 }
 
 /**
+ * Validates that a redirect target is same-origin or a safe relative path (prevents open redirects).
+ */
+export function sanitizeRedirectUrl(redirectTo?: string | null, fallback = '/profile'): string {
+    if (!redirectTo || typeof redirectTo !== 'string') return fallback;
+    const trimmed = redirectTo.trim();
+    if (!trimmed) return fallback;
+
+    // Allow safe relative paths (must start with single '/' and not '//' or '/\')
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+        return trimmed;
+    }
+
+    if (typeof window !== 'undefined') {
+        try {
+            const parsed = new URL(trimmed, window.location.origin);
+            if (parsed.origin === window.location.origin) {
+                return parsed.pathname + parsed.search + parsed.hash;
+            }
+        } catch {
+            return fallback;
+        }
+    }
+    return fallback;
+}
+
+/**
  * Sign in with Google OAuth using Supabase
  */
 export async function signInWithGoogle(redirectTo?: string) {
-    const targetUrl = redirectTo || (typeof window !== 'undefined' ? `${window.location.origin}/profile` : '/profile');
+    const safePath = sanitizeRedirectUrl(redirectTo, '/profile');
+    const targetUrl = typeof window !== 'undefined' ? `${window.location.origin}${safePath}` : safePath;
     const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
@@ -97,11 +124,24 @@ export async function signInWithGoogle(redirectTo?: string) {
 }
 
 /**
+ * Resend email verification link for Supabase email/password users
+ */
+export async function resendVerificationEmail(email: string) {
+    if (!email) throw new Error('Email address is required');
+    const { data, error } = await supabase.auth.resend({
+        type: 'signup',
+        email
+    });
+    if (error) throw error;
+    return data;
+}
+
+/**
  * Sign out
  */
 export async function signOut() {
     try {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
     } catch (e) {
         console.warn('Supabase sign out notice:', e);
     }
@@ -112,6 +152,9 @@ export async function signOut() {
  */
 export async function getCurrentUser(): Promise<AppUser | null> {
     try {
+        if (typeof window !== 'undefined' && localStorage.getItem('user_signed_out') === 'true') {
+            return null;
+        }
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
             return normalizeUser(session.user);
@@ -125,6 +168,14 @@ export async function getCurrentUser(): Promise<AppUser | null> {
  */
 export function onAuthStateChange(callback: (user: AppUser | null, session: Session | null) => void) {
     return supabase.auth.onAuthStateChange((event, session) => {
+        if (typeof window !== 'undefined') {
+            if (event === 'SIGNED_IN' && session?.user) {
+                localStorage.removeItem('user_signed_out');
+            } else if (event === 'SIGNED_OUT') {
+                localStorage.setItem('user_signed_out', 'true');
+                localStorage.removeItem('active_user_uid');
+            }
+        }
         const appUser = session?.user ? normalizeUser(session.user) : null;
         callback(appUser, session);
     });

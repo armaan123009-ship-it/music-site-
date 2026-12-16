@@ -3,24 +3,55 @@ import { signInWithGoogle as supabaseSignInWithGoogle } from './supabase';
 
 export const GOOGLE_CLIENT_ID = import.meta.env.PUBLIC_GOOGLE_CLIENT_ID || "161268743227-d1dtao524e18tur2ilh6h7jmh6evujsj.apps.googleusercontent.com";
 
-let tokenClientInstance: any = null;
+let latestOnSuccess: ((user: any) => void) | undefined;
 let googleAuthInitialized = false;
 
+const OAUTH_STATE_KEY = 'google_oauth_state';
+
+function generateOAuthState(): string {
+    const bytes = new Uint8Array(24);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function buildGoogleProfile(info: any) {
+    if (!info || !info.sub) {
+        throw new Error('Invalid Google profile payload: missing subject identifier');
+    }
+    return {
+        uid: String(info.sub),
+        email: info.email || null,
+        displayName: info.name || info.email?.split('@')[0] || 'Google Listener',
+        photoURL: info.picture || null,
+        emailVerified: Boolean(info.email_verified),
+        provider: 'google',
+        authProvider: 'google',
+        providerData: [{ providerId: 'google.com' }]
+    };
+}
+
 /**
- * Safely parse a JWT payload (e.g. from Google ID token credential)
+ * Safely parse and validate claims of a Google ID token JWT payload
  */
 export function parseJwt(token: string): any {
     try {
-        const base64Url = token.split('.')[1];
-        if (!base64Url) return null;
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const parts = token.split('.');
+        if (parts.length !== 3 || !parts[1]) return null;
+        const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
         const jsonPayload = decodeURIComponent(
             atob(base64)
                 .split('')
                 .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
                 .join('')
         );
-        return JSON.parse(jsonPayload);
+        const payload = JSON.parse(jsonPayload);
+        if (!payload || !payload.sub) return null;
+        if (payload.exp && Date.now() >= payload.exp * 1000) return null;
+        if (payload.aud && payload.aud !== GOOGLE_CLIENT_ID) return null;
+        if (payload.iss && payload.iss !== 'https://accounts.google.com' && payload.iss !== 'accounts.google.com') {
+            return null;
+        }
+        return payload;
     } catch (e) {
         console.warn('JWT parse notice:', e);
         return null;
@@ -63,46 +94,32 @@ export function ensureGoogleScriptLoaded(): Promise<any> {
  * can be triggered synchronously upon user interaction (avoiding popup blockers).
  */
 export async function initGoogleAuth(onSuccess?: (user: any) => void): Promise<void> {
+    if (onSuccess) {
+        latestOnSuccess = onSuccess;
+    }
     try {
         const google = await ensureGoogleScriptLoaded();
         if (!google) return;
 
         // 1. Initialize Google ID Token / One-Tap & standard button handler
-        if (google.accounts?.id) {
+        if (google.accounts?.id && !googleAuthInitialized) {
             google.accounts.id.initialize({
                 client_id: GOOGLE_CLIENT_ID,
                 callback: async (response: any) => {
                     if (response.credential) {
                         const payload = parseJwt(response.credential);
                         if (payload) {
-                            const profile = {
-                                uid: payload.sub,
-                                email: payload.email,
-                                displayName: payload.name || payload.email?.split('@')[0],
-                                photoURL: payload.picture,
-                                emailVerified: Boolean(payload.email_verified),
-                                providerData: [{ providerId: 'google.com' }]
-                            };
-                            await syncUserProfile(profile);
-                            if (onSuccess) onSuccess(profile);
+                            const profile = buildGoogleProfile(payload);
+                            const synced = await syncUserProfile(profile);
+                            if (latestOnSuccess) latestOnSuccess(synced);
                         }
                     }
                 },
                 auto_select: false,
                 cancel_on_tap_outside: true
             });
+            googleAuthInitialized = true;
         }
-
-        // 2. Initialize OAuth 2.0 Token Client for custom button popups
-        if (google.accounts?.oauth2 && !tokenClientInstance) {
-            tokenClientInstance = google.accounts.oauth2.initTokenClient({
-                client_id: GOOGLE_CLIENT_ID,
-                scope: 'email profile openid',
-                callback: () => {} // Overridden dynamically per sign-in request
-            });
-        }
-
-        googleAuthInitialized = true;
     } catch (err) {
         console.warn('Google Identity initialization notice:', err);
     }
@@ -159,8 +176,10 @@ export function signInWithGoogleDirect(): Promise<any> {
                 callback: async (tokenResponse: any) => {
                     if (tokenResponse.error) {
                         const errCode = tokenResponse.error;
-                        if (errCode === 'popup_closed_by_user') {
-                            reject(new Error('Sign-in cancelled. Please complete sign-in in the Google popup window.'));
+                        if (errCode === 'popup_closed_by_user' || errCode === 'access_denied') {
+                            const cancelledErr: any = new Error('Sign-in cancelled. Please complete sign-in in the Google popup window.');
+                            cancelledErr.code = errCode;
+                            reject(cancelledErr);
                             return;
                         }
                         if (errCode.includes('origin') || errCode === 'idpiframe_initialization_failed') {
@@ -179,16 +198,9 @@ export function signInWithGoogleDirect(): Promise<any> {
                                 throw new Error(`Google UserInfo returned HTTP ${res.status}`);
                             }
                             const info = await res.json();
-                            const profile = {
-                                uid: info.sub,
-                                email: info.email,
-                                displayName: info.name || info.email?.split('@')[0],
-                                photoURL: info.picture,
-                                emailVerified: Boolean(info.email_verified),
-                                providerData: [{ providerId: 'google.com' }]
-                            };
-                            await syncUserProfile(profile);
-                            resolve(profile);
+                            const profile = buildGoogleProfile(info);
+                            const synced = await syncUserProfile(profile);
+                            resolve(synced);
                         } catch (fetchErr: any) {
                             reject(new Error('Unable to retrieve profile from Google: ' + fetchErr.message));
                         }
@@ -196,7 +208,7 @@ export function signInWithGoogleDirect(): Promise<any> {
                 }
             });
 
-            client.requestAccessToken();
+            client.requestAccessToken({ prompt: 'select_account' });
         } catch (err: any) {
             reject(err);
         }
@@ -208,12 +220,17 @@ export function signInWithGoogleDirect(): Promise<any> {
  */
 export function signInWithGoogleRedirectFlow(): void {
     if (typeof window === 'undefined') return;
+    const state = generateOAuthState();
+    try {
+        sessionStorage.setItem(OAUTH_STATE_KEY, state);
+    } catch {}
     const redirectUri = window.location.origin + window.location.pathname;
     const params = new URLSearchParams({
         client_id: GOOGLE_CLIENT_ID,
         redirect_uri: redirectUri,
         response_type: 'token',
         scope: 'email profile openid',
+        state,
         prompt: 'select_account',
         include_granted_scopes: 'true'
     });
@@ -226,31 +243,37 @@ export function signInWithGoogleRedirectFlow(): void {
 export async function checkGoogleRedirectHash(): Promise<any> {
     if (typeof window === 'undefined') return null;
     const hash = window.location.hash;
-    if (!hash || !hash.includes('access_token=')) return null;
+    if (!hash || (!hash.includes('access_token=') && !hash.includes('error='))) return null;
 
     try {
         const params = new URLSearchParams(hash.substring(1));
+        // Always clean the hash from the browser URL so tokens/errors never persist in history
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+
+        const oauthError = params.get('error');
+        if (oauthError) {
+            sessionStorage.removeItem(OAUTH_STATE_KEY);
+            return null;
+        }
+
+        const expectedState = sessionStorage.getItem(OAUTH_STATE_KEY);
+        const returnedState = params.get('state');
+        sessionStorage.removeItem(OAUTH_STATE_KEY);
+        if (!expectedState || !returnedState || expectedState !== returnedState) {
+            console.warn('OAuth state mismatch; ignoring redirect token.');
+            return null;
+        }
+
         const accessToken = params.get('access_token');
         if (!accessToken) return null;
-
-        // Clean the hash from the browser URL so it does not persist in history
-        history.replaceState(null, '', window.location.pathname + window.location.search);
 
         const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
             headers: { Authorization: `Bearer ${accessToken}` }
         });
         if (!res.ok) return null;
         const info = await res.json();
-        const profile = {
-            uid: info.sub,
-            email: info.email,
-            displayName: info.name || info.email?.split('@')[0],
-            photoURL: info.picture,
-            emailVerified: Boolean(info.email_verified),
-            providerData: [{ providerId: 'google.com' }]
-        };
-        await syncUserProfile(profile);
-        return profile;
+        const profile = buildGoogleProfile(info);
+        return await syncUserProfile(profile);
     } catch (e) {
         console.warn('OAuth redirect hash processing notice:', e);
         return null;
@@ -259,18 +282,27 @@ export async function checkGoogleRedirectHash(): Promise<any> {
 
 /**
  * Unified Google Sign-in:
- * - Uses Direct Google Identity Services with Google Client ID.
- * - If blocked by browser popup restrictions, falls back to Supabase OAuth.
+ * - Uses Direct Google Identity Services with Google Client ID for any Google account.
+ * - Does not redirect if the user intentionally cancelled the popup.
+ * - Falls back to Google OAuth redirect (or Supabase OAuth) only when popup/GIS is blocked.
  */
 export async function performGoogleSignIn(): Promise<any> {
     try {
         return await signInWithGoogleDirect();
     } catch (err: any) {
-        console.warn('Direct Google Sign-In notice, attempting Supabase OAuth flow:', err?.message || err);
-        try {
-            await supabaseSignInWithGoogle();
-        } catch (supabaseErr) {
+        if (err?.code === 'popup_closed_by_user' || err?.code === 'access_denied') {
             throw err;
         }
+        const msg = String(err?.message || '');
+        if (msg.includes('Origin') || msg.includes('origin')) {
+            throw err;
+        }
+        console.warn('Direct Google Sign-In popup unavailable, trying OAuth redirect:', msg);
+        try {
+            await supabaseSignInWithGoogle();
+        } catch {
+            signInWithGoogleRedirectFlow();
+        }
+        return null;
     }
 }
