@@ -1,5 +1,5 @@
 ---
-import { Home, Search, Library, User } from 'lucide-react';
+import { Home, Search, Library, Music2, User } from 'lucide-react';
 
 interface Props {
     active?: string;
@@ -9,21 +9,21 @@ const { active = 'home' } = Astro.props;
 
 const navItems = [
     { id: 'home', label: 'Home', href: '/', icon: Home },
-    { id: 'explore', label: 'Search', href: '/explore?focus=1', icon: Search },
+    { id: 'explore', label: 'Explore', href: '/explore?focus=1', icon: Search },
+    { id: 'lyrics', label: 'Lyrics', href: '/lyrics', icon: Music2 },
     { id: 'library', label: 'Library', href: '/library', icon: Library },
     { id: 'profile', label: 'Profile', href: '/profile', icon: User },
 ];
 ---
 
-<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-[#121212]/95 backdrop-blur-xl border-t border-white/[0.06] px-2 py-1.5 flex items-center justify-around safe-bottom transition-all duration-200">
+<nav class="fixed bottom-0 left-0 right-0 z-50 xl:hidden bg-white/95 backdrop-blur-xl border-t border-black/10 px-2 py-1.5 flex items-center justify-around safe-bottom transition-all duration-200">
     {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = active === item.id;
         return (
-            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-4 min-w-16 relative transition-colors duration-150 omni-press touch-manipulation select-none group cursor-pointer ${isActive ? 'text-white' : 'text-muted-foreground hover:text-white'}`} data-id={item.id}>
-                <Icon className={`w-5 h-5 transition-transform duration-150 ${isActive ? 'text-white' : 'text-muted-foreground group-hover:text-white'}`} />
-                
-                <span class={`text-[10px] tracking-tight transition-colors duration-150 ${isActive ? 'text-white font-bold' : 'text-muted-foreground font-normal group-hover:text-white'}`}>
+            <a href={item.href} class={`bottom-nav-link flex flex-col items-center justify-center gap-0.5 py-1.5 px-3 min-w-14 rounded-full relative transition-colors duration-150 omni-press touch-manipulation select-none group cursor-pointer ${isActive ? 'bg-[#FFF44F] text-black font-bold' : 'text-black/55 hover:text-black'}`} data-id={item.id}>
+                <Icon className="w-4.5 h-4.5 transition-transform duration-150" />
+                <span class={`text-[10px] tracking-tight transition-colors duration-150 ${isActive ? 'text-black font-bold' : 'text-black/60 font-medium group-hover:text-black'}`}>
                     {item.label}
                 </span>
             </a>
@@ -39,11 +39,11 @@ const navItems = [
             const el = link as HTMLAnchorElement;
             if (el.dataset.navBound) return;
             el.dataset.navBound = 'true';
-            
+
             const handleNav = (e: MouseEvent) => {
                 const rawHref = el.getAttribute('href');
                 if (!rawHref) return;
-                
+
                 const targetPath = rawHref.split('?')[0];
                 if (isRoute(targetPath)) {
                     if (rawHref.includes('focus=1')) {
@@ -52,7 +52,7 @@ const navItems = [
                     }
                     return;
                 }
-                
+
                 e.preventDefault();
                 const appHref = getAppHref(rawHref);
                 window.location.href = appHref;
@@ -67,9 +67,8 @@ const navItems = [
 </script>
 
 <style>
-    /* Styling for iOS safe area bottom padding */
     .safe-bottom {
         padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-        height: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+        height: calc(4.25rem + env(safe-area-inset-bottom, 0px));
     }
 </style>

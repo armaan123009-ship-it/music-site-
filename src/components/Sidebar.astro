@@ -1,49 +1,54 @@
 ---
-import { Home, Compass, Library, Plus, Play } from 'lucide-react';
+import { Home, Compass, Library, Plus, Play, Music2 } from 'lucide-react';
 
 const { active = 'home' } = Astro.props;
 ---
 
-<aside class="w-60 bg-sidebar border-r border-sidebar-border hidden xl:flex flex-col p-5 shrink-0 z-20 relative">
+<aside class="w-60 bg-[#FAFAFB] border-r border-black/8 hidden xl:flex flex-col p-5 shrink-0 z-20 relative">
     <div class="flex items-center gap-2.5 px-2 mb-7">
         <a href="/" class="flex items-center gap-2.5 omni-press">
-            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                <Play className="w-3.5 h-3.5 text-primary-foreground fill-current translate-x-[1px]" />
+            <div class="w-9 h-9 bg-[#FFF44F] border border-black/15 rounded-full flex items-center justify-center shadow-xs">
+                <Play className="w-4 h-4 text-black fill-current translate-x-[1px]" />
             </div>
-            <span class="text-xl font-bold tracking-tight text-white">Spotify</span>
+            <span class="font-display text-2xl font-extrabold uppercase tracking-tight text-black">DISCO</span>
         </a>
     </div>
 
-    <nav class="flex flex-col gap-1">
-        <a href="/" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-md transition-colors omni-press ${active === 'home' ? 'text-white font-bold bg-[#1f1f1f]' : 'text-muted-foreground font-normal hover:text-white'}`}>
-            <Home className={`w-5 h-5 ${active === 'home' ? 'text-white' : ''}`} /> <span class="text-[14px]">Home</span>
+    <nav class="flex flex-col gap-1.5">
+        <a href="/" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'home' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
+            <Home className="w-4.5 h-4.5" /> <span class="text-[13px]">Listen Now</span>
         </a>
-        <a href="/explore" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-md transition-colors omni-press ${active === 'explore' ? 'text-white font-bold bg-[#1f1f1f]' : 'text-muted-foreground font-normal hover:text-white'}`}>
-            <Compass className={`w-5 h-5 ${active === 'explore' ? 'text-white' : ''}`} /> <span class="text-[14px]">Search & Browse</span>
+        <a href="/explore" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'explore' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
+            <Compass className="w-4.5 h-4.5" /> <span class="text-[13px]">Explore</span>
         </a>
-        <a href="/library" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-md transition-colors omni-press ${active === 'library' ? 'text-white font-bold bg-[#1f1f1f]' : 'text-muted-foreground font-normal hover:text-white'}`}>
-            <Library className={`w-5 h-5 ${active === 'library' ? 'text-white' : ''}`} /> <span class="text-[14px]">Your Library</span>
+        <a href="/library" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'library' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
+            <Library className="w-4.5 h-4.5" /> <span class="text-[13px]">Your Library</span>
+        </a>
+        <a href="/lyrics" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'lyrics' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
+            <Music2 className="w-4.5 h-4.5" /> <span class="text-[13px]">Lyrics</span>
         </a>
     </nav>
 
-    <div class="mt-10 pt-10 border-t border-white/5">
-        <div class="flex items-center justify-between px-4 mb-4">
-            <span class="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Your Playlists</span>
-            <Plus id="sidebar-create-playlist-btn" className="w-4 h-4 text-muted-foreground cursor-pointer hover:text-white" />
+    <div class="mt-8 pt-6 border-t border-black/8 flex-1 overflow-y-auto no-scrollbar">
+        <div class="flex items-center justify-between px-3 mb-3">
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-black/50">Your Playlists</span>
+            <button id="sidebar-create-playlist-btn" class="w-6 h-6 rounded-full hover:bg-black/8 flex items-center justify-center text-black/60 hover:text-black transition-colors cursor-pointer" title="Create Playlist">
+                <Plus className="w-4 h-4" />
+            </button>
         </div>
         <div id="sidebar-playlists" class="space-y-1">
-            <!-- Dynamically loaded -->
-            <p class="px-4 py-2 text-xs text-muted-foreground italic">Sign in to see playlists</p>
+            <p class="px-3 py-2 text-xs text-black/45 italic">Sign in to see playlists</p>
         </div>
     </div>
 
-    <div class="mt-auto">
-        <div class="p-6 rounded-[2rem] bg-gradient-to-br from-primary/20 to-blue-500/10 border border-white/5 relative overflow-hidden group cursor-pointer">
-            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
-            <p class="text-sm font-black mb-1 relative z-10">Premium Plus</p>
-            <p class="text-[10px] text-muted-foreground mb-4 relative z-10 leading-tight">Unlock lossless audio and offline playback.</p>
-            <button class="w-full py-2.5 bg-white text-black text-xs font-black rounded-xl hover:bg-primary hover:text-white transition-all shadow-xl relative z-10">Upgrade Now</button>
-        </div>
+    <div class="mt-4 pt-2">
+        <a href="/explore" class="block p-4 rounded-lg disco-blue-card relative overflow-hidden group cursor-pointer shadow-sm">
+            <p class="font-display text-lg font-extrabold uppercase tracking-tight mb-0.5 text-white">DISCO Studio</p>
+            <p class="text-[11px] text-white/85 mb-3 leading-snug">High-contrast discovery, instant queues & synced lyrics.</p>
+            <span class="disco-pill inline-flex items-center justify-center w-full py-2 bg-[#FFF44F] text-black text-[11px] font-extrabold uppercase tracking-wider group-hover:bg-white transition-colors">
+                Browse Catalog
+            </span>
+        </a>
     </div>
 </aside>
 
@@ -59,10 +64,10 @@ const { active = 'home' } = Astro.props;
                 if (container) {
                     if (playlists.length > 0) {
                         container.innerHTML = playlists.map((pl: any) => `
-                            <a href="/playlist?id=${pl.id}" class="flex items-center gap-3 px-4 py-2 rounded-lg text-sm text-muted-foreground hover:text-white hover:bg-white/5 transition-all truncate">${pl.name}</a>
+                            <a href="/playlist?id=${pl.id}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-black/70 hover:text-black hover:bg-black/5 transition-all truncate">${pl.name}</a>
                         `).join('');
                     } else {
-                        container.innerHTML = '<p class="px-4 py-2 text-xs text-muted-foreground italic">No playlists yet</p>';
+                        container.innerHTML = '<p class="px-3 py-2 text-xs text-black/45 italic">No playlists yet</p>';
                     }
                 }
             }
@@ -82,7 +87,6 @@ const { active = 'home' } = Astro.props;
                     const res = await createPlaylist(name);
                     if (res && res.success) {
                         loadSidebarPlaylists();
-                        // Sync library and profile content if open
                         window.dispatchEvent(new CustomEvent('reload-library-data'));
                         window.dispatchEvent(new CustomEvent('reload-profile-data'));
                     }

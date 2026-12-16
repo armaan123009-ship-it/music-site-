@@ -1,55 +1,60 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Library, ListMusic, Heart, History } from 'lucide-react';
+import { ListMusic, Heart, History, Plus } from 'lucide-react';
 
 const stats = [
-    { label: "Playlists", icon: ListMusic, count: "0", id: "lib-playlists-count" },
-    { label: "Liked Songs", icon: Heart, count: "0", id: "lib-liked-count" },
-    { label: "Recent", icon: History, count: "Active", id: "lib-recent-count" },
+    { label: "Playlists", icon: ListMusic, count: "0", id: "lib-playlists-count", cardClass: "disco-yellow-panel text-black border border-black/10" },
+    { label: "Liked Songs", icon: Heart, count: "0", id: "lib-liked-count", cardClass: "disco-blue-card text-white border border-black/10" },
+    { label: "Recent", icon: History, count: "Active", id: "lib-recent-count", cardClass: "bg-[#F5F5F7] text-black border border-black/10" },
 ];
 ---
 
-<Layout title="Spotify — Your Library" activeNav="library">
-    <div class="px-4 py-5 sm:px-6 sm:py-6 space-y-8 max-w-[1600px] mx-auto">
+<Layout title="DISCO — Your Library" activeNav="library">
+    <div class="px-4 py-5 sm:px-8 sm:py-7 space-y-8 max-w-[1520px] mx-auto">
         <!-- Library Header -->
-        <div class="flex items-center justify-between">
-            <h1 class="text-2xl font-bold tracking-tight text-white">Your Library</h1>
-            <button id="create-playlist-btn" class="sp-pill-cta px-4 py-2 bg-[#1f1f1f] hover:bg-[#2a2a2a] text-[11px] text-white cursor-pointer">+ New Playlist</button>
+        <div class="flex items-end justify-between border-b border-black/8 pb-4">
+            <div>
+                <p class="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.16em] text-black/50">Collection</p>
+                <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-black">Your Library</h1>
+            </div>
+            <button id="create-playlist-btn" class="disco-pill inline-flex items-center gap-1.5 px-4 py-2 bg-black text-[#FFF44F] hover:bg-[#FFF44F] hover:text-black border border-black text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+                <Plus className="w-3.5 h-3.5" /> New Playlist
+            </button>
         </div>
 
         <!-- Library Stats Strip -->
-        <section class="grid grid-cols-3 gap-3 omni-enter">
+        <section class="grid grid-cols-3 gap-3 sm:gap-4 omni-enter">
             {stats.map((stat) => (
-                <div class="sp-card p-4 flex flex-col gap-1">
+                <div class={`p-4 sm:p-5 rounded-lg flex flex-col gap-1.5 shadow-xs ${stat.cardClass}`}>
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-muted-foreground truncate">{stat.label}</span>
-                        <stat.icon className="w-4 h-4 text-primary shrink-0" />
+                        <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider opacity-80 truncate">{stat.label}</span>
+                        <stat.icon className="w-4 h-4 shrink-0" />
                     </div>
-                    <span id={stat.id} class="text-xl sm:text-2xl font-bold tracking-tight text-white">{stat.count}</span>
+                    <span id={stat.id} class="font-display font-mono-tabular text-2xl sm:text-4xl font-extrabold tracking-tight">{stat.count}</span>
                 </div>
             ))}
         </section>
 
         <!-- Playlists & Liked Songs -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <section class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-white">
-                        <Heart className="w-5 h-5 text-primary fill-current" /> Liked Songs
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+            <section class="space-y-4">
+                <div class="flex items-center justify-between border-b border-black/8 pb-2.5">
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight flex items-center gap-2 text-black">
+                        <Heart className="w-5 h-5 text-[#E11D48] fill-current" /> Liked Songs
                     </h2>
                 </div>
-                <div id="lib-liked-list" class="space-y-0.5">
-                    <p class="text-sm text-muted-foreground py-4">Loading your collection...</p>
+                <div id="lib-liked-list" class="space-y-1">
+                    <p class="text-sm text-black/55 py-4">Loading your collection...</p>
                 </div>
             </section>
 
-            <section class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2 text-white">
-                        <ListMusic className="w-5 h-5 text-white" /> Playlists
+            <section class="space-y-4">
+                <div class="flex items-center justify-between border-b border-black/8 pb-2.5">
+                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight flex items-center gap-2 text-black">
+                        <ListMusic className="w-5 h-5 text-black" /> Playlists
                     </h2>
                 </div>
-                <div id="lib-playlists-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div id="lib-playlists-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                     <!-- Playlists -->
                 </div>
             </section>
@@ -81,22 +86,22 @@ const stats = [
             const likedList = document.getElementById('lib-liked-list');
             if (likedList) {
                 if (likedSongs.length === 0) {
-                    likedList.innerHTML = '<p class="text-sm text-muted-foreground p-4">No liked songs in your library yet.</p>';
+                    likedList.innerHTML = '<p class="text-sm text-black/55 p-4 bg-[#F5F5F7] rounded-lg border border-black/8">No liked songs in your library yet.</p>';
                 } else {
                     likedList.innerHTML = likedSongs.map((track: any, idx: number) => `
-                        <div class="track-trigger omni-row flex items-center justify-between py-2.5 px-2.5 rounded-xl border-b border-white/[0.04] group cursor-pointer"
+                        <div class="track-trigger disco-row flex items-center justify-between py-2.5 px-2.5 border-b border-black/5 group cursor-pointer"
                              style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 25, 250)}ms both;"
                              data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist || '')}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.thumbnail || track.image || '')}">
                             <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                                <div class="relative w-11 h-11 rounded-lg overflow-hidden bg-muted shrink-0">
-                                    <img src="${track.thumbnail || track.image || '/favicon.svg'}" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
-                                    <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-white fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                <div class="relative w-11 h-11 rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8 shrink-0">
+                                    <img src="${track.thumbnail || track.image || '/favicon.svg'}" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
+                                    <div class="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-[#FFF44F] fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                     </div>
                                 </div>
                                 <div class="min-w-0">
-                                    <h3 class="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">${track.title}</h3>
-                                    <p class="text-xs text-muted-foreground truncate mt-0.5">${track.artist || 'Unknown Artist'}</p>
+                                    <h3 class="font-bold text-sm text-black truncate group-hover:text-[#4A90E2] transition-colors">${track.title}</h3>
+                                    <p class="text-xs text-black/55 truncate mt-0.5">${track.artist || 'Unknown Artist'}</p>
                                 </div>
                             </div>
                         </div>
@@ -107,20 +112,20 @@ const stats = [
             const playlistGrid = document.getElementById('lib-playlists-grid');
             if (playlistGrid) {
                 if (playlists.length === 0) {
-                    playlistGrid.innerHTML = '<p class="text-sm text-muted-foreground col-span-2 py-4">No playlists created yet. Tap "+ New Playlist" to create one.</p>';
+                    playlistGrid.innerHTML = '<p class="text-sm text-black/55 col-span-full p-4 bg-[#F5F5F7] rounded-lg border border-black/8">No playlists created yet. Tap "+ New Playlist" to create one.</p>';
                 } else {
                     playlistGrid.innerHTML = playlists.map((pl: any, idx: number) => `
-                        <div class="playlist-trigger sp-card omni-press p-3.5 cursor-pointer group"
+                        <div class="playlist-trigger disco-card omni-press p-3.5 cursor-pointer group"
                              style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 35, 250)}ms both;"
                              data-id="${pl.id}">
-                            <div class="aspect-square rounded-[6px] bg-[#252525] flex items-center justify-center mb-3 text-muted-foreground group-hover:text-white transition-colors relative shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                                <div class="sp-play-circle w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                            <div class="aspect-square rounded-lg bg-[#FFF44F] border border-black/10 flex items-center justify-center mb-3 text-black relative">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                                <div class="disco-play-circle w-9 h-9 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                 </div>
                             </div>
-                            <h3 class="font-bold text-[15px] text-white truncate">${pl.name}</h3>
-                            <p class="text-[13px] text-muted-foreground mt-0.5">${(pl.songs || []).length} songs</p>
+                            <h3 class="font-bold text-sm text-black truncate">${pl.name}</h3>
+                            <p class="font-mono-tabular text-xs text-black/55 mt-0.5">${(pl.songs || []).length} tracks</p>
                         </div>
                     `).join('');
                 }
@@ -136,13 +141,11 @@ const stats = [
                 }
             }
 
-            // Bind playlist creation button
             const createBtn = document.getElementById('create-playlist-btn');
             if (createBtn && !createBtn.dataset.bound) {
                 createBtn.dataset.bound = "true";
                 createBtn.addEventListener('click', async () => {
-                    const currentUser = await getCurrentUser() || getActiveUser();
-                    if (!currentUser) return;
+                    const currentUser = await getCurrentUser() || getActiveUser() || { uid: 'guest', displayName: 'Guest' };
                     const name = prompt("Enter playlist name:", "New Playlist");
                     if (name) {
                         const newPl = await createPlaylist(currentUser.uid, name);
@@ -180,7 +183,6 @@ const stats = [
         });
     }
 
-    // Run immediately and also on page-load
     initLibrary();
 
     document.addEventListener('astro:page-load', () => {

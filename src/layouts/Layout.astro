@@ -13,11 +13,11 @@ interface Props {
 	activeNav?: string;
 }
 
-const { title, description = "Premium Music Experience", showNav = true, activeNav = 'home' } = Astro.props;
+const { title, description = "DISCO — Curated Music Discovery & Lossless Streaming", showNav = true, activeNav = 'home' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
@@ -31,32 +31,30 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 		<link rel="preconnect" href="https://i.ytimg.com" />
 		<script src="https://www.youtube.com/iframe_api" async></script>
 		<script src="https://accounts.google.com/gsi/client" async defer></script>
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 		<script is:inline>
 			const applyTheme = () => {
-				const theme = localStorage.getItem('music-theme') || 'theme-spotify-green';
+				const theme = localStorage.getItem('music-theme') || 'theme-disco-light';
 				const el = document.documentElement;
-				// Remove any existing theme- classes
 				Array.from(el.classList).forEach(c => {
-					if (c.startsWith('theme-')) el.classList.remove(c);
+					if (c.startsWith('theme-') || c === 'dark') el.classList.remove(c);
 				});
-				
+
 				if (theme === 'theme-custom') {
-					const customColor = localStorage.getItem('music-theme-custom-color') || '#1ed760';
+					const customColor = localStorage.getItem('music-theme-custom-color') || '#FFF44F';
 					el.style.setProperty('--primary', customColor);
 					el.style.setProperty('--ring', customColor);
 					el.style.setProperty('--sidebar-primary', customColor);
-					
-					// Contrast text calculation for primary foreground
+
 					const cleanHex = customColor.replace('#', '');
 					const r = parseInt(cleanHex.substring(0, 2), 16) || 0;
 					const g = parseInt(cleanHex.substring(2, 4), 16) || 0;
 					const b = parseInt(cleanHex.substring(4, 6), 16) || 0;
 					const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
 					const contrast = (yiq >= 128) ? '#000000' : '#ffffff';
-					
+
 					el.style.setProperty('--primary-foreground', contrast);
 					el.style.setProperty('--sidebar-primary-foreground', contrast);
 				} else {
@@ -67,14 +65,12 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 					el.style.removeProperty('--sidebar-primary-foreground');
 					el.classList.add(theme);
 				}
-				el.classList.add('dark');
 			};
 			window.applyTheme = applyTheme;
 			applyTheme();
 			document.addEventListener('astro:after-swap', applyTheme);
 			document.addEventListener('astro:page-load', applyTheme);
 
-			// Register service worker for PWA foreground capabilities & clear legacy cache
 			if (typeof window !== 'undefined') {
 				if ('caches' in window) {
 					caches.keys().then(keys => {
@@ -98,22 +94,19 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 			}
 		</script>
 	</head>
-	<body class="bg-background text-foreground selection:bg-primary/30 antialiased overflow-hidden">
+	<body class="bg-background text-foreground selection:bg-[#FFF44F] selection:text-black antialiased overflow-hidden">
 		<!-- Main App Grid Shell -->
-		<div class="h-screen w-screen flex flex-col overflow-hidden bg-background">
-			<!-- Clean Studio Canvas (Zero blurry slop) -->
-			<div class="fixed inset-0 z-[-1] bg-background pointer-events-none"></div>
-			
-			<!-- Top Half: Sidebar & main content container -->
+		<div class="h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground">
+			<!-- Top Half: Sidebar & Main Content Container -->
 			<div class="flex-1 flex min-h-0 overflow-hidden relative">
 				{showNav && <Sidebar active={activeNav} />}
-				
+
 				<!-- Content Center Panel -->
-				<div class="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+				<div class="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-background">
 					{showNav && <Header />}
-					
+
 					<!-- Scrollable Content Area -->
-					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-48 xl:pb-28">
+					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-48 xl:pb-28 bg-background">
 						<slot />
 					</div>
 				</div>
@@ -129,47 +122,47 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 		</div>
 
 		<!-- Native Android App Permission Prompt Modal -->
-		<div id="android-permissions-modal" class="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md hidden flex items-end sm:items-center justify-center p-4">
-			<div class="bg-card border border-white/10 w-full max-w-md rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in slide-in-from-bottom duration-300">
+		<div id="android-permissions-modal" class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4">
+			<div class="bg-white border border-black/10 w-full max-w-md rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in slide-in-from-bottom duration-300 text-black">
 				<div class="flex items-center gap-3">
-					<div class="w-12 h-12 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-primary shrink-0">
-						<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+					<div class="w-12 h-12 rounded-lg bg-[#FFF44F] border border-black/10 flex items-center justify-center text-black shrink-0">
+						<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
 					</div>
 					<div>
-						<h3 class="text-xl font-black text-white">Music App Permissions</h3>
+						<h3 class="font-display text-2xl font-bold uppercase tracking-tight text-black">Music App Permissions</h3>
 						<p class="text-xs text-muted-foreground">Enable system features for full mobile playback</p>
 					</div>
 				</div>
 
-				<div class="space-y-3.5 text-sm">
-					<div class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+				<div class="space-y-3 text-sm">
+					<div class="flex items-start gap-3 p-3 rounded-lg bg-[#F5F5F7] border border-black/5">
 						<span class="text-lg">🎧</span>
 						<div>
-							<h4 class="font-bold text-white text-xs">Background Playback & Wake Lock</h4>
+							<h4 class="font-bold text-black text-xs">Background Playback & Wake Lock</h4>
 							<p class="text-[11px] text-muted-foreground">Keep songs streaming uninterrupted when your screen locks or when switching apps.</p>
 						</div>
 					</div>
-					<div class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+					<div class="flex items-start gap-3 p-3 rounded-lg bg-[#F5F5F7] border border-black/5">
 						<span class="text-lg">📁</span>
 						<div>
-							<h4 class="font-bold text-white text-xs">Local Device Storage</h4>
+							<h4 class="font-bold text-black text-xs">Local Device Storage</h4>
 							<p class="text-[11px] text-muted-foreground">Download and store high-quality audio tracks directly on your internal storage.</p>
 						</div>
 					</div>
-					<div class="flex items-start gap-3 p-3 rounded-2xl bg-white/5 border border-white/5">
+					<div class="flex items-start gap-3 p-3 rounded-lg bg-[#F5F5F7] border border-black/5">
 						<span class="text-lg">🔔</span>
 						<div>
-							<h4 class="font-bold text-white text-xs">Media Controls & Notifications</h4>
+							<h4 class="font-bold text-black text-xs">Media Controls & Notifications</h4>
 							<p class="text-[11px] text-muted-foreground">Show active song info, lock screen playback buttons, and headphone controls.</p>
 						</div>
 					</div>
 				</div>
 
 				<div class="flex flex-col gap-2 pt-2">
-					<button id="grant-permissions-btn" class="w-full py-4 bg-primary text-primary-foreground font-black text-sm rounded-2xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-primary/25 cursor-pointer">
+					<button id="grant-permissions-btn" class="disco-pill w-full py-3.5 bg-black text-[#FFF44F] font-bold text-sm hover:bg-[#FFF44F] hover:text-black border border-black cursor-pointer">
 						Grant All Permissions
 					</button>
-					<button id="skip-permissions-btn" class="w-full py-2.5 text-xs text-muted-foreground hover:text-white font-semibold transition-colors cursor-pointer">
+					<button id="skip-permissions-btn" class="w-full py-2.5 text-xs text-muted-foreground hover:text-black font-semibold transition-colors cursor-pointer">
 						Later / Continue
 					</button>
 				</div>
@@ -195,17 +188,11 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 					grantBtn.addEventListener('click', async () => {
 						localStorage.setItem('app_permissions_configured', 'true');
 						modal?.classList.add('hidden');
-
-						// Request notification permission
 						if ('Notification' in window && Notification.permission !== 'granted') {
 							try { await Notification.requestPermission(); } catch (e) {}
 						}
-
-						// Request WakeLock
 						if ('wakeLock' in navigator) {
-							try {
-								await navigator.wakeLock.request('screen');
-							} catch (e) {}
+							try { await navigator.wakeLock.request('screen'); } catch (e) {}
 						}
 					});
 				}
@@ -225,37 +212,25 @@ const { title, description = "Premium Music Experience", showNav = true, activeN
 </html>
 
 <style is:global>
-	:root {
-		--font-sans: 'Geist', sans-serif;
-	}
-
-	/* Mobile Spicetify density & scaling */
 	@media (max-width: 640px) {
 		html {
-			font-size: 12px;
+			font-size: 14px;
 			-webkit-text-size-adjust: 100%;
 		}
 	}
-	@media (max-width: 380px) {
-		html {
-			font-size: 11px;
-			-webkit-text-size-adjust: 100%;
-		}
-	}
-	
-	/* Custom Scrollbar */
+
 	::-webkit-scrollbar {
 		width: 8px;
 		height: 8px;
 	}
 	::-webkit-scrollbar-track {
-		background: hsl(var(--background));
+		background: #FFFFFF;
 	}
 	::-webkit-scrollbar-thumb {
-		background: hsl(var(--muted-foreground) / 0.2);
-		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.16);
+		border-radius: 9999px;
 	}
 	::-webkit-scrollbar-thumb:hover {
-		background: hsl(var(--muted-foreground) / 0.4);
+		background: rgba(0, 0, 0, 0.32);
 	}
 </style>

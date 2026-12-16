@@ -1,190 +1,127 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { Play, Sparkles, Radio, ArrowRight } from 'lucide-react';
+import { Play, ArrowRight, Music2, Sparkles } from 'lucide-react';
 
 const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "Focus", "Romance"];
+
+const quickShortcuts = [
+	{ id: "xTvyyoF_LZY", title: "Shape of You", artist: "Ed Sheeran", artwork: "https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg" },
+	{ id: "ORrFJ63nlcA", title: "Perfect", artist: "Ed Sheeran", artwork: "https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg" },
+	{ id: "kOn-HdEg6AQ", title: "Beat It", artist: "Michael Jackson", artwork: "https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg" },
+	{ id: "28jp-30w8Lg", title: "Paparazzi", artist: "Lady Gaga", artwork: "https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg" },
+	{ id: "1f5dO89GtuE", title: "Runaway", artist: "AURORA", artwork: "https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg" },
+	{ id: "fcnDmrtj6Sk", title: "Dai Dai", artist: "Shakira", artwork: "https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg" },
+];
 ---
 
-<Layout title="Spotify — Web Player: Music for everyone" activeNav="home">
-	<!-- Main Content Area (Content-First #121212 Darkness) -->
-	<div id="main-content-area" class="px-4 py-4 sm:px-6 sm:py-5 space-y-7 max-w-[1600px] mx-auto">
+<Layout title="DISCO — Listen Now" activeNav="home">
+	<div id="main-content-area" class="px-4 py-5 sm:px-8 sm:py-7 space-y-8 max-w-[1520px] mx-auto">
 
-			<!-- Spotify Pill Filter Bar -->
-			<section aria-label="Mood filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-				<button class="mood-filter-trigger omni-press px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-white text-black" data-query="Trending music">
-					All
+		<!-- Mood Filter Pill Bar -->
+		<section aria-label="Mood filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+			<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-black text-[#FFF44F] border border-black" data-query="Trending music">
+				All
+			</button>
+			{moodFilters.map((mood) => (
+				<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-[#F3F3F6] text-black hover:bg-[#FFF44F] border border-black/8" data-query={mood}>
+					{mood}
 				</button>
-				{moodFilters.map((mood) => (
-					<button class="mood-filter-trigger omni-press px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-[#1f1f1f] text-white hover:bg-[#2a2a2a]" data-query={mood}>
-						{mood}
-					</button>
-				))}
-			</section>
+			))}
+		</section>
 
-			<!-- Spotify Iconic 6-Tile Quick Shortcuts Grid -->
-			<section class="omni-enter space-y-3.5">
-				<div class="flex items-center justify-between">
-					<h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">Good evening</h1>
-					<div class="hidden sm:flex items-center gap-2">
-						<button class="mood-filter-trigger sp-pill-cta bg-primary text-primary-foreground px-4 py-1.5 text-[11px] cursor-pointer flex items-center gap-1.5" data-query="Trending music">
-							<Play className="w-3 h-3 fill-current" /> Play Mix
+		<!-- DISCO.ac Editorial Hero Grid -->
+		<section class="omni-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
+			<!-- Cool Full-Bleed Gradient Feature Banner -->
+			<div class="lg:col-span-8 disco-gradient-cool disco-grain rounded-lg p-6 sm:p-9 text-white flex flex-col justify-between min-h-[260px] overflow-hidden shadow-sm">
+				<div class="relative z-10 flex items-center justify-between gap-2">
+					<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-widest text-white">
+						<Sparkles className="w-3.5 h-3.5" /> Curated Stream
+					</span>
+					<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-white/85">Lossless Audio</span>
+				</div>
+
+				<div class="relative z-10 mt-6 space-y-3 max-w-xl">
+					<h1 class="font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight text-white">
+						Sound, Distilled.
+					</h1>
+					<p class="text-sm sm:text-base text-white/90 font-medium max-w-md leading-relaxed">
+						Instant streaming, crisp discovery, and your personal library synced seamlessly across web and mobile.
+					</p>
+					<div class="pt-2 flex flex-wrap items-center gap-3">
+						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-2 bg-[#FFF44F] text-black px-5 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:bg-white cursor-pointer shadow-md" data-query="Trending music">
+							<Play className="w-3.5 h-3.5 fill-current" /> Play Trending
+						</button>
+						<a href="/explore" class="disco-pill inline-flex items-center gap-2 bg-white/18 hover:bg-white hover:text-black backdrop-blur-md text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors border border-white/25">
+							Browse Catalog <ArrowRight className="w-3.5 h-3.5" />
+						</a>
+					</div>
+				</div>
+			</div>
+
+			<!-- Right Stack: Yellow Feature Panel + Blue Accent Card -->
+			<div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+				<div class="disco-yellow-panel p-5 sm:p-6 flex flex-col justify-between border border-black/10">
+					<div class="space-y-1">
+						<span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-black/70">Featured Mix</span>
+						<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none text-black">Daily Rotation</h2>
+						<p class="text-xs font-medium text-black/80 pt-1">Freshly curated tracks ready for instant playback.</p>
+					</div>
+					<div class="pt-4">
+						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-1.5 bg-black text-[#FFF44F] px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black/85 cursor-pointer" data-query="Top hits 2025">
+							<Play className="w-3 h-3 fill-current" /> Launch Mix
 						</button>
 					</div>
 				</div>
 
-				<div class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="xTvyyoF_LZY" data-title="Shape of You" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Shape of You" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Shape of You</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
+				<a href="/lyrics" class="disco-blue-card p-5 sm:p-6 flex items-center justify-between gap-4 hover:brightness-105 transition-all group">
+					<div class="space-y-1">
+						<span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/80">Sing Along</span>
+						<h3 class="font-display text-2xl font-extrabold uppercase leading-none text-white">Live Lyrics</h3>
+						<p class="text-xs text-white/85">Open bright full-page synced lyrics.</p>
 					</div>
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="ORrFJ63nlcA" data-title="Perfect" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Perfect" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Perfect</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
+					<div class="w-10 h-10 rounded-full bg-white text-[#4A90E2] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+						<Music2 className="w-5 h-5" />
 					</div>
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="kOn-HdEg6AQ" data-title="Beat It" data-artist="Michael Jackson" data-artist-id="" data-artwork="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Beat It" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Beat It</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
-					</div>
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="28jp-30w8Lg" data-title="Paparazzi" data-artist="Lady Gaga" data-artist-id="" data-artwork="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Paparazzi" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Paparazzi</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
-					</div>
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="1f5dO89GtuE" data-title="Runaway" data-artist="AURORA" data-artist-id="" data-artwork="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Runaway" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Runaway</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
-					</div>
-					<div class="track-trigger sp-shortcut flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
-						 data-id="fcnDmrtj6Sk" data-title="Dai Dai" data-artist="Shakira" data-artist-id="" data-artwork="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg">
-						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg" class="w-12 h-12 sm:w-14 sm:h-14 object-cover shrink-0 bg-[#181818]" alt="Dai Dai" />
-							<span class="text-xs sm:text-sm font-bold text-white truncate">Dai Dai</span>
-						</div>
-						<div class="sp-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
-							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
-						</div>
-					</div>
-				</div>
-			</section>
+				</a>
+			</div>
+		</section>
 
-			<!-- Dynamic Home Sections -->
-			<div id="home-dynamic-content" class="space-y-12">
-				<section class="animate-in fade-in duration-700 space-y-6">
-					<div class="flex items-end justify-between">
-						<div class="space-y-1">
-							<p class="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Curated for you</p>
-							<h2 class="text-3xl font-black tracking-tighter text-white">Quick picks</h2>
-						</div>
-					</div>
-
-					<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-3.5 gap-x-6">
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="xTvyyoF_LZY" data-title="Shape of You" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/xTvyyoF_LZY/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Shape of You" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Shape of You</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">Ed Sheeran • Popular</p>
-								</div>
-							</div>
-						</div>
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="ORrFJ63nlcA" data-title="Perfect" data-artist="Ed Sheeran" data-artist-id="" data-artwork="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/ORrFJ63nlcA/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Perfect" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Perfect</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">Ed Sheeran • Global Hit</p>
-								</div>
-							</div>
-						</div>
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="kOn-HdEg6AQ" data-title="Beat It" data-artist="Michael Jackson" data-artist-id="" data-artwork="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Beat It" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Beat It</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">Michael Jackson • Classic</p>
-								</div>
-							</div>
-						</div>
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="28jp-30w8Lg" data-title="Paparazzi" data-artist="Lady Gaga" data-artist-id="" data-artwork="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Paparazzi" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Paparazzi</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">Lady Gaga • Pop Hit</p>
-								</div>
-							</div>
-						</div>
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="1f5dO89GtuE" data-title="Runaway" data-artist="AURORA" data-artist-id="" data-artwork="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Runaway" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Runaway</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">AURORA • Atmospheric</p>
-								</div>
-							</div>
-						</div>
-						<div class="track-trigger flex items-center justify-between p-2 rounded-2xl hover:bg-white/5 group transition-all cursor-pointer"
-							 data-id="fcnDmrtj6Sk" data-title="Dai Dai" data-artist="Shakira" data-artist-id="" data-artwork="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg">
-							<div class="flex items-center gap-3.5 pointer-events-none min-w-0 flex-1">
-								<div class="relative w-12 h-12 rounded-xl overflow-hidden border border-white/5 bg-white/5 shrink-0">
-									<img src="https://i.ytimg.com/vi/fcnDmrtj6Sk/hqdefault.jpg" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500" alt="Dai Dai" />
-								</div>
-								<div class="min-w-0">
-									<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">Dai Dai</h3>
-									<p class="text-xs text-muted-foreground truncate font-medium mt-0.5">Shakira • Latin Hit</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</section>
+		<!-- Quick Shortcuts Grid -->
+		<section class="omni-enter space-y-3.5">
+			<div class="flex items-center justify-between">
+				<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">Quick Picks</h2>
+				<button class="mood-filter-trigger disco-pill bg-[#FFF44F] text-black border border-black/15 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider cursor-pointer flex items-center gap-1.5 hover:bg-black hover:text-[#FFF44F]" data-query="Trending music">
+					<Play className="w-3 h-3 fill-current" /> Play Mix
+				</button>
 			</div>
 
+			<div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+				{quickShortcuts.map((item) => (
+					<div class="track-trigger disco-card flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
+						 data-id={item.id} data-title={item.title} data-artist={item.artist} data-artist-id="" data-artwork={item.artwork}>
+						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
+							<img src={item.artwork} class="w-14 h-14 object-cover shrink-0 bg-[#EFEFF3]" alt={item.title} />
+							<div class="min-w-0">
+								<span class="block text-xs sm:text-sm font-bold text-black truncate">{item.title}</span>
+								<span class="block text-[11px] font-medium text-black/55 truncate">{item.artist}</span>
+							</div>
+						</div>
+						<div class="disco-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
+							<Play className="w-3.5 h-3.5 fill-current translate-x-[1px]" />
+						</div>
+					</div>
+				))}
+			</div>
+		</section>
 
+		<!-- Dynamic Home Sections -->
+		<div id="home-dynamic-content" class="space-y-10">
+			<div class="flex items-center gap-3 py-6">
+				<div class="w-4 h-4 rounded-full border-2 border-black border-t-transparent animate-spin"></div>
+				<span class="text-xs font-bold uppercase tracking-widest text-black/60">Loading curated tracks...</span>
+			</div>
 		</div>
+	</div>
 </Layout>
 
 <script>
@@ -193,7 +130,7 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 
 	const plays = ["28M plays", "1.1B plays", "401M plays", "139M plays", "92M plays", "15M plays", "310M plays", "64M plays"];
 	const albums = ["No Dogs Allowed", "Favourite Worst Nightmare", "Currents", "Purple Rain", "Self Aware", "Vibe Engine", "Retro Waves"];
-	
+
 	const getMockDetails = (id: string) => {
 		let sum = 0;
 		for (let i = 0; i < id.length; i++) sum += id.charCodeAt(i);
@@ -204,17 +141,6 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 
 	const escapeAttr = (str: any) => str ? String(str).replace(/"/g, '&quot;') : '';
 
-	const FALLBACK_HITS = [
-		{ id: "kOn-HdEg6AQ", title: "Beat It", artist: "Michael Jackson", image: "https://i.ytimg.com/vi/kOn-HdEg6AQ/hqdefault.jpg" },
-		{ id: "28jp-30w8Lg", title: "Paparazzi", artist: "Lady Gaga", image: "https://i.ytimg.com/vi/28jp-30w8Lg/hqdefault.jpg" },
-		{ id: "1f5dO89GtuE", title: "Runaway", artist: "AURORA", image: "https://i.ytimg.com/vi/1f5dO89GtuE/hqdefault.jpg" },
-		{ id: "OPoSuyu0dsY", title: "9 to 5", artist: "Dolly Parton", image: "https://i.ytimg.com/vi/OPoSuyu0dsY/hqdefault.jpg" },
-		{ id: "d5NnDC716wg", title: "Lonely in the Future", artist: "The Strokes", image: "https://i.ytimg.com/vi/d5NnDC716wg/hqdefault.jpg" },
-		{ id: "xukbqwRuN5w", title: "Choosin' Texas", artist: "Ella Langley", image: "https://i.ytimg.com/vi/xukbqwRuN5w/hqdefault.jpg" },
-		{ id: "jJWIzuHdDFk", title: "Mr. Do Something", artist: "Lil Baby", image: "https://i.ytimg.com/vi/jJWIzuHdDFk/hqdefault.jpg" },
-		{ id: "ljAH6jNaApU", title: "BbY WOW", artist: "KAROL G", image: "https://i.ytimg.com/vi/ljAH6jNaApU/hqdefault.jpg" }
-	];
-
 	async function loadHomeContent() {
 		const container = document.getElementById('home-dynamic-content');
 		if (!container) return;
@@ -222,37 +148,36 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 		const homeSections = await fetchHome();
 		if (homeSections && homeSections.length > 0) {
 			container.innerHTML = homeSections.map((section: any, idx: number) => {
-				// Style first section or recommendation sections as Quick Picks rows
 				const isQuickPicks = section.title.toLowerCase().includes('recommended') || section.title.toLowerCase().includes('pick') || section.title.toLowerCase().includes('trend') || idx === 0;
 
 				if (isQuickPicks) {
 					return `
 						<section class="omni-enter space-y-4">
-							<div class="flex items-baseline justify-between">
-								<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">${section.title || 'Quick picks'}</h2>
-								<button class="text-xs font-bold uppercase tracking-[1.4px] text-muted-foreground hover:text-white transition-colors cursor-pointer">Show all</button>
+							<div class="flex items-baseline justify-between border-b border-black/8 pb-2.5">
+								<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">${section.title || 'Quick Picks'}</h2>
+								<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-black/50">Top Selection</span>
 							</div>
 
-							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
+							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1.5">
 								${section.items.slice(0, 12).map((track: any, tIdx: number) => {
 									const details = getMockDetails(track.id);
 									return `
-										<div class="track-trigger omni-row flex items-center justify-between py-2 px-2.5 rounded-[6px] group cursor-pointer"
+										<div class="track-trigger disco-row flex items-center justify-between py-2 px-2.5 border-b border-black/5 group cursor-pointer"
 											 style="animation: omniEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 25, 250)}ms both;"
 											 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
 											<div class="flex items-center gap-3 pointer-events-none min-w-0 flex-1">
-												<div class="relative w-11 h-11 rounded-[4px] overflow-hidden bg-[#181818] shrink-0">
-													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-													<div class="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-white fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+												<div class="relative w-11 h-11 rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8 shrink-0">
+													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
+													<div class="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-[#FFF44F] fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 													</div>
 												</div>
 												<div class="min-w-0">
-													<h3 class="font-bold text-sm text-white truncate group-hover:text-primary transition-colors">${track.title}</h3>
-													<p class="text-xs text-muted-foreground truncate mt-0.5">${track.artist} • ${details}</p>
+													<h3 class="font-bold text-sm text-black truncate group-hover:text-[#4A90E2] transition-colors">${track.title}</h3>
+													<p class="text-xs text-black/55 truncate mt-0.5">${track.artist} • ${details}</p>
 												</div>
 											</div>
-											<button class="queue-add omni-press p-2 rounded-full text-muted-foreground hover:text-white hover:bg-white/10 opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
+											<button class="queue-add omni-press p-2 rounded-full text-black/45 hover:text-black hover:bg-[#FFF44F] opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 											</button>
 										</div>
@@ -264,25 +189,24 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 				} else {
 					return `
 						<section class="omni-enter space-y-4">
-							<div class="flex items-baseline justify-between">
-								<h2 class="text-xl sm:text-2xl font-bold tracking-tight text-white">${section.title}</h2>
+							<div class="flex items-baseline justify-between border-b border-black/8 pb-2.5">
+								<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">${section.title}</h2>
 							</div>
 
-							<!-- Horizontal scroll on mobile, dense 5-6 col Spotify #181818 cards on desktop -->
 							<div class="flex overflow-x-auto gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-6 md:gap-4 pb-2 no-scrollbar snap-x snap-mandatory">
 								${section.items.map((track: any, tIdx: number) => `
-									<div class="track-trigger sp-card group flex-shrink-0 w-36 sm:w-44 md:w-auto p-3 space-y-3 cursor-pointer snap-start"
+									<div class="track-trigger disco-card group flex-shrink-0 w-36 sm:w-44 md:w-auto p-3 space-y-2.5 cursor-pointer snap-start"
 										 style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 30, 280)}ms both;"
 										 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
-										<div class="relative aspect-square rounded-[6px] overflow-hidden bg-[#121212] shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
-											<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-											<div class="sp-play-circle w-11 h-11 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
-												<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+										<div class="relative aspect-square rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8">
+											<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
+											<div class="disco-play-circle w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 											</div>
 										</div>
-										<div class="space-y-1">
-											<h3 class="font-bold text-[15px] truncate text-white">${track.title}</h3>
-											<p class="text-[13px] text-muted-foreground truncate">${track.artist}</p>
+										<div class="space-y-0.5">
+											<h3 class="font-bold text-sm truncate text-black">${track.title}</h3>
+											<p class="text-xs text-black/55 truncate font-medium">${track.artist}</p>
 										</div>
 									</div>
 								`).join('')}
@@ -299,35 +223,36 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 		if (!mainContent) return;
 
 		mainContent.innerHTML = `
-			<div class="flex items-center gap-4 py-12">
-				<div class="w-8 h-8 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
-				<p class="font-black text-2xl tracking-tighter text-white">Searching for "${query}"...</p>
+			<div class="flex items-center gap-3 py-12">
+				<div class="w-6 h-6 rounded-full border-2 border-black border-t-transparent animate-spin"></div>
+				<p class="font-display text-2xl font-extrabold uppercase tracking-tight text-black">Searching for "${query}"...</p>
 			</div>
 		`;
 
 		const songs = await searchSongs(query);
-		
+
 		mainContent.innerHTML = `
-			<section class="animate-in fade-in slide-in-from-bottom-4 duration-700">
-				<h2 class="text-4xl font-black tracking-tighter mb-8 text-white">Search results for "${query}"</h2>
-				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-4 sm:gap-6 md:gap-8">
+			<section class="omni-enter space-y-6">
+				<div class="flex items-baseline justify-between border-b border-black/10 pb-3">
+					<h2 class="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-black">Results for "${query}"</h2>
+					<a href="/" class="disco-pill px-4 py-1.5 bg-[#F3F3F6] hover:bg-[#FFF44F] text-xs font-bold text-black border border-black/10">Reset</a>
+				</div>
+				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-4">
 					${(songs && songs.length > 0) ? songs.map((track: any) => `
-						<div class="track-trigger group space-y-3 cursor-pointer"
-								data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
-							<div class="relative aspect-square rounded-2xl sm:rounded-[2.2rem] overflow-hidden shadow-2xl border border-white/5 bg-white/5">
-								<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover transition-all duration-700 group-hover:scale-105 opacity-0" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
-								<div class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
-									<div class="w-14 h-14 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shadow-2xl">
-										<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-									</div>
+						<div class="track-trigger disco-card group p-3 space-y-2.5 cursor-pointer"
+							 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
+							<div class="relative aspect-square rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8">
+								<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" />
+								<div class="disco-play-circle w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+									<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 								</div>
 							</div>
-							<div class="space-y-1 px-1">
-								<h3 class="font-black text-lg truncate tracking-tight text-white group-hover:text-primary transition-colors">${track.title}</h3>
-								<p class="text-xs text-muted-foreground font-bold uppercase tracking-widest">${track.artist}</p>
+							<div class="space-y-0.5">
+								<h3 class="font-bold text-sm truncate text-black">${track.title}</h3>
+								<p class="text-xs text-black/55 font-medium truncate">${track.artist}</p>
 							</div>
 						</div>
-					`).join('') : '<p class="text-muted-foreground font-bold">No tracks found. Try a different search.</p>'}
+					`).join('') : '<p class="text-black/60 font-semibold col-span-full py-8">No tracks found. Try a different search.</p>'}
 				</div>
 			</section>
 		`;
@@ -352,27 +277,16 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 				searchTimeout = setTimeout(() => handleSearch(val), 300);
 			};
 
-			if (searchInput) {
-				if (!searchInput.dataset.homeBound) {
-					searchInput.dataset.homeBound = "true";
-					searchInput.addEventListener('input', (e) => {
-						const val = (e.target as HTMLInputElement).value;
-						handleInput(val);
-					});
-				}
+			if (searchInput && !searchInput.dataset.homeBound) {
+				searchInput.dataset.homeBound = "true";
+				searchInput.addEventListener('input', (e) => handleInput((e.target as HTMLInputElement).value));
 			}
 
-			if (mobSearchInput) {
-				if (!mobSearchInput.dataset.homeBound) {
-					mobSearchInput.dataset.homeBound = "true";
-					mobSearchInput.addEventListener('input', (e) => {
-						const val = (e.target as HTMLInputElement).value;
-						handleInput(val);
-					});
-				}
+			if (mobSearchInput && !mobSearchInput.dataset.homeBound) {
+				mobSearchInput.dataset.homeBound = "true";
+				mobSearchInput.addEventListener('input', (e) => handleInput((e.target as HTMLInputElement).value));
 			}
 
-			// Custom search event from Header or Explore
 			window.addEventListener('app:search', (e: any) => {
 				const q = e.detail?.query || '';
 				if (searchInput && document.activeElement !== searchInput) searchInput.value = q;
@@ -389,7 +303,6 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 				loadHomeContent();
 			}
 
-			// Bind Mood Filter clicks to search in-place
 			document.querySelectorAll('.mood-filter-trigger').forEach(triggerEl => {
 				const trigger = triggerEl as HTMLElement;
 				if (!trigger.dataset.bound) {
@@ -408,13 +321,3 @@ const moodFilters = ["Podcasts", "Energize", "Feel good", "Relax", "Workout", "F
 		}
 	});
 </script>
-
-<style>
-	.scrollbar-hide::-webkit-scrollbar {
-		display: none;
-	}
-	.scrollbar-hide {
-		-ms-overflow-style: none;
-		scrollbar-width: none;
-	}
-</style>

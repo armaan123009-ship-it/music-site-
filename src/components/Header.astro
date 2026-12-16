@@ -1,140 +1,94 @@
 ---
-import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-react';
+import { Search, User, Palette, Play, Music2 } from 'lucide-react';
 ---
 
-<header transition:persist id="global-header" class="sticky top-0 z-30 bg-background/95 backdrop-blur-xl px-4 md:px-6 pt-[calc(0.75rem+env(safe-area-inset-top,28px))] pb-3 sm:py-3 flex flex-col gap-3">
+<header transition:persist id="global-header" class="sticky top-0 z-30 bg-white/95 backdrop-blur-xl border-b border-black/8 px-4 md:px-6 pt-[calc(0.75rem+env(safe-area-inset-top,16px))] pb-3 sm:py-3 flex flex-col gap-3">
     <!-- Main Row -->
     <div class="flex items-center justify-between w-full gap-3">
-        <!-- Logo -->
+        <!-- Mobile Logo -->
         <a href="/" class="flex items-center gap-2 shrink-0 omni-press xl:hidden">
-            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center shadow-md">
-                <Play className="w-3.5 h-3.5 text-primary-foreground fill-current translate-x-[1px]" />
+            <div class="w-8 h-8 bg-[#FFF44F] border border-black/15 rounded-full flex items-center justify-center shadow-xs">
+                <Play className="w-3.5 h-3.5 text-black fill-current translate-x-[1px]" />
             </div>
+            <span class="font-display text-xl font-extrabold uppercase tracking-tight text-black hidden sm:inline">DISCO</span>
         </a>
 
-        <!-- Spotify 500px Pill Search Input with Inset Border -->
-        <div class="relative flex-1 max-w-[460px] group">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-muted-foreground group-focus-within:text-white transition-colors pointer-events-none" />
-            <input id="global-search-input" type="text" placeholder="What do you want to play?" class="sp-input-inset w-full py-2.5 pl-11 pr-4 text-[13px] sm:text-sm font-normal focus:outline-none text-white placeholder:text-muted-foreground" />
+        <!-- DISCO Pill Search Input -->
+        <div class="relative flex-1 max-w-[480px] group">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-black/45 group-focus-within:text-black transition-colors pointer-events-none" />
+            <input id="global-search-input" type="text" placeholder="Search tracks, artists, lyrics..." class="disco-search-pill w-full py-2.5 pl-11 pr-4 text-[13px] sm:text-sm font-medium focus:outline-none text-black placeholder:text-black/45" />
         </div>
 
         <!-- Right Side Actions -->
-        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <!-- Cast Icon (Desktop & Tablet only to save mobile space) -->
-            <button class="p-2 text-white hover:bg-white/5 rounded-full transition-all hidden sm:flex items-center justify-center">
-                <Cast className="w-5 h-5 text-muted-foreground hover:text-foreground" />
-            </button>
+        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <!-- Quick Lyrics Link -->
+            <a href="/lyrics" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-black/12 bg-white hover:bg-[#FFF44F] text-black text-xs font-bold transition-colors disco-pill" title="Open Lyrics">
+                <Music2 className="w-3.5 h-3.5" />
+                <span>Lyrics</span>
+            </a>
 
             <!-- Theme Switcher Palette Dropdown -->
             <div class="relative inline-block text-left" id="theme-dropdown-container">
-                <button id="theme-dropdown-trigger" class="p-2 text-white hover:bg-white/5 rounded-full transition-all flex items-center justify-center" title="Change Theme">
-                    <Palette className="w-5 h-5 text-muted-foreground hover:text-foreground" />
+                <button id="theme-dropdown-trigger" class="p-2 text-black/70 hover:text-black hover:bg-black/5 rounded-full transition-all flex items-center justify-center cursor-pointer" title="Change Palette">
+                    <Palette className="w-5 h-5" />
                 </button>
-                
+
                 <!-- Dropdown Menu -->
-                <div id="theme-dropdown-menu" class="hidden absolute right-0 mt-2 w-60 rounded-2xl bg-card/95 backdrop-blur-2xl border border-white/10 shadow-2xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[85vh] overflow-y-auto">
-                    <div class="px-4 py-2 border-b border-white/5 flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-ring uppercase tracking-widest">Onda Liquid Themes</span>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-primary/20 text-ring font-bold">New</span>
-                    </div>
-                    <div class="p-1.5 space-y-1 border-b border-white/5">
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-3 hover:bg-white/5 transition-all text-foreground cursor-pointer spring-press" data-theme="theme-onda-crimson">
-                            <span class="w-3 h-3 rounded-full bg-[#C81E45] shadow-[0_0_8px_rgba(200,30,69,0.7)] ring-1 ring-white/20"></span>
-                            Onda Crimson Rose
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-3 hover:bg-white/5 transition-all text-foreground cursor-pointer spring-press" data-theme="theme-onda-slate">
-                            <span class="w-3 h-3 rounded-full bg-[#AAC8FA] shadow-[0_0_8px_rgba(170,200,250,0.65)] ring-1 ring-white/20"></span>
-                            Onda Nordic Slate
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-3 hover:bg-white/5 transition-all text-foreground cursor-pointer spring-press" data-theme="theme-onda-amber">
-                            <span class="w-3 h-3 rounded-full bg-[#FFB86D] shadow-[0_0_8px_rgba(255,184,109,0.65)] ring-1 ring-white/20"></span>
-                            Onda Warm Amber
-                        </button>
-                    </div>
-                    <div class="px-4 py-2 border-b border-white/5 flex items-center justify-between">
-                        <span class="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Spicetify Studio</span>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded bg-white/5 text-muted-foreground font-bold">Pro</span>
+                <div id="theme-dropdown-menu" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-white border border-black/12 shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 max-h-[85vh] overflow-y-auto text-black">
+                    <div class="px-4 py-2 border-b border-black/8 flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold text-black/60 uppercase tracking-widest">DISCO Palettes</span>
+                        <span class="text-[9px] px-2 py-0.5 rounded-full bg-[#FFF44F] text-black font-bold">Bright</span>
                     </div>
                     <div class="p-1.5 space-y-1">
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spotify-green">
-                            <span class="w-3 h-3 rounded-full bg-[#1ed760] shadow-[0_0_8px_rgba(30,215,96,0.5)]"></span>
-                            Spicetify Sleek (Green)
+                        <button class="theme-option w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-3 hover:bg-black/5 transition-all text-black cursor-pointer" data-theme="theme-disco-light">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#FFF44F] border border-black/20"></span>
+                            DISCO Signature (Yellow)
                         </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-bloom">
-                            <span class="w-3 h-3 rounded-full bg-[#f43f5e] shadow-[0_0_8px_rgba(244,63,94,0.6)]"></span>
-                            Spicetify Bloom (Neon)
+                        <button class="theme-option w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-3 hover:bg-black/5 transition-all text-black cursor-pointer" data-theme="theme-disco-electric">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#4A90E2] border border-black/20"></span>
+                            DISCO Electric (Blue)
                         </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-catppuccin">
-                            <span class="w-3 h-3 rounded-full bg-[#cba6f7] shadow-[0_0_8px_rgba(203,166,247,0.6)]"></span>
-                            Catppuccin Mocha
+                        <button class="theme-option w-full text-left px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-3 hover:bg-black/5 transition-all text-black cursor-pointer" data-theme="theme-disco-warm">
+                            <span class="w-3.5 h-3.5 rounded-full bg-[#FF6B9D] border border-black/20"></span>
+                            DISCO Sunset (Coral)
                         </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-tokyonight">
-                            <span class="w-3 h-3 rounded-full bg-[#7aa2f7] shadow-[0_0_8px_rgba(122,162,247,0.6)]"></span>
-                            Tokyo Night (Midnight)
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-nord">
-                            <span class="w-3 h-3 rounded-full bg-[#88c0d0] shadow-[0_0_8px_rgba(136,192,208,0.6)]"></span>
-                            Nord Frost (Arctic)
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-dribbblish">
-                            <span class="w-3 h-3 rounded-full bg-[#ff5c7c] shadow-[0_0_8px_rgba(255,92,124,0.6)]"></span>
-                            Dribbblish (Coral)
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-spicetify-gruvbox">
-                            <span class="w-3 h-3 rounded-full bg-[#fabd2f] shadow-[0_0_8px_rgba(250,189,47,0.6)]"></span>
-                            Gruvbox (Warm Gold)
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-cyber-purple">
-                            <span class="w-3 h-3 rounded-full bg-[#a855f7] shadow-[0_0_8px_rgba(168,85,247,0.5)]"></span>
-                            Cyberpunk Purple
-                        </button>
-                        <button class="theme-option w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-midnight-blue">
-                            <span class="w-3 h-3 rounded-full bg-[#1d4ed8] shadow-[0_0_8px_rgba(29,78,216,0.5)]"></span>
-                            Midnight Blue
-                        </button>
-                        
+
                         <!-- Custom Color Theme Options -->
-                        <div class="border-t border-white/5 mt-1 pt-1.5 px-3 flex flex-col gap-1.5">
-                            <button class="theme-option w-full text-left py-1.5 rounded-xl text-xs font-bold flex items-center gap-3 hover:bg-white/5 transition-all text-white cursor-pointer" data-theme="theme-custom">
-                                <span id="custom-theme-indicator" class="w-3.5 h-3.5 rounded-full bg-primary border border-white/10 shadow-[0_0_8px_var(--primary)] shrink-0"></span>
-                                Custom Spicetify Hex
+                        <div class="border-t border-black/8 mt-1 pt-2 px-3 flex flex-col gap-1.5">
+                            <button class="theme-option w-full text-left py-1 rounded-lg text-xs font-bold flex items-center gap-3 hover:bg-black/5 transition-all text-black cursor-pointer" data-theme="theme-custom">
+                                <span id="custom-theme-indicator" class="w-3.5 h-3.5 rounded-full bg-primary border border-black/20 shrink-0"></span>
+                                Custom Accent Hex
                             </button>
-                            <div class="flex items-center justify-between pl-6 pr-2">
-                                <span class="text-[10px] font-bold text-muted-foreground uppercase">Pick Accent</span>
-                                <input type="color" id="custom-color-picker" class="w-7 h-7 rounded-md cursor-pointer bg-transparent border-0 p-0" value="#1ed760" style="border: none; outline: none;" />
+                            <div class="flex items-center justify-between pl-6 pr-1 pb-1">
+                                <span class="text-[10px] font-bold text-black/50 uppercase">Pick Accent</span>
+                                <input type="color" id="custom-color-picker" class="w-7 h-7 rounded-md cursor-pointer bg-transparent border-0 p-0" value="#FFF44F" />
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- More vertical icon -->
-            <button class="p-2 text-white hover:bg-white/5 rounded-full transition-all hidden sm:block">
-                <MoreVertical className="w-5 h-5 text-muted-foreground hover:text-foreground" />
-            </button>
-
-            <!-- Auth/Account button -->
-            <div id="auth-btn" class="flex items-center gap-2 p-1 pl-3 bg-white/5 hover:bg-white/10 border border-white/5 rounded-full cursor-pointer transition-all">
-                <span class="text-xs font-bold text-white hidden sm:inline" id="header-auth-label">Sign In</span>
-                <div class="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-blue-500 flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                    <User className="w-4 h-4" />
+            <!-- Auth/Account pill button -->
+            <div id="auth-btn" class="disco-pill flex items-center gap-2 p-1 pl-3.5 bg-black hover:bg-[#FFF44F] text-white hover:text-black border border-black/15 cursor-pointer transition-all group">
+                <span class="text-xs font-bold hidden sm:inline" id="header-auth-label">Sign In</span>
+                <div class="w-7 h-7 rounded-full bg-[#4A90E2] flex items-center justify-center text-white">
+                    <User className="w-3.5 h-3.5" />
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Mobile Search Bar Overlay (Slides/toggles) -->
+    <!-- Mobile Search Bar Overlay -->
     <div id="mobile-search-container" class="hidden w-full group xl:hidden">
         <div class="relative w-full">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <input id="mobile-search-input" type="text" placeholder="Search for songs, artists..." class="w-full bg-white/5 border border-white/5 rounded-2xl py-2.5 pl-12 pr-4 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white/[0.08] transition-all text-white placeholder:text-muted-foreground" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-black/45" />
+            <input id="mobile-search-input" type="text" placeholder="Search for songs, artists..." class="disco-search-pill w-full py-2.5 pl-11 pr-4 text-sm font-medium focus:outline-none text-black placeholder:text-black/45" />
         </div>
     </div>
 </header>
 
 <script>
     import { navigate } from 'astro:transitions/client';
-    import { getUserData } from '../lib/api';
     import { isRoute, getAppHref } from '../lib/utils';
 
     function initHeader() {
@@ -145,11 +99,11 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
         const authBtn = document.getElementById('auth-btn');
         const authLabel = document.getElementById('header-auth-label');
 
-        // Setup theme switcher dropdown
         const themeDropdownTrigger = document.getElementById('theme-dropdown-trigger');
         const themeDropdownMenu = document.getElementById('theme-dropdown-menu');
 
-        if (themeDropdownTrigger && themeDropdownMenu) {
+        if (themeDropdownTrigger && themeDropdownMenu && !themeDropdownTrigger.dataset.bound) {
+            themeDropdownTrigger.dataset.bound = "true";
             themeDropdownTrigger.addEventListener('click', (e) => {
                 e.stopPropagation();
                 themeDropdownMenu.classList.toggle('hidden');
@@ -176,30 +130,19 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
                 });
             });
 
-            // Dynamic Custom Color Picker Events
             const customColorPicker = document.getElementById('custom-color-picker') as HTMLInputElement;
             const customThemeIndicator = document.getElementById('custom-theme-indicator');
-
-            // Load saved custom color
-            const savedCustomColor = localStorage.getItem('music-theme-custom-color') || '#FF3D77';
-            if (customColorPicker) {
-                customColorPicker.value = savedCustomColor;
-            }
-            if (customThemeIndicator) {
-                customThemeIndicator.style.backgroundColor = savedCustomColor;
-            }
+            const savedCustomColor = localStorage.getItem('music-theme-custom-color') || '#FFF44F';
+            if (customColorPicker) customColorPicker.value = savedCustomColor;
+            if (customThemeIndicator) customThemeIndicator.style.backgroundColor = savedCustomColor;
 
             if (customColorPicker) {
                 const updateCustomColor = (color: string) => {
                     localStorage.setItem('music-theme-custom-color', color);
-                    if (customThemeIndicator) {
-                        customThemeIndicator.style.backgroundColor = color;
-                    }
-                    const currentTheme = localStorage.getItem('music-theme') || 'theme-midnight';
-                    if (currentTheme === 'theme-custom') {
-                        if (typeof (window as any).applyTheme === 'function') {
-                            (window as any).applyTheme();
-                        }
+                    if (customThemeIndicator) customThemeIndicator.style.backgroundColor = color;
+                    const currentTheme = localStorage.getItem('music-theme') || 'theme-disco-light';
+                    if (currentTheme === 'theme-custom' && typeof (window as any).applyTheme === 'function') {
+                        (window as any).applyTheme();
                     }
                 };
 
@@ -217,8 +160,8 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
             }
         }
 
-        // Toggle mobile search input
-        if (mobileSearchTrigger && mobileSearchContainer && mobileSearchInput) {
+        if (mobileSearchTrigger && mobileSearchContainer && mobileSearchInput && !mobileSearchTrigger.dataset.bound) {
+            mobileSearchTrigger.dataset.bound = "true";
             mobileSearchTrigger.addEventListener('click', (e) => {
                 e.stopPropagation();
                 mobileSearchContainer.classList.toggle('hidden');
@@ -228,7 +171,6 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
             });
         }
 
-        // Search Input listeners with debounced navigation
         let navTimeout: any;
         const bindSearch = (input: HTMLInputElement) => {
             if (!input || input.dataset.headerBound) return;
@@ -236,8 +178,6 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
 
             input.addEventListener('input', (e) => {
                 const val = (e.target as HTMLInputElement).value;
-                
-                // Keep all search inputs synced across UI
                 if (input === searchInput && mobileSearchInput) {
                     mobileSearchInput.value = val;
                 } else if (input === mobileSearchInput && searchInput) {
@@ -250,7 +190,6 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
                         window.location.href = getAppHref(`/?q=${encodeURIComponent(val)}`);
                     }, 400);
                 } else {
-                    // Notify index page of search input
                     window.dispatchEvent(new CustomEvent('app:search', { detail: { query: val } }));
                 }
             });
@@ -272,7 +211,6 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
         if (searchInput) bindSearch(searchInput);
         if (mobileSearchInput) bindSearch(mobileSearchInput);
 
-        // Check active user from Supabase & local session
         let isUserLoggedIn = false;
         import('../lib/supabaseDb').then(({ getActiveUser }) => {
             const activeUser = getActiveUser();
@@ -315,6 +253,5 @@ import { Search, User, Menu, Cast, MoreVertical, Palette, Play } from 'lucide-re
         }
     }
 
-    // Attach listener for initial load and subsequent navigation swaps
     document.addEventListener('astro:page-load', initHeader);
 </script>
