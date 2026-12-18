@@ -1071,20 +1071,61 @@ def _run_concurrent_first(tasks, timeout=6.0, validator=None):
 def _is_durable_stream_url(url):
     return isinstance(url, str) and url.startswith(("http://", "https://")) and "/tunnel" not in url
 
+_AUDIO_CT_PREFIXES = ("audio/", "video/", "application/octet-stream", "binary/octet-stream")
+
+def _is_audio_content_type(ctype):
+    """True only for media content types (rejects text/html error pages)."""
+    if not ctype:
+        return False
+    try:
+        ct = ctype.split(";")[0].strip().lower()
+    except Exception:
+        return False
+    return any(ct.startswith(prefix) for prefix in _AUDIO_CT_PREFIXES)
+
+def _probe_audio_url(url, timeout=2.0):
+    """Verify a candidate URL actually serves audio bytes.
+
+    Many public Invidious/Piped instances answer with HTTP 200/206 but return
+    text such as "Invidious has shutdown". Without this check those responses
+    get cached and every playback attempt fails, forcing slow fallbacks.
+    """
+    if not _is_durable_stream_url(url):
+        return False
+    try:
+        r = stream_session.get(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Range": "bytes=0-1",
+            },
+            stream=True,
+            timeout=timeout,
+        )
+        try:
+            if r.status_code not in (200, 206):
+                return False
+            return _is_audio_content_type(r.headers.get("Content-Type"))
+        finally:
+            r.close()
+    except Exception:
+        return False
+
 def extract_stream_url(video_id):
     if IS_VERCEL_ENV or not is_valid_video_id(video_id):
         return None
 
     ydl_opts = {
-        'format': 'bestaudio[ext=m4a]/bestaudio/best',
+        'format': 'bestaudio[ext=m4a]/bestaudio[acodec^=mp4a]/bestaudio/best',
         'quiet': True,
         'no_warnings': True,
         'nocheckcertificate': True,
         'ignoreerrors': True,
         'cachedir': False,
         'noconfig': True,
-        'socket_timeout': 8,
-        'extractor_args': {'youtube': {'client': ['android', 'ios', 'tvhtml5', 'mweb']}}
+        'socket_timeout': 6,
+        'retries': 1,
+        'extractor_args': {'youtube': {'client': ['ios', 'android']}}
     }
     if os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0:
         try:
@@ -1143,6 +1184,9 @@ def fetch_dynamic_cobalt_instances():
     except Exception as e:
         print(f"[Dynamic Cobalt] Failed to fetch dynamic list: {e}")
 
+    # Back off even on failure so every stream resolution does not pay the
+    # DNS/connect timeout again.
+    dynamic_cobalt_cache["last_fetched"] = now
     return dynamic_cobalt_cache["instances"]
 
 def check_cobalt_instance(instance, headers, video_id):
@@ -1154,13 +1198,13 @@ def check_cobalt_instance(instance, headers, video_id):
     target = instance.rstrip('/') + '/'
     for schema in schemas:
         try:
-            r = http_session.post(target, headers=headers, json=schema, timeout=2.5)
+            r = http_session.post(target, headers=headers, json=schema, timeout=2.0)
             if r.status_code == 200:
                 res_data = r.json()
                 if res_data.get("status") == "tunnel":
                     continue
                 stream_url = res_data.get("url")
-                if _is_durable_stream_url(stream_url):
+                if _is_durable_stream_url(stream_url) and _probe_audio_url(stream_url, timeout=1.8):
                     return instance, stream_url
         except Exception:
             pass
@@ -1207,13 +1251,13 @@ def fetch_cobalt_stream_url(video_id):
 def check_piped_instance(instance, video_id):
     url = f"{instance}/streams/{video_id}"
     try:
-        r = http_session.get(url, timeout=2.0)
+        r = http_session.get(url, timeout=1.5)
         if r.status_code == 200:
             data = r.json()
             audio_streams = data.get("audioStreams", [])
             if audio_streams:
                 stream_url = audio_streams[0].get("url")
-                if _is_durable_stream_url(stream_url):
+                if _is_durable_stream_url(stream_url) and _probe_audio_url(stream_url, timeout=1.5):
                     return instance, stream_url
     except Exception:
         pass
@@ -1250,17 +1294,26 @@ def fetch_piped_stream_url(video_id):
 def check_invidious_instance(instance, video_id):
     direct_aac = f"{instance}/latest_version?id={video_id}&itag=140"
     try:
-        r = http_session.get(direct_aac, headers={"Range": "bytes=0-100"}, timeout=1.8, stream=True)
-        status = r.status_code
-        r.close()
-        if status in (200, 206):
-            return instance, direct_aac
+        r = http_session.get(
+            direct_aac,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+                "Range": "bytes=0-100",
+            },
+            timeout=1.5,
+            stream=True,
+        )
+        try:
+            if r.status_code in (200, 206) and _is_audio_content_type(r.headers.get("Content-Type")):
+                return instance, direct_aac
+        finally:
+            r.close()
     except Exception:
         pass
 
     url = f"{instance}/api/v1/videos/{video_id}?local=true"
     try:
-        r = http_session.get(url, timeout=2.0)
+        r = http_session.get(url, timeout=1.5)
         if r.status_code == 200:
             data = r.json()
             formats = data.get("adaptiveFormats", [])
@@ -1270,7 +1323,7 @@ def check_invidious_instance(instance, video_id):
                 if stream_url:
                     if stream_url.startswith("/"):
                         stream_url = f"{instance}{stream_url}"
-                    if _is_durable_stream_url(stream_url):
+                    if _is_durable_stream_url(stream_url) and _probe_audio_url(stream_url, timeout=1.5):
                         return instance, stream_url
     except Exception:
         pass
@@ -1304,6 +1357,7 @@ def fetch_dynamic_invidious_instances():
                 return instances
     except Exception as e:
         print(f"[Dynamic Invidious] Failed to fetch dynamic list: {e}")
+    dynamic_invidious_cache["last_fetched"] = now
     return dynamic_invidious_cache["instances"]
 
 def fetch_invidious_stream_url(video_id):
@@ -1339,8 +1393,22 @@ def fetch_invidious_stream_url(video_id):
 def resolve_stream_url(video_id):
     return resolve_direct_url(video_id)
 
+_stream_inflight_guard = threading.Lock()
+_stream_inflight_locks = {}
+
+def _get_stream_lock(video_id):
+    with _stream_inflight_guard:
+        lock = _stream_inflight_locks.get(video_id)
+        if lock is None:
+            lock = threading.Lock()
+            _stream_inflight_locks[video_id] = lock
+            if len(_stream_inflight_locks) > 512:
+                _stream_inflight_locks.clear()
+                _stream_inflight_locks[video_id] = lock
+        return lock
+
 def resolve_direct_url(video_id):
-    """Resolve a durable, direct audio URL (non-tunnel) using cache + non-blocking parallel resolvers."""
+    """Resolve a durable, direct audio URL (non-tunnel) using cache + single-flight parallel resolvers."""
     if not is_valid_video_id(video_id):
         return None
 
@@ -1348,20 +1416,42 @@ def resolve_direct_url(video_id):
     if _is_durable_stream_url(cached):
         return cached
 
-    tasks = []
-    if not IS_VERCEL_ENV:
-        tasks.append((extract_stream_url_fast, (video_id,)))
-    tasks.extend([
-        (fetch_invidious_stream_url, (video_id,)),
-        (fetch_piped_stream_url, (video_id,)),
-        (fetch_cobalt_stream_url, (video_id,)),
-    ])
+    lock = _get_stream_lock(video_id)
+    with lock:
+        # Re-check cache after acquiring single-flight lock so concurrent /stream + /play never duplicate work
+        cached = get_cached_stream_url(video_id)
+        if _is_durable_stream_url(cached):
+            return cached
 
-    resolved_url = _run_concurrent_first(tasks, timeout=8.0, validator=_is_durable_stream_url)
-    if resolved_url:
-        set_cached_stream_url(video_id, resolved_url)
-        return resolved_url
-    return None
+        tasks = []
+        if not IS_VERCEL_ENV:
+            tasks.append((extract_stream_url_fast, (video_id,)))
+        tasks.extend([
+            (fetch_invidious_stream_url, (video_id,)),
+            (fetch_piped_stream_url, (video_id,)),
+            (fetch_cobalt_stream_url, (video_id,)),
+        ])
+
+        resolved_url = _run_concurrent_first(tasks, timeout=6.0, validator=_is_durable_stream_url)
+        if resolved_url:
+            set_cached_stream_url(video_id, resolved_url)
+            return resolved_url
+        return None
+
+@app.route("/api/prefetch", methods=["POST"])
+@rate_limit(30, 60, "prefetch")
+def prefetch_streams():
+    """Warm stream URL cache in background for upcoming/visible tracks."""
+    data = request.get_json(silent=True) or {}
+    ids = data.get("ids") or []
+    if not isinstance(ids, list):
+        return jsonify({"error": "Invalid ids"}), 400
+    valid_ids = [vid for vid in ids[:4] if is_valid_video_id(vid) and not get_cached_stream_url(vid)]
+    if not valid_ids:
+        return jsonify({"queued": 0})
+    for vid in valid_ids:
+        threading.Thread(target=resolve_direct_url, args=(vid,), daemon=True).start()
+    return jsonify({"queued": len(valid_ids)})
 
 @app.route("/stream/<video_id>")
 def stream(video_id):
@@ -1401,28 +1491,35 @@ def play(video_id):
     if range_header:
         headers["Range"] = range_header
 
-    r = None
-    try:
-        r = stream_session.get(stream_url, headers=headers, stream=True, timeout=(5.0, 15.0))
-        if r.status_code not in (200, 206):
-            r.close()
-            stream_cache.delete(video_id)
-            stream_url = resolve_direct_url(video_id)
-            if not stream_url:
-                return jsonify({"error": "Stream unavailable"}), 503
-            r = stream_session.get(stream_url, headers=headers, stream=True, timeout=(5.0, 15.0))
-            if r.status_code not in (200, 206):
-                r.close()
-                return jsonify({"error": "Upstream stream error"}), 502
-    except Exception as e:
-        if r is not None:
-            r.close()
-        print(f"[Play] Proxy error for {video_id}: {e}")
-        return jsonify({"error": "Failed to stream audio"}), 502
+    def open_upstream(target_url):
+        """Open an upstream audio response, rejecting non-media error pages."""
+        try:
+            resp = stream_session.get(target_url, headers=headers, stream=True, timeout=(4.0, 15.0))
+        except Exception as e:
+            print(f"[Play] Upstream connect error for {video_id}: {e}")
+            return None
+        if resp.status_code not in (200, 206):
+            resp.close()
+            return None
+        if not _is_audio_content_type(resp.headers.get("Content-Type")):
+            resp.close()
+            return None
+        return resp
+
+    r = open_upstream(stream_url)
+    if r is None:
+        # Cached URL is stale or pointed at a dead instance page: re-resolve once.
+        stream_cache.delete(video_id)
+        stream_url = resolve_direct_url(video_id)
+        if not stream_url:
+            return jsonify({"error": "Could not resolve a playable audio stream"}), 503
+        r = open_upstream(stream_url)
+        if r is None:
+            return jsonify({"error": "Upstream stream error"}), 502
 
     def generate():
         try:
-            for chunk in r.iter_content(chunk_size=65536):
+            for chunk in r.iter_content(chunk_size=131072):
                 if chunk:
                     yield chunk
         finally:

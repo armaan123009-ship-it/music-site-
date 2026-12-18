@@ -775,7 +775,6 @@ import {
     let immersivePlayer: HTMLElement | null;
 
     // Enable YouTube embed player on production Vercel to bypass IP blocks, keeping it local on dev
-    const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
     const useYoutubeEmbed = false;
     state.usingYoutubeEmbed = state.usingYoutubeEmbed || false;
     let ytPlayer: any = null;
@@ -1083,7 +1082,9 @@ import {
             promises.push(
                 fetchWithTimeout(proxiedAacUrl, { headers: { Range: "bytes=0-100" } }, timeoutMs)
                     .then(res => {
-                        if (res.ok || res.status === 206) {
+                        const ct = (res.headers.get("content-type") || "").toLowerCase();
+                        const isAudio = ct.startsWith("audio/") || ct.startsWith("video/") || ct.startsWith("application/octet-stream");
+                        if ((res.ok || res.status === 206) && isAudio) {
                             return { streamUrl: proxiedAacUrl, proxyUrl: proxiedAacUrl };
                         }
                         throw new Error("Invidious proxy AAC check failed: " + res.status);
@@ -1103,6 +1104,10 @@ import {
                             const url = audioStreams[0].url;
                             const urlObj = new URL(url);
                             const proxiedUrl = `${instance}/videoplayback${urlObj.search}`;
+                            const probe = await fetchWithTimeout(proxiedUrl, { headers: { Range: "bytes=0-100" } }, timeoutMs);
+                            const ct = (probe.headers.get("content-type") || "").toLowerCase();
+                            const isAudio = ct.startsWith("audio/") || ct.startsWith("video/") || ct.startsWith("application/octet-stream");
+                            if (!isAudio) throw new Error("Piped stream is not audio");
                             return { streamUrl: proxiedUrl, proxyUrl: proxiedUrl };
                         }
                         throw new Error("No audio stream");
@@ -1722,13 +1727,12 @@ import {
         try {
             const data = await apiFetch(`/stream/${track.id}`);
             if (data && (data.url || data.proxy_url)) {
-                const rawProxy = data.proxy_url || `/play/${track.id}`;
-                const proxyUrl = rawProxy.startsWith("http")
-                    ? rawProxy
-                    : `${API_BASE}${rawProxy}`;
+                // Always play through the backend proxy: direct googlevideo URLs
+                // resolved server-side are IP-bound and fail in the browser.
                 state.streamUrlCache[track.id] = {
-                    streamUrl: data.url || proxyUrl,
-                    proxyUrl: proxyUrl,
+                    streamUrl: data.url || `${API_BASE}/play/${track.id}`,
+                    proxyUrl: `${API_BASE}/play/${track.id}`,
+                    ts: Date.now(),
                 };
                 console.log(
                     `[Stream Pre-fetch] Successfully pre-fetched stream for: ${track.title}`,
@@ -1737,57 +1741,12 @@ import {
             }
             throw new Error("Invalid stream data");
         } catch (e) {
+            // No client-side fallback loop here: resolving on demand via /play is
+            // faster and avoids hammering dead third-party instances.
             console.warn(
                 `Failed to pre-fetch stream URL for ${track.title}:`,
                 e,
             );
-            // Try client-side Cobalt pre-fetch fallback across multiple instances
-            const cobaltInstances = [
-                "https://rue-cobalt.xenon.zone",
-                "https://api.cobalt.tools",
-                "https://cobalt.foxtrot-omega.me",
-                "https://cobalt.willy.lol",
-                "https://cobalt.k6.dev",
-                "https://cobalt-api.lunar.icu",
-                "https://cobalt.col1g3.de",
-                "https://cobalt.projectsegfau.lt",
-            ];
-            for (const instance of cobaltInstances) {
-                try {
-                    const cobaltRes = await fetch(
-                        instance.endsWith("/") ? instance : `${instance}/`,
-                        {
-                            method: "POST",
-                            headers: {
-                                "Content-Type": "application/json",
-                                Accept: "application/json",
-                            },
-                            body: JSON.stringify({
-                                url: `https://www.youtube.com/watch?v=${track.id}`,
-                                downloadMode: "audio",
-                                audioFormat: "mp3",
-                                alwaysProxy: false
-                            }),
-                        },
-                    );
-                    if (cobaltRes.ok) {
-                        const cobaltData = await cobaltRes.json();
-                        const sUrl = extractCobaltUrl(cobaltData);
-                        if (sUrl) {
-                            state.streamUrlCache[track.id] = {
-                                streamUrl: sUrl,
-                                proxyUrl: sUrl,
-                            };
-                            console.log(
-                                `[Stream Pre-fetch] Successfully pre-fetched client-side stream via ${instance} for: ${track.title}`,
-                            );
-                            break;
-                        }
-                    }
-                } catch (prefErr) {
-                    // continue to next instance
-                }
-            }
         }
     }
 
@@ -1844,11 +1803,15 @@ import {
             // 3. Pre-fetch both next track and one after track stream details
             if (nextIndex !== -1) {
                 const nextTrack = state.currentQueue[nextIndex];
-                await preFetchTrackById(nextTrack);
+                if (nextTrack && nextTrack.id !== currentTrack.id) {
+                    await preFetchTrackById(nextTrack);
+                }
             }
             if (oneAfterIndex !== -1) {
                 const oneAfterTrack = state.currentQueue[oneAfterIndex];
-                await preFetchTrackById(oneAfterTrack);
+                if (oneAfterTrack && oneAfterTrack.id !== currentTrack.id) {
+                    await preFetchTrackById(oneAfterTrack);
+                }
             }
 
             // Mark pre-fetch sequence as successful for this track
@@ -1903,56 +1866,30 @@ import {
             state.usingYoutubeEmbed = false;
             stopYoutubeEmbed();
 
-            let streamUrl = null;
-            let proxyUrl = null;
+            // Start playback through the backend proxy immediately. The proxy
+            // resolves and caches upstream URLs server-side, so we never block
+            // on a slow /stream JSON round-trip before buffering audio.
+            const backendPlayUrl = `${API_BASE}/play/${track.id}`;
+            let streamUrl: string | null = null;
+            let proxyUrl: string = backendPlayUrl;
 
-            // Check client-side cache first
             state.streamUrlCache = state.streamUrlCache || {};
-            if (state.streamUrlCache[track.id]) {
-                const cached = state.streamUrlCache[track.id];
-                streamUrl = cached.streamUrl;
-                proxyUrl = cached.proxyUrl;
-                state.currentStreamUrl = streamUrl;
-                state.currentProxyUrl = proxyUrl;
+            const cachedStream = state.streamUrlCache[track.id];
+            const cachedFresh = cachedStream && cachedStream.proxyUrl && (Date.now() - (cachedStream.ts || 0) < 25 * 60 * 1000);
+            if (cachedFresh) {
+                streamUrl = cachedStream.streamUrl || null;
+                proxyUrl = cachedStream.proxyUrl;
                 console.log(
                     `[Cache Hit] Playing from pre-fetched stream cache for: ${track.title}`,
                 );
-            } else {
-                try {
-                    console.log(`[Fast Load] Racing backend resolver and client resolver in parallel for: ${track.title}`);
-                    const result = await Promise.any([
-                        apiFetch(`/stream/${track.id}`).then((data) => {
-                            if (data && (data.url || data.proxy_url)) {
-                                const rawProxy = data.proxy_url || `/play/${track.id}`;
-                                const pUrl = rawProxy.startsWith("http")
-                                    ? rawProxy
-                                    : `${API_BASE}${rawProxy}`;
-                                return { streamUrl: data.url || pUrl, proxyUrl: pUrl };
-                            }
-                            throw new Error("Backend resolve failed");
-                        }),
-                        resolveStreamClientSide(track.id, 3500).then((resolved) => {
-                            if (resolved) return resolved;
-                            throw new Error("Client resolve failed");
-                        })
-                    ]);
-                    if (currentSessionId !== playbackSessionId) return;
-                    if (result) {
-                        streamUrl = result.streamUrl;
-                        proxyUrl = result.proxyUrl;
-                        state.currentStreamUrl = streamUrl;
-                        state.currentProxyUrl = proxyUrl;
-                        state.streamUrlCache[track.id] = result;
-                    }
-                } catch (err) {
-                    console.warn("[Fast Load] Both backend and client-side resolvers failed. Will fallback to sequential play attempt.", err);
-                }
             }
+            // Avoid firing duplicate /stream/<id> alongside /play/<id> on uncached click;
+            // /play/<id> resolves and caches the stream in a single flight.
+            state.currentStreamUrl = streamUrl;
+            state.currentProxyUrl = proxyUrl;
 
-            // Always use proxy when it exists to route requests through our Vercel proxy.
-            const useProxy = !!proxyUrl;
-
-            let playbackAttempts = 0; // 0 = direct, 1 = proxy, 2 = client fallback
+            // 0 = backend proxy (instant), 1 = validated client resolver, 2 = proxy retry, then YouTube embed
+            let playbackAttempts = 0;
             let triedUrls = new Set<string>();
 
             const attemptPlayback = async () => {
@@ -1963,26 +1900,26 @@ import {
                 try {
                     let currentPlayUrl = "";
                     if (playbackAttempts === 0) {
-                        // Try direct stream URL or proxy
-                        currentPlayUrl = !isLocalhost ? (streamUrl || proxyUrl || "") : (proxyUrl || streamUrl || "");
-                        console.log(`[Playback] Attempt 1: ${!isLocalhost ? "Playing direct stream" : "Playing through /play endpoint"}: ${currentPlayUrl}`);
+                        currentPlayUrl = proxyUrl || backendPlayUrl;
+                        console.log(`[Playback] Attempt 1: Playing through backend proxy: ${currentPlayUrl}`);
                     } else if (playbackAttempts === 1) {
-                        currentPlayUrl = !isLocalhost ? (proxyUrl || "") : (streamUrl || "");
-                        console.log(`[Playback] Attempt 2: ${!isLocalhost ? "Playing through /play endpoint fallback" : "Playing direct stream fallback"}: ${currentPlayUrl}`);
-                    } else if (playbackAttempts === 2) {
-                        console.log(`[Playback] Attempt 3: Resolving client-side fallback...`);
-                        const resolved = await resolveStreamClientSide(track.id, 4000);
-                        if (resolved) {
+                        console.log(`[Playback] Attempt 2: Resolving validated client-side fallback...`);
+                        const resolved = await resolveStreamClientSide(track.id, 3000);
+                        if (resolved && resolved.streamUrl) {
                             streamUrl = resolved.streamUrl;
-                            proxyUrl = resolved.proxyUrl;
-                            state.streamUrlCache[track.id] = resolved;
-                            currentPlayUrl = resolved.streamUrl || resolved.proxyUrl || "";
+                            currentPlayUrl = resolved.streamUrl;
                         }
+                    } else if (playbackAttempts === 2) {
+                        currentPlayUrl = `${backendPlayUrl}${backendPlayUrl.includes("?") ? "&" : "?"}retry=${Date.now()}`;
+                        console.log(`[Playback] Attempt 3: Retrying backend proxy: ${currentPlayUrl}`);
                     }
 
                     if (currentPlayUrl && currentPlayUrl !== window.location.href && !triedUrls.has(currentPlayUrl)) {
                         triedUrls.add(currentPlayUrl);
                         audio.src = currentPlayUrl;
+                        audio.load();
+                        // Warm the upcoming tracks while this one is buffering.
+                        preFetchNextTrack();
                         try {
                             await audio.play();
                         } catch (playErr: any) {
@@ -3953,6 +3890,40 @@ import {
             (window as any).addToQueueListener as any,
         );
 
+        // Intent-based prefetch: warm the backend resolver as soon as the user
+        // hovers / touches a track, so clicks start playing almost instantly.
+        if (!(document as any).intentPrefetchBound) {
+            (document as any).intentPrefetchBound = true;
+            const prefetchIntent = (e: Event) => {
+                const target = e.target as HTMLElement;
+                const trigger = target?.closest?.(".track-trigger") as HTMLElement | null;
+                if (!trigger) return;
+                const ds = trigger.dataset;
+                if (!ds || !ds.id) return;
+                state.prefetchIntentSeen = state.prefetchIntentSeen || {};
+                const last = state.prefetchIntentSeen[ds.id] || 0;
+                if (Date.now() - last < 120000) return;
+                state.prefetchIntentSeen[ds.id] = Date.now();
+                preFetchTrackById({ id: ds.id, title: ds.title });
+            };
+            document.addEventListener("pointerover", prefetchIntent, { passive: true });
+            document.addEventListener("pointerdown", prefetchIntent, { passive: true });
+
+            // Warm the first visible track while the page is idle so the very
+            // first click does not pay the full resolution cost.
+            const warmFirstTrack = () => {
+                if (state.isPlaying) return;
+                const first = document.querySelector(".track-trigger[data-id]") as HTMLElement | null;
+                if (!first || !first.dataset.id) return;
+                preFetchTrackById({ id: first.dataset.id, title: first.dataset.title });
+            };
+            if (document.readyState === "complete") {
+                setTimeout(warmFirstTrack, 1200);
+            } else {
+                window.addEventListener("load", () => setTimeout(warmFirstTrack, 1200), { once: true });
+            }
+        }
+
         // Unified Document Click Delegation for dynamically rendered song triggers and playlist routing
         if (!(document as any).clickBound) {
             (document as any).clickBound = true;
@@ -4042,7 +4013,31 @@ import {
         }
     }
 
-    document.addEventListener("astro:page-load", initPlayer);
+    function prefetchVisibleTracks() {
+        setTimeout(() => {
+            try {
+                const ids: string[] = [];
+                document.querySelectorAll(".track-trigger[data-id]").forEach((el) => {
+                    const id = (el as HTMLElement).dataset.id;
+                    if (id && !ids.includes(id) && ids.length < 4) {
+                        ids.push(id);
+                    }
+                });
+                if (ids.length > 0) {
+                    fetch(`${API_BASE}/api/prefetch`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ ids }),
+                    }).catch(() => {});
+                }
+            } catch {}
+        }, 500);
+    }
+
+    document.addEventListener("astro:page-load", () => {
+        initPlayer();
+        prefetchVisibleTracks();
+    });
 </script>
 
 <style>
