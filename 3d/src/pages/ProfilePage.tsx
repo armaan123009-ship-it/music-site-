@@ -15,6 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
+import { AuthPanel } from '../components/AuthPanel';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { MOOD_COLORS, MOOD_LABELS } from '../components/WaveformScrubber';
 import { useVelt } from '../context/VeltContext';
@@ -145,23 +146,31 @@ export function ProfilePage() {
                 </>
               ) : (
                 <button
-                  onClick={signIn}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-[#121212] px-6 py-2.5 velt-pill-label cursor-pointer"
+                  onClick={() => openStage('crate')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1ed760] hover:bg-[#3be477] text-[#121212] px-5 py-2 velt-pill-label cursor-pointer"
                 >
-                  Continue with Google
+                  <Disc3 className="w-3.5 h-3.5" />
+                  Launch 3D Stage
                 </button>
               )}
-              <button
-                onClick={() => openStage('crate')}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] text-white px-4 py-2 velt-pill-label cursor-pointer"
-              >
-                <Disc3 className="w-3.5 h-3.5" />
-                3D Stage
-              </button>
+              {user && (
+                <button
+                  onClick={() => openStage('crate')}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1f1f1f] hover:bg-[#2a2a2a] text-white px-4 py-2 velt-pill-label cursor-pointer"
+                >
+                  <Disc3 className="w-3.5 h-3.5" />
+                  3D Stage
+                </button>
+              )}
               <PWAInstallButton />
             </div>
           </div>
         </div>
+        {!user && (
+          <div className="mt-6 pt-6 border-t border-white/[0.08]">
+            <AuthPanel />
+          </div>
+        )}
 
         {/* Inline Edit Profile Drawer */}
         {editing && user && (

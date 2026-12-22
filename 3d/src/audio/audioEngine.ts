@@ -86,6 +86,7 @@ class VeltAudioEngine {
   private mediaEl: HTMLAudioElement | null = null;
   private mediaSource: MediaElementAudioSourceNode | null = null;
   private loadedMediaUrl: string | null = null;
+  private retriedMediaForId: string | null = null;
   private onEndedCb: (() => void) | null = null;
   private onErrorCb: ((msg: string) => void) | null = null;
   private eqFilters: BiquadFilterNode[] = [];
@@ -175,8 +176,18 @@ class VeltAudioEngine {
         }
       });
       el.addEventListener('error', () => {
-        if (this.activeTrack?.audioUrl && this.onErrorCb) {
-          this.onErrorCb('Stream failed to load. Check backend connection.');
+        if (!this.activeTrack?.audioUrl) return;
+        const baseUrl = this.activeTrack.audioUrl;
+        if (!this.activeTrack.isLocal && this.retriedMediaForId !== this.activeTrack.id) {
+          this.retriedMediaForId = this.activeTrack.id;
+          const retryUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}retry=${Date.now()}`;
+          this.loadedMediaUrl = retryUrl;
+          el.src = retryUrl;
+          el.play().catch(() => {});
+          return;
+        }
+        if (this.onErrorCb) {
+          this.onErrorCb('Unable to load audio stream right now. Try again or pick another song.');
         }
       });
       this.mediaEl = el;

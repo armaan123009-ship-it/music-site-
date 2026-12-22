@@ -21,7 +21,9 @@ import { audioEngine, decodeAudioFile, EQ_PRESETS, type EqSettings, type RoomMod
 import {
   fetchBackendLyrics,
   fetchHomeSections,
+  loginAccount,
   prefetchTrackIds,
+  registerAccount,
   type HomeSection,
 } from '../lib/musicApi';
 import {
@@ -96,11 +98,21 @@ export interface ToastItem {
   tone: 'info' | 'success' | 'warning' | 'error';
 }
 
+export interface VeltUser {
+  uid: string;
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+  isStudioAccount?: boolean;
+}
+
 interface VeltContextValue {
   // Auth
-  user: User | null;
+  user: VeltUser | null;
   authReady: boolean;
   signIn: () => Promise<void>;
+  signUpWithEmail: (username: string, email: string, password: string) => Promise<boolean>;
+  signInWithEmail: (usernameOrEmail: string, password: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   // Routing
   route: VeltRoute;
@@ -198,7 +210,27 @@ function makeDocId(prefix: string): string {
 }
 
 export function VeltProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [studioUser, setStudioUser] = useState<VeltUser | null>(() => {
+    try {
+      const raw = window.localStorage.getItem('velt_session_user_v1');
+      if (raw) return JSON.parse(raw) as VeltUser;
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+  const user: VeltUser | null = useMemo(() => {
+    if (firebaseUser) {
+      return {
+        uid: firebaseUser.uid,
+        displayName: firebaseUser.displayName,
+        email: firebaseUser.email,
+        photoURL: firebaseUser.photoURL,
+      };
+    }
+    return studioUser;
+  }, [firebaseUser, studioUser]);
   const [authReady, setAuthReady] = useState(false);
 
   const [history, setHistory] = useState<Array<{ route: VeltRoute; id: string | null }>>([
@@ -289,7 +321,7 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     testConnection();
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
+      setFirebaseUser(nextUser);
       setAuthReady(true);
       if (nextUser) {
         try {
@@ -611,6 +643,7 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
 
   const playTrack = useCallback((track: Track, newQueue?: Track[]) => {
     setCurrentTrack(track);
+    const activeList = newQueue && newQueue.length > 0 ? newQueue : queue;
     if (newQueue && newQueue.length > 0) {
       setQueue(newQueue);
     }
@@ -619,7 +652,17 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     const alb = ALBUMS.find((a) => a.id === track.albumId);
     if (alb) setFocusedAlbumState(alb);
     audioEngine.start(track);
-  }, []);
+
+    // Pre-warm upcoming tracks on the backend for instant skip/next playback
+    const idx = activeList.findIndex((t) => t.id === track.id);
+    if (idx !== -1) {
+      const upcomingIds = activeList
+        .slice(idx + 1, idx + 3)
+        .filter((t) => t.audioUrl && !t.isLocal)
+        .map((t) => t.id);
+      if (upcomingIds.length > 0) prefetchTrackIds(upcomingIds);
+    }
+  }, [queue]);
 
   const togglePlay = useCallback(() => {
     setIsPlaying((prev) => {
@@ -832,20 +875,76 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
       notify('Signed in to Velt.', 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled.';
-      if (!msg.includes('popup-closed-by-user')) {
-        notify('Could not complete Google Sign-In.', 'error');
+      if (msg.includes('unauthorized-domain') || msg.includes('popup-blocked')) {
+        notify('Google popup is not enabled for this domain — use Create Account / Sign In below.', 'warning');
+      } else if (!msg.includes('popup-closed-by-user')) {
+        notify('Could not complete Google Sign-In. Try Email Sign Up / Sign In.', 'error');
       }
     }
   }, [notify]);
 
+  const signUpWithEmail = useCallback(
+    async (username: string, email: string, password: string): Promise<boolean> => {
+      const res = await registerAccount(username, email, password);
+      if (!res.success || !res.user) {
+        notify(res.error || 'Could not create account.', 'error');
+        return false;
+      }
+      const nextUser: VeltUser = {
+        uid: res.user.uid,
+        displayName: res.user.username,
+        email: res.user.email,
+        photoURL: null,
+        isStudioAccount: true,
+      };
+      setStudioUser(nextUser);
+      setProfileDisplayName(res.user.username);
+      try {
+        window.localStorage.setItem('velt_session_user_v1', JSON.stringify(nextUser));
+      } catch {}
+      notify(`Welcome to Velt, ${res.user.username}!`, 'success');
+      return true;
+    },
+    [notify],
+  );
+
+  const signInWithEmail = useCallback(
+    async (usernameOrEmail: string, password: string): Promise<boolean> => {
+      const res = await loginAccount(usernameOrEmail, password);
+      if (!res.success || !res.user) {
+        notify(res.error || 'Invalid credentials.', 'error');
+        return false;
+      }
+      const nextUser: VeltUser = {
+        uid: res.user.uid,
+        displayName: res.user.username,
+        email: res.user.email,
+        photoURL: null,
+        isStudioAccount: true,
+      };
+      setStudioUser(nextUser);
+      setProfileDisplayName(res.user.username);
+      try {
+        window.localStorage.setItem('velt_session_user_v1', JSON.stringify(nextUser));
+      } catch {}
+      notify(`Signed in as ${res.user.username}.`, 'success');
+      return true;
+    },
+    [notify],
+  );
+
   const signOut = useCallback(async () => {
+    setStudioUser(null);
     try {
-      await signOutUser();
+      window.localStorage.removeItem('velt_session_user_v1');
+    } catch {}
+    try {
+      if (firebaseUser) await signOutUser();
       notify('Signed out.', 'info');
     } catch {
-      notify('Could not sign out right now.', 'error');
+      notify('Signed out.', 'info');
     }
-  }, [notify]);
+  }, [firebaseUser, notify]);
 
   const toggleGlow = useCallback(async () => {
     const next = !glowEnabled;
@@ -1311,6 +1410,8 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
       user,
       authReady,
       signIn,
+      signUpWithEmail,
+      signInWithEmail,
       signOut,
       route: currentNav.route,
       routeId: currentNav.id,
@@ -1396,6 +1497,8 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
       user,
       authReady,
       signIn,
+      signUpWithEmail,
+      signInWithEmail,
       signOut,
       currentNav,
       navigate,

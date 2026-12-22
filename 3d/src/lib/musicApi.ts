@@ -253,9 +253,12 @@ export async function fetchBackendLyrics(track: Track): Promise<LyricLine[]> {
   }
 }
 
+const prefetchedIds = new Set<string>();
+
 export async function prefetchTrackIds(ids: string[]): Promise<void> {
-  const clean = ids.filter(Boolean).slice(0, 6);
+  const clean = ids.filter((id) => id && !prefetchedIds.has(id)).slice(0, 8);
   if (clean.length === 0) return;
+  clean.forEach((id) => prefetchedIds.add(id));
   try {
     await fetch(`${API_BASE}/api/prefetch`, {
       method: 'POST',
@@ -269,4 +272,77 @@ export async function prefetchTrackIds(ids: string[]): Promise<void> {
 
 export function getDownloadUrl(track: Track): string {
   return `${API_BASE}/api/download/${encodeURIComponent(track.id)}?title=${encodeURIComponent(track.title || 'audio')}`;
+}
+
+export interface StudioAccountResult {
+  success: boolean;
+  user?: {
+    uid: string;
+    username: string;
+    email: string;
+  };
+  error?: string;
+}
+
+export async function registerAccount(
+  username: string,
+  email: string,
+  password: string,
+): Promise<StudioAccountResult> {
+  try {
+    const res = await fetch(`${API_BASE}/api/register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username.trim(), email: email.trim(), password }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      error?: string;
+      user?: { username: string; email: string };
+    };
+    if (!res.ok || !data.success || !data.user) {
+      return { success: false, error: data.error || `Sign up failed (${res.status})` };
+    }
+    return {
+      success: true,
+      user: {
+        uid: `studio_${data.user.username.toLowerCase()}`,
+        username: data.user.username,
+        email: data.user.email,
+      },
+    };
+  } catch {
+    return { success: false, error: 'Unable to reach auth server. Try again in a moment.' };
+  }
+}
+
+export async function loginAccount(
+  usernameOrEmail: string,
+  password: string,
+): Promise<StudioAccountResult> {
+  try {
+    const res = await fetch(`${API_BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: usernameOrEmail.trim(), password }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      error?: string;
+      user?: { username: string; email: string };
+    };
+    if (!res.ok || !data.success || !data.user) {
+      return { success: false, error: data.error || `Sign in failed (${res.status})` };
+    }
+    return {
+      success: true,
+      user: {
+        uid: `studio_${data.user.username.toLowerCase()}`,
+        username: data.user.username,
+        email: data.user.email,
+      },
+    };
+  } catch {
+    return { success: false, error: 'Unable to reach auth server. Try again in a moment.' };
+  }
 }

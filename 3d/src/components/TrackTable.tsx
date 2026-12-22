@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Heart, Pause, Play, Plus, Trash2 } from 'lucide-rea
 import { useState } from 'react';
 import { useVelt } from '../context/VeltContext';
 import { formatCompactNumber, formatDuration, type Track } from '../data/catalog';
+import { prefetchTrackIds } from '../lib/musicApi';
 import { ArtworkFrame } from './ArtworkCard';
 
 interface TrackTableProps {
@@ -53,6 +54,11 @@ export function TrackTable({ tracks, showPlays = true, showAlbum = true, playlis
           return (
             <div
               key={`${track.id}-${idx}`}
+              onMouseEnter={() => {
+                if (track.audioUrl && !track.isLocal) {
+                  prefetchTrackIds([track.id]);
+                }
+              }}
               className={`group relative grid grid-cols-[32px_minmax(0,1fr)_auto] sm:grid-cols-[36px_minmax(0,2fr)_minmax(0,1.2fr)_110px_112px] items-center gap-3 px-3 py-2 rounded-lg transition-colors ${
                 active ? 'bg-white/[0.09]' : 'hover:bg-white/[0.05]'
               }`}

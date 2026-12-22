@@ -1,6 +1,7 @@
 import { Heart, Layers, ListMusic, Play, Plus, Trash2, Upload, Users } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { ArtworkFrame } from '../components/ArtworkCard';
+import { AuthPanel } from '../components/AuthPanel';
 import { TrackTable } from '../components/TrackTable';
 import { useVelt } from '../context/VeltContext';
 import { ARTISTS, formatDuration, TRACKS, type Track } from '../data/catalog';
@@ -51,21 +52,18 @@ export function LibraryPage() {
 
   if (!user) {
     return (
-      <div className="max-w-xl mx-auto py-16 text-center">
-        <div className="bg-[#181818] rounded-2xl p-8 velt-shadow-heavy border border-white/[0.06]">
-          <div className="w-12 h-12 rounded-full bg-[#1ed760]/15 text-[#1ed760] flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-xl mx-auto py-10 text-center space-y-6">
+        <div className="bg-[#181818] rounded-2xl p-6 sm:p-8 velt-shadow-heavy border border-white/[0.06] space-y-5">
+          <div className="w-12 h-12 rounded-full bg-[#1ed760]/15 text-[#1ed760] flex items-center justify-center mx-auto">
             <ListMusic className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-extrabold mb-2">Your Cloud Library</h1>
-          <p className="text-sm text-[#b3b3b3] mb-6 leading-relaxed">
-            Sign in with Google to save custom playlists, liked tracks, followed artists, EQ room presets, and layered SVG covers across sessions.
-          </p>
-          <button
-            onClick={signIn}
-            className="rounded-full bg-[#1ed760] hover:bg-[#3be477] text-[#121212] px-7 py-3 velt-pill-label transition-colors cursor-pointer"
-          >
-            Continue with Google
-          </button>
+          <div>
+            <h1 className="text-2xl font-extrabold mb-2">Your Studio Library</h1>
+            <p className="text-sm text-[#b3b3b3] leading-relaxed">
+              Create an account or sign in to save custom playlists, liked tracks, followed artists, EQ presets, and SVG covers.
+            </p>
+          </div>
+          <AuthPanel compact />
         </div>
       </div>
     );
