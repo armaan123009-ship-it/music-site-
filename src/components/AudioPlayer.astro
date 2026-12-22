@@ -21,10 +21,10 @@ import {
     transition:persist
     style="display: contents;"
 >
-    <!-- Full Screen Immersive Player Overlay (DISCO.ac Bright Studio Canvas) -->
+    <!-- Full Screen Immersive Player Overlay (Stitch Dark Studio Canvas) -->
     <div
         id="immersive-player"
-        class="fixed inset-0 z-[60] bg-white/98 backdrop-blur-2xl text-black transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full flex flex-col pt-8 sm:pt-12 pb-6 px-4 sm:px-6 overflow-y-auto scrollbar-hide"
+        class="fixed inset-0 z-[60] bg-[#121212]/98 backdrop-blur-2xl text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full flex flex-col pt-8 sm:pt-12 pb-6 px-4 sm:px-6 overflow-y-auto scrollbar-hide"
     >
         <!-- Top Bar -->
         <div
@@ -32,7 +32,7 @@ import {
         >
             <button
                 id="close-immersive"
-                class="p-2.5 bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black active:scale-90 rounded-full transition-all text-black cursor-pointer flex items-center justify-center"
+                class="p-2.5 bg-[#1f1f1f] hover:bg-[#272727] border border-white/10 active:scale-90 rounded-full transition-all text-white cursor-pointer flex items-center justify-center"
                 aria-label="Close"
             >
                 <svg
@@ -49,13 +49,13 @@ import {
                 >
             </button>
             <span
-                class="text-xs font-black uppercase tracking-[0.2em] text-black/60 text-center flex-1"
+                class="text-xs font-bold uppercase tracking-[0.2em] text-[#b3b3b3] text-center flex-1"
                 >Now Playing</span
             >
             <a
                 id="immersive-open-lyrics-page"
                 href="/lyrics"
-                class="px-3.5 py-2 rounded-full bg-[#FFF44F] hover:bg-[#ffe81a] text-black border-2 border-black text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-[2px_2px_0px_#000] active:translate-y-0.5 transition-all cursor-pointer shrink-0"
+                class="px-3.5 py-2 rounded-full bg-[#1ed760] hover:brightness-110 text-black text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-lg active:translate-y-0.5 transition-all cursor-pointer shrink-0"
                 title="Open dedicated Lyrics page"
             >
                 <Mic2 className="w-3.5 h-3.5" />
@@ -331,10 +331,10 @@ import {
         </div>
     </div>
 
-    <!-- Bottom Mini Player (DISCO.ac High-Contrast Floating / Docked Bar) -->
+    <!-- Bottom Mini Player (Stitch Dark Now-Playing Bar) -->
     <div
         id="audio-player"
-        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-2 xl:inset-x-0 xl:bottom-0 z-40 rounded-2xl xl:rounded-none bg-white/95 backdrop-blur-xl text-black border-2 border-black xl:border-x-0 xl:border-b-0 xl:border-t-2 px-3 py-2 sm:px-4 sm:py-2.5 xl:px-6 xl:py-3 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full shadow-[0_8px_30px_rgba(0,0,0,0.12)] xl:shadow-none"
+        class="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-2 xl:inset-x-0 xl:bottom-0 z-40 rounded-xl xl:rounded-none bg-[#181818]/98 xl:bg-[#000000]/98 backdrop-blur-xl text-white border border-white/10 xl:border-x-0 xl:border-b-0 xl:border-t px-3 py-2 sm:px-4 sm:py-2.5 xl:px-6 xl:py-3 transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] translate-y-full shadow-[0_8px_24px_rgba(0,0,0,0.5)] xl:shadow-none"
     >
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-4">
             <!-- Track Info -->
@@ -343,7 +343,7 @@ import {
                 class="flex items-center gap-2.5 sm:gap-3 w-[60%] sm:w-1/3 cursor-pointer group min-w-0"
             >
                 <div
-                    class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden border border-black/20 bg-zinc-100 shrink-0"
+                    class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-[6px] overflow-hidden border border-white/10 bg-[#252525] shrink-0"
                 >
                     <img
                         id="player-artwork"
@@ -355,7 +355,7 @@ import {
                         onerror="this.onerror=null; if(this.dataset && this.dataset.id) { this.src='https://i.ytimg.com/vi/' + this.dataset.id + '/hqdefault.jpg'; } else { this.src='/favicon.svg'; }"
                     />
                     <div
-                        class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                     >
                         <ChevronUp className="w-4 h-4 text-white" />
                     </div>
@@ -363,13 +363,13 @@ import {
                 <div class="flex flex-col overflow-hidden min-w-0">
                     <span
                         id="player-title"
-                        class="text-xs sm:text-sm font-black truncate text-black"
+                        class="text-xs sm:text-sm font-bold truncate text-white"
                         >Select a track</span
                     >
                     <span
                         id="player-artist"
-                        class="text-[11px] sm:text-xs font-semibold text-black/60 truncate"
-                        >Onda Audio</span
+                        class="text-[11px] sm:text-xs font-medium text-[#b3b3b3] truncate"
+                        >DISCO Audio</span
                     >
                 </div>
             </div>
@@ -379,20 +379,20 @@ import {
                 <div class="flex items-center gap-3.5">
                     <button
                         id="shuffle-btn"
-                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
+                        class="text-[#b3b3b3] hover:text-white transition-all relative p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
                         title="Shuffle"><Shuffle className="w-4 h-4" /></button
                     >
                     <button
                         id="prev-btn"
-                        class="text-black hover:scale-110 active:scale-95 transition-transform p-1 cursor-pointer"
+                        class="text-[#b3b3b3] hover:text-white hover:scale-110 active:scale-95 transition-all p-1 cursor-pointer"
                         title="Previous"
                         ><SkipBack
-                            className="w-4.5 h-4.5 fill-current text-black"
+                            className="w-4.5 h-4.5 fill-current"
                         /></button
                     >
                     <button
                         id="play-pause-btn"
-                        class="w-10 h-10 rounded-full bg-[#FFF44F] text-black border-2 border-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-[2px_2px_0px_#000] shrink-0 cursor-pointer"
+                        class="w-9 h-9 rounded-full bg-white hover:bg-[#1ed760] text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-md shrink-0 cursor-pointer"
                         title="Play / Pause"
                     >
                         <Play
@@ -406,20 +406,20 @@ import {
                     </button>
                     <button
                         id="next-btn"
-                        class="text-black hover:scale-110 active:scale-95 transition-transform p-1 cursor-pointer"
+                        class="text-[#b3b3b3] hover:text-white hover:scale-110 active:scale-95 transition-all p-1 cursor-pointer"
                         title="Next"
                         ><SkipForward
-                            className="w-4.5 h-4.5 fill-current text-black"
+                            className="w-4.5 h-4.5 fill-current"
                         /></button
                     >
                     <button
                         id="repeat-btn"
-                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
+                        class="text-[#b3b3b3] hover:text-white transition-all relative p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
                         title="Repeat"><Repeat className="w-4 h-4" /></button
                     >
                     <button
                         id="autoplay-btn"
-                        class="text-black/60 hover:text-black transition-all relative p-1.5 rounded-full border border-transparent hover:bg-black/5 cursor-pointer"
+                        class="text-[#b3b3b3] hover:text-white transition-all relative p-1.5 rounded-full hover:bg-white/10 cursor-pointer"
                         title="Autoplay recommendations"
                         ><Sparkles className="w-4 h-4" /></button
                     >
@@ -428,29 +428,29 @@ import {
                 <div class="flex items-center gap-3 w-full max-w-md">
                     <span
                         id="current-time"
-                        class="text-[10px] font-bold tabular-nums text-black/60 w-10 text-right"
+                        class="text-[10px] font-bold tabular-nums text-[#b3b3b3] w-10 text-right"
                         >0:00</span
                     >
                     <div
-                        class="group relative flex-1 h-1.5 bg-black/10 rounded-full cursor-pointer"
+                        class="group relative flex-1 h-1.5 bg-white/15 rounded-full cursor-pointer"
                         id="progress-container"
                     >
                         <div
                             id="progress-bar"
-                            class="absolute top-0 left-0 h-full bg-[#4A90E2] rounded-full transition-all duration-100 ease-linear"
+                            class="absolute top-0 left-0 h-full bg-[#1ed760] rounded-full transition-all duration-100 ease-linear"
                             style="width: 0%"
                         >
                         </div>
                         <div
                             id="progress-handle"
-                            class="absolute top-1/2 -translate-y-1/2 -ml-1.5 w-3.5 h-3.5 bg-[#FFF44F] border-2 border-black rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none"
+                            class="absolute top-1/2 -translate-y-1/2 -ml-1.5 w-3.5 h-3.5 bg-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md pointer-events-none"
                             style="left: 0%"
                         >
                         </div>
                     </div>
                     <span
                         id="duration"
-                        class="text-[10px] font-bold tabular-nums text-black/60 w-10"
+                        class="text-[10px] font-bold tabular-nums text-[#b3b3b3] w-10"
                         >0:00</span
                     >
                 </div>
@@ -460,7 +460,7 @@ import {
             <div class="flex items-center gap-1 md:hidden shrink-0 z-10">
                 <button
                     id="mobile-mini-like"
-                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-125 transition-transform"
+                    class="p-2 text-[#b3b3b3] hover:text-white cursor-pointer active:scale-125 transition-transform"
                     title="Like song"
                 >
                     <svg
@@ -482,22 +482,22 @@ import {
                 </button>
                 <button
                     id="mobile-mini-playlist"
-                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
+                    class="p-2 text-[#b3b3b3] hover:text-white cursor-pointer active:scale-110 transition-transform"
                     title="Add to playlist"
                 >
-                    <ListMusic className="w-5 h-5 text-black" />
+                    <ListMusic className="w-5 h-5" />
                 </button>
                 <a
                     id="mobile-mini-lyrics"
                     href="/lyrics"
-                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
+                    class="p-2 text-[#b3b3b3] hover:text-white cursor-pointer active:scale-110 transition-transform"
                     title="Open Lyrics page"
                 >
-                    <Mic2 className="w-4.5 h-4.5 text-black" />
+                    <Mic2 className="w-4.5 h-4.5" />
                 </a>
                 <button
                     id="mobile-mini-play-pause"
-                    class="w-9 h-9 rounded-full bg-[#FFF44F] border border-black text-black flex items-center justify-center transition-all cursor-pointer active:scale-95"
+                    class="w-9 h-9 rounded-full bg-[#1ed760] text-black flex items-center justify-center transition-all cursor-pointer active:scale-95"
                 >
                     <Play
                         id="mobile-play-icon"
@@ -510,9 +510,9 @@ import {
                 </button>
                 <button
                     id="mobile-mini-next"
-                    class="p-2 text-black/75 hover:text-black cursor-pointer active:scale-110 transition-transform"
+                    class="p-2 text-[#b3b3b3] hover:text-white cursor-pointer active:scale-110 transition-transform"
                 >
-                    <SkipForward className="w-5 h-5 fill-current text-black" />
+                    <SkipForward className="w-5 h-5 fill-current" />
                 </button>
             </div>
 
@@ -522,7 +522,7 @@ import {
                 <a
                     id="mini-lyrics-btn"
                     href="/lyrics"
-                    class="px-3 py-1.5 rounded-full bg-black/5 hover:bg-[#FFF44F] border border-black/15 hover:border-black transition-all text-black text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
+                    class="px-3 py-1.5 rounded-full bg-[#1f1f1f] hover:bg-[#1ed760] text-white hover:text-black transition-all text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 cursor-pointer shrink-0"
                     title="Open full Lyrics page"
                 >
                     <Mic2 className="w-3.5 h-3.5" />
@@ -531,23 +531,23 @@ import {
                 <!-- Add to Playlist Button -->
                 <button
                     id="mini-playlist-btn"
-                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
+                    class="p-2 hover:bg-white/10 rounded-full transition-all text-[#b3b3b3] hover:text-white group cursor-pointer"
                     title="Add to playlist"
                 >
-                    <ListMusic className="w-4.5 h-4.5 text-black" />
+                    <ListMusic className="w-4.5 h-4.5" />
                 </button>
                 <!-- Download Button -->
                 <button
                     id="mini-download-btn"
-                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
+                    class="p-2 hover:bg-white/10 rounded-full transition-all text-[#b3b3b3] hover:text-white group cursor-pointer"
                     title="Download song"
                 >
-                    <Download className="w-4.5 h-4.5 text-black" />
+                    <Download className="w-4.5 h-4.5" />
                 </button>
                 <!-- Like Button -->
                 <button
                     id="mini-like-btn"
-                    class="p-2 hover:bg-[#FFF44F] border border-transparent hover:border-black rounded-full transition-all text-black group cursor-pointer"
+                    class="p-2 hover:bg-white/10 rounded-full transition-all text-[#b3b3b3] hover:text-white group cursor-pointer"
                     title="Like song"
                 >
                     <svg
@@ -568,14 +568,14 @@ import {
                     >
                 </button>
                 <div class="flex items-center gap-2">
-                    <Volume2 className="w-4 h-4 text-black/70" />
+                    <Volume2 className="w-4 h-4 text-[#b3b3b3]" />
                     <div
                         id="volume-container"
-                        class="w-20 h-1.5 bg-black/15 rounded-full cursor-pointer relative overflow-hidden group"
+                        class="w-20 h-1.5 bg-white/15 rounded-full cursor-pointer relative overflow-hidden group"
                     >
                         <div
                             id="volume-bar"
-                            class="absolute top-0 left-0 h-full bg-black"
+                            class="absolute top-0 left-0 h-full bg-[#1ed760]"
                             style="width: 80%"
                         >
                         </div>
@@ -583,10 +583,10 @@ import {
                 </div>
                 <button
                     id="toggle-immersive-btn"
-                    class="p-2 hover:bg-black/5 rounded-full transition-all shrink-0 cursor-pointer"
+                    class="p-2 hover:bg-white/10 rounded-full transition-all shrink-0 cursor-pointer text-[#b3b3b3] hover:text-white"
                     title="Expand player"
                 >
-                    <ChevronUp className="w-4.5 h-4.5 text-black" />
+                    <ChevronUp className="w-4.5 h-4.5" />
                 </button>
             </div>
         </div>
@@ -596,17 +596,17 @@ import {
             class="absolute -top-2.5 left-0 right-0 h-6 flex items-center md:hidden cursor-pointer group z-30 px-2"
             id="mobile-progress-container"
         >
-            <div class="w-full h-1 bg-black/15 rounded-full overflow-hidden relative">
+            <div class="w-full h-1 bg-white/15 rounded-full overflow-hidden relative">
                 <div
                     id="mobile-progress-bar"
-                    class="h-full bg-[#4A90E2] rounded-full transition-all duration-100 ease-linear"
+                    class="h-full bg-[#1ed760] rounded-full transition-all duration-100 ease-linear"
                     style="width: 0%"
                 >
                 </div>
             </div>
             <div
                 id="mobile-progress-handle"
-                class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-[#FFF44F] border-2 border-black rounded-full shadow-md pointer-events-none transition-transform duration-150 group-active:scale-125"
+                class="absolute top-1/2 -translate-y-1/2 -ml-2 w-4 h-4 bg-[#1ed760] rounded-full shadow-md pointer-events-none transition-transform duration-150 group-active:scale-125"
                 style="left: 0%"
             >
             </div>
@@ -972,13 +972,14 @@ import {
     }
 
     function syncUnlockAudio() {
+        // Do not call audio.load()/play().then(pause) here: it races with
+        // fetchStreamAndPlay()'s audio.play() and triggers AbortError / pauses the new track.
         if (audio) {
             try {
-                audio.load();
-                audio.play().then(() => audio.pause()).catch(() => {});
+                audio.muted = false;
             } catch (e) {}
         }
-        if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+        if (state.usingYoutubeEmbed && ytPlayer && typeof ytPlayer.playVideo === "function") {
             try {
                 ytPlayer.playVideo();
             } catch(e) {}
@@ -1917,23 +1918,23 @@ import {
                     if (currentPlayUrl && currentPlayUrl !== window.location.href && !triedUrls.has(currentPlayUrl)) {
                         triedUrls.add(currentPlayUrl);
                         audio.src = currentPlayUrl;
-                        audio.load();
                         // Warm the upcoming tracks while this one is buffering.
                         preFetchNextTrack();
                         try {
                             await audio.play();
                         } catch (playErr: any) {
                             console.warn("[Playback] Play promise interrupted:", playErr);
-                            // Do not retry on aborts/autoplay blocks (handled by visibility change or new click)
-                            if (playErr && (playErr.name === "AbortError" || playErr.name === "NotAllowedError")) {
-                                if (playErr.name === "NotAllowedError") {
-                                    console.log("Autoplay blocked by browser. Awaiting user interaction.");
-                                    syncPlayPauseUI(false);
-                                }
+                            if (currentSessionId !== playbackSessionId) {
+                                return;
+                            }
+                            if (playErr && playErr.name === "NotAllowedError") {
+                                console.log("Autoplay blocked by browser. Awaiting user interaction.");
+                                syncPlayPauseUI(false);
                                 return;
                             }
                             throw playErr; // propagate to trigger fallback attempts
                         }
+                        if (currentSessionId !== playbackSessionId) return;
                         syncPlayPauseUI(true);
                         requestWakeLock();
                         state.isPreFetching = false;
@@ -2725,8 +2726,13 @@ import {
         if (!audio) return;
 
         // If audio is already active and playing across page navigation, preserve its uninterrupted playback!
-        if (!audio.paused && audio.currentTime > 0) {
-            syncPlayPauseUI(true);
+        const hasLoadedTrack =
+            state.currentIndex !== -1 &&
+            Boolean(audio.src) &&
+            audio.src !== window.location.href &&
+            audio.src !== SILENT_DATA_URI;
+        if ((!audio.paused && audio.currentTime > 0) || hasLoadedTrack) {
+            syncPlayPauseUI(!audio.paused);
             updateControlsUI();
             updateQueueUI();
         } else {

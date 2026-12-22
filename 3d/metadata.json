@@ -1,0 +1,6 @@
+{
+  "name": "Velt",
+  "description": "A dark-studio music streaming and spatial audio experience featuring a floating 3D vinyl album carousel, live 5-band equalizer, spatial room acoustics, and an editable layered SVG cover studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

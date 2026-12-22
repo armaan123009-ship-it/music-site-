@@ -17,7 +17,7 @@ const { title, description = "DISCO — Curated Music Discovery & Lossless Strea
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
@@ -36,14 +36,15 @@ const { title, description = "DISCO — Curated Music Discovery & Lossless Strea
 		<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Oswald:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 		<script is:inline>
 			const applyTheme = () => {
-				const theme = localStorage.getItem('music-theme') || 'theme-disco-light';
+				const theme = localStorage.getItem('music-theme') || 'theme-stitch-dark';
 				const el = document.documentElement;
 				Array.from(el.classList).forEach(c => {
-					if (c.startsWith('theme-') || c === 'dark') el.classList.remove(c);
+					if (c.startsWith('theme-')) el.classList.remove(c);
 				});
+				el.classList.add('dark');
 
 				if (theme === 'theme-custom') {
-					const customColor = localStorage.getItem('music-theme-custom-color') || '#FFF44F';
+					const customColor = localStorage.getItem('music-theme-custom-color') || '#1ed760';
 					el.style.setProperty('--primary', customColor);
 					el.style.setProperty('--ring', customColor);
 					el.style.setProperty('--sidebar-primary', customColor);
@@ -93,20 +94,35 @@ const { title, description = "DISCO — Curated Music Discovery & Lossless Strea
 				}
 			}
 		</script>
+		<script is:inline define:vars={{ apiBase: (import.meta.env.PUBLIC_RENDER_API_URL || import.meta.env.PUBLIC_API_URL || 'https://music-backend-api-9cg6.onrender.com').replace(/\/$/, '') }}>
+			(() => {
+				const pingBackend = () => {
+					try {
+						fetch(apiBase + '/health', { mode: 'cors', cache: 'no-store', keepalive: true }).catch(() => {});
+					} catch (e) {}
+				};
+				// Wake the backend early so the first song does not wait for a cold start.
+				pingBackend();
+				// Render sleeps after ~15 min idle; keep it warm during long sessions.
+				setInterval(() => {
+					if (document.visibilityState === 'visible') pingBackend();
+				}, 10 * 60 * 1000);
+			})();
+		</script>
 	</head>
-	<body class="bg-background text-foreground selection:bg-[#FFF44F] selection:text-black antialiased overflow-hidden">
+	<body class="bg-black text-white selection:bg-[#1ed760] selection:text-black antialiased overflow-hidden">
 		<!-- Main App Grid Shell -->
-		<div class="h-screen w-screen flex flex-col overflow-hidden bg-background text-foreground">
+		<div class="h-screen w-screen flex flex-col overflow-hidden bg-black text-white">
 			<!-- Top Half: Sidebar & Main Content Container -->
-			<div class="flex-1 flex min-h-0 overflow-hidden relative">
+			<div class="flex-1 flex min-h-0 overflow-hidden relative xl:p-2 xl:gap-2">
 				{showNav && <Sidebar active={activeNav} />}
 
 				<!-- Content Center Panel -->
-				<div class="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-background">
+				<div class="flex-1 flex flex-col min-h-0 overflow-hidden relative bg-[#121212] xl:rounded-[8px]">
 					{showNav && <Header />}
 
 					<!-- Scrollable Content Area -->
-					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-48 xl:pb-28 bg-background">
+					<div id="main-content-scrollable" class="flex-1 overflow-y-auto overflow-x-hidden pb-48 xl:pb-28 bg-[#121212] ambient-top">
 						<slot />
 					</div>
 				</div>

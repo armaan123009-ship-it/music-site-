@@ -4,51 +4,53 @@ import { Home, Compass, Library, Plus, Play, Music2 } from 'lucide-react';
 const { active = 'home' } = Astro.props;
 ---
 
-<aside class="w-60 bg-[#FAFAFB] border-r border-black/8 hidden xl:flex flex-col p-5 shrink-0 z-20 relative">
-    <div class="flex items-center gap-2.5 px-2 mb-7">
-        <a href="/" class="flex items-center gap-2.5 omni-press">
-            <div class="w-9 h-9 bg-[#FFF44F] border border-black/15 rounded-full flex items-center justify-center shadow-xs">
+<aside class="w-[260px] hidden xl:flex flex-col gap-2 shrink-0 z-20 relative min-h-0">
+    <!-- Top Brand & Primary Navigation Block -->
+    <div class="bg-[#121212] rounded-[8px] p-4 flex flex-col gap-4">
+        <a href="/" class="flex items-center gap-2.5 px-2 omni-press w-fit">
+            <div class="w-8 h-8 bg-[#1ed760] rounded-full flex items-center justify-center shadow-md">
                 <Play className="w-4 h-4 text-black fill-current translate-x-[1px]" />
             </div>
-            <span class="font-display text-2xl font-extrabold uppercase tracking-tight text-black">DISCO</span>
+            <span class="font-display text-xl font-bold tracking-tight text-white">DISCO</span>
         </a>
+
+        <nav class="flex flex-col gap-1">
+            <a href="/" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-[6px] transition-all omni-press ${active === 'home' ? 'bg-[#1f1f1f] text-white font-bold' : 'text-[#b3b3b3] font-semibold hover:text-white hover:bg-[#1f1f1f]/60'}`}>
+                <Home className={`w-5 h-5 ${active === 'home' ? 'text-[#1ed760]' : ''}`} /> <span class="text-sm">Listen Now</span>
+            </a>
+            <a href="/explore" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-[6px] transition-all omni-press ${active === 'explore' ? 'bg-[#1f1f1f] text-white font-bold' : 'text-[#b3b3b3] font-semibold hover:text-white hover:bg-[#1f1f1f]/60'}`}>
+                <Compass className={`w-5 h-5 ${active === 'explore' ? 'text-[#1ed760]' : ''}`} /> <span class="text-sm">Explore</span>
+            </a>
+            <a href="/library" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-[6px] transition-all omni-press ${active === 'library' ? 'bg-[#1f1f1f] text-white font-bold' : 'text-[#b3b3b3] font-semibold hover:text-white hover:bg-[#1f1f1f]/60'}`}>
+                <Library className={`w-5 h-5 ${active === 'library' ? 'text-[#1ed760]' : ''}`} /> <span class="text-sm">Your Library</span>
+            </a>
+            <a href="/lyrics" class={`flex items-center gap-3.5 px-3 py-2.5 rounded-[6px] transition-all omni-press ${active === 'lyrics' ? 'bg-[#1f1f1f] text-white font-bold' : 'text-[#b3b3b3] font-semibold hover:text-white hover:bg-[#1f1f1f]/60'}`}>
+                <Music2 className={`w-5 h-5 ${active === 'lyrics' ? 'text-[#1ed760]' : ''}`} /> <span class="text-sm">Lyrics</span>
+            </a>
+        </nav>
     </div>
 
-    <nav class="flex flex-col gap-1.5">
-        <a href="/" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'home' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
-            <Home className="w-4.5 h-4.5" /> <span class="text-[13px]">Listen Now</span>
-        </a>
-        <a href="/explore" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'explore' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
-            <Compass className="w-4.5 h-4.5" /> <span class="text-[13px]">Explore</span>
-        </a>
-        <a href="/library" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'library' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
-            <Library className="w-4.5 h-4.5" /> <span class="text-[13px]">Your Library</span>
-        </a>
-        <a href="/lyrics" class={`flex items-center gap-3 px-3.5 py-2.5 rounded-full transition-all omni-press ${active === 'lyrics' ? 'bg-[#FFF44F] text-black font-bold shadow-xs border border-black/10' : 'text-black/65 font-semibold hover:text-black hover:bg-black/5'}`}>
-            <Music2 className="w-4.5 h-4.5" /> <span class="text-[13px]">Lyrics</span>
-        </a>
-    </nav>
-
-    <div class="mt-8 pt-6 border-t border-black/8 flex-1 overflow-y-auto no-scrollbar">
-        <div class="flex items-center justify-between px-3 mb-3">
-            <span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-black/50">Your Playlists</span>
-            <button id="sidebar-create-playlist-btn" class="w-6 h-6 rounded-full hover:bg-black/8 flex items-center justify-center text-black/60 hover:text-black transition-colors cursor-pointer" title="Create Playlist">
+    <!-- Bottom Library & Playlists Block -->
+    <div class="bg-[#121212] rounded-[8px] p-4 flex-1 flex flex-col min-h-0">
+        <div class="flex items-center justify-between px-2 mb-3">
+            <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#b3b3b3]">Your Playlists</span>
+            <button id="sidebar-create-playlist-btn" class="w-7 h-7 rounded-full hover:bg-[#1f1f1f] flex items-center justify-center text-[#b3b3b3] hover:text-white transition-colors cursor-pointer" title="Create Playlist">
                 <Plus className="w-4 h-4" />
             </button>
         </div>
-        <div id="sidebar-playlists" class="space-y-1">
-            <p class="px-3 py-2 text-xs text-black/45 italic">Sign in to see playlists</p>
+        <div id="sidebar-playlists" class="space-y-1 flex-1 overflow-y-auto no-scrollbar">
+            <p class="px-2 py-2 text-xs text-[#b3b3b3]/70 italic">Sign in to see playlists</p>
         </div>
-    </div>
 
-    <div class="mt-4 pt-2">
-        <a href="/explore" class="block p-4 rounded-lg disco-blue-card relative overflow-hidden group cursor-pointer shadow-sm">
-            <p class="font-display text-lg font-extrabold uppercase tracking-tight mb-0.5 text-white">DISCO Studio</p>
-            <p class="text-[11px] text-white/85 mb-3 leading-snug">High-contrast discovery, instant queues & synced lyrics.</p>
-            <span class="disco-pill inline-flex items-center justify-center w-full py-2 bg-[#FFF44F] text-black text-[11px] font-extrabold uppercase tracking-wider group-hover:bg-white transition-colors">
-                Browse Catalog
-            </span>
-        </a>
+        <div class="mt-4 pt-3 border-t border-white/8">
+            <a href="/lyrics" class="block p-3.5 rounded-[8px] bg-[#181818] hover:bg-[#252525] border border-white/8 relative overflow-hidden group cursor-pointer transition-colors">
+                <p class="font-display text-sm font-bold text-white mb-0.5">Vinyl Halftone</p>
+                <p class="text-[11px] text-[#b3b3b3] mb-3 leading-snug">Time-synced lyrics & spinning sleeve.</p>
+                <span class="disco-pill inline-flex items-center justify-center w-full py-1.5 bg-[#1ed760] text-black text-[11px] font-bold uppercase tracking-wider group-hover:brightness-110 transition-all">
+                    Open Lyrics
+                </span>
+            </a>
+        </div>
     </div>
 </aside>
 
@@ -64,10 +66,10 @@ const { active = 'home' } = Astro.props;
                 if (container) {
                     if (playlists.length > 0) {
                         container.innerHTML = playlists.map((pl: any) => `
-                            <a href="/playlist?id=${pl.id}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-black/70 hover:text-black hover:bg-black/5 transition-all truncate">${pl.name}</a>
+                            <a href="/playlist?id=${pl.id}" class="flex items-center gap-2.5 px-2.5 py-2 rounded-md text-xs font-semibold text-[#b3b3b3] hover:text-white hover:bg-[#1f1f1f] transition-all truncate">${pl.name}</a>
                         `).join('');
                     } else {
-                        container.innerHTML = '<p class="px-3 py-2 text-xs text-black/45 italic">No playlists yet</p>';
+                        container.innerHTML = '<p class="px-2 py-2 text-xs text-[#b3b3b3]/70 italic">No playlists yet</p>';
                     }
                 }
             }

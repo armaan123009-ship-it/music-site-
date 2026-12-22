@@ -19,67 +19,67 @@ const quickShortcuts = [
 
 		<!-- Mood Filter Pill Bar -->
 		<section aria-label="Mood filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-			<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-black text-[#FFF44F] border border-black" data-query="Trending music">
+			<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-white text-black border border-white" data-query="Trending music">
 				All
 			</button>
 			{moodFilters.map((mood) => (
-				<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-[#F3F3F6] text-black hover:bg-[#FFF44F] border border-black/8" data-query={mood}>
+				<button class="mood-filter-trigger disco-pill px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap bg-[#1f1f1f] text-white hover:bg-[#272727] border border-white/10" data-query={mood}>
 					{mood}
 				</button>
 			))}
 		</section>
 
-		<!-- DISCO.ac Editorial Hero Grid -->
+		<!-- Stitch Hero Grid -->
 		<section class="omni-enter grid grid-cols-1 lg:grid-cols-12 gap-4">
 			<!-- Cool Full-Bleed Gradient Feature Banner -->
-			<div class="lg:col-span-8 disco-gradient-cool disco-grain rounded-lg p-6 sm:p-9 text-white flex flex-col justify-between min-h-[260px] overflow-hidden shadow-sm">
+			<div class="lg:col-span-8 disco-gradient-cool disco-grain rounded-[8px] p-6 sm:p-9 text-white flex flex-col justify-between min-h-[260px] overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.4)] border border-white/10">
 				<div class="relative z-10 flex items-center justify-between gap-2">
-					<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-widest text-white">
+					<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-[11px] font-bold uppercase tracking-widest text-[#1ed760]">
 						<Sparkles className="w-3.5 h-3.5" /> Curated Stream
 					</span>
-					<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-white/85">Lossless Audio</span>
+					<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-white/85">Hi-Res Audio</span>
 				</div>
 
 				<div class="relative z-10 mt-6 space-y-3 max-w-xl">
-					<h1 class="font-display text-4xl sm:text-6xl font-extrabold uppercase leading-[0.95] tracking-tight text-white">
+					<h1 class="font-display text-4xl sm:text-6xl font-extrabold leading-[0.95] tracking-tight text-white">
 						Sound, Distilled.
 					</h1>
-					<p class="text-sm sm:text-base text-white/90 font-medium max-w-md leading-relaxed">
+					<p class="text-sm sm:text-base text-white/85 font-medium max-w-md leading-relaxed">
 						Instant streaming, crisp discovery, and your personal library synced seamlessly across web and mobile.
 					</p>
 					<div class="pt-2 flex flex-wrap items-center gap-3">
-						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-2 bg-[#FFF44F] text-black px-5 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:bg-white cursor-pointer shadow-md" data-query="Trending music">
+						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-2 bg-[#1ed760] text-black px-5 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wider hover:brightness-110 cursor-pointer shadow-lg" data-query="Trending music">
 							<Play className="w-3.5 h-3.5 fill-current" /> Play Trending
 						</button>
-						<a href="/explore" class="disco-pill inline-flex items-center gap-2 bg-white/18 hover:bg-white hover:text-black backdrop-blur-md text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors border border-white/25">
+						<a href="/explore" class="disco-pill inline-flex items-center gap-2 bg-black/40 hover:bg-white hover:text-black backdrop-blur-md text-white px-5 py-2.5 text-xs sm:text-sm font-bold transition-colors border border-white/25">
 							Browse Catalog <ArrowRight className="w-3.5 h-3.5" />
 						</a>
 					</div>
 				</div>
 			</div>
 
-			<!-- Right Stack: Yellow Feature Panel + Blue Accent Card -->
+			<!-- Right Stack: Featured Mix + Vinyl Lyrics Card -->
 			<div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-				<div class="disco-yellow-panel p-5 sm:p-6 flex flex-col justify-between border border-black/10">
+				<div class="bg-[#181818] hover:bg-[#252525] transition-colors rounded-[8px] p-5 sm:p-6 flex flex-col justify-between border border-white/10">
 					<div class="space-y-1">
-						<span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-black/70">Featured Mix</span>
-						<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none text-black">Daily Rotation</h2>
-						<p class="text-xs font-medium text-black/80 pt-1">Freshly curated tracks ready for instant playback.</p>
+						<span class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#1ed760]">Featured Mix</span>
+						<h2 class="font-display text-2xl sm:text-3xl font-bold leading-none text-white">Daily Rotation</h2>
+						<p class="text-xs font-medium text-[#b3b3b3] pt-1">Freshly curated tracks ready for instant playback.</p>
 					</div>
 					<div class="pt-4">
-						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-1.5 bg-black text-[#FFF44F] px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black/85 cursor-pointer" data-query="Top hits 2025">
+						<button class="mood-filter-trigger disco-pill inline-flex items-center gap-1.5 bg-[#1ed760] text-black px-4 py-2 text-xs font-bold uppercase tracking-wider hover:brightness-110 cursor-pointer" data-query="Top hits 2025">
 							<Play className="w-3 h-3 fill-current" /> Launch Mix
 						</button>
 					</div>
 				</div>
 
-				<a href="/lyrics" class="disco-blue-card p-5 sm:p-6 flex items-center justify-between gap-4 hover:brightness-105 transition-all group">
+				<a href="/lyrics" class="bg-[#96474d] hover:brightness-110 rounded-[8px] p-5 sm:p-6 flex items-center justify-between gap-4 transition-all group border border-white/10">
 					<div class="space-y-1">
-						<span class="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/80">Sing Along</span>
-						<h3 class="font-display text-2xl font-extrabold uppercase leading-none text-white">Live Lyrics</h3>
-						<p class="text-xs text-white/85">Open bright full-page synced lyrics.</p>
+						<span class="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">Sing Along</span>
+						<h3 class="font-display text-2xl font-bold leading-none text-white">Live Lyrics</h3>
+						<p class="text-xs text-white/85">Vinyl sleeve & time-synced lyrics.</p>
 					</div>
-					<div class="w-10 h-10 rounded-full bg-white text-[#4A90E2] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+					<div class="w-10 h-10 rounded-full bg-black text-[#1ed760] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
 						<Music2 className="w-5 h-5" />
 					</div>
 				</a>
@@ -89,8 +89,8 @@ const quickShortcuts = [
 		<!-- Quick Shortcuts Grid -->
 		<section class="omni-enter space-y-3.5">
 			<div class="flex items-center justify-between">
-				<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">Quick Picks</h2>
-				<button class="mood-filter-trigger disco-pill bg-[#FFF44F] text-black border border-black/15 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-wider cursor-pointer flex items-center gap-1.5 hover:bg-black hover:text-[#FFF44F]" data-query="Trending music">
+				<h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">Quick Picks</h2>
+				<button class="mood-filter-trigger disco-pill bg-[#1f1f1f] text-white border border-white/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider cursor-pointer flex items-center gap-1.5 hover:bg-[#1ed760] hover:text-black" data-query="Trending music">
 					<Play className="w-3 h-3 fill-current" /> Play Mix
 				</button>
 			</div>
@@ -100,10 +100,10 @@ const quickShortcuts = [
 					<div class="track-trigger disco-card flex items-center justify-between overflow-hidden cursor-pointer group pr-3"
 						 data-id={item.id} data-title={item.title} data-artist={item.artist} data-artist-id="" data-artwork={item.artwork}>
 						<div class="flex items-center gap-3 min-w-0 flex-1 pointer-events-none">
-							<img src={item.artwork} class="w-14 h-14 object-cover shrink-0 bg-[#EFEFF3]" alt={item.title} />
+							<img src={item.artwork} class="w-14 h-14 object-cover shrink-0 bg-[#252525]" alt={item.title} />
 							<div class="min-w-0">
-								<span class="block text-xs sm:text-sm font-bold text-black truncate">{item.title}</span>
-								<span class="block text-[11px] font-medium text-black/55 truncate">{item.artist}</span>
+								<span class="block text-xs sm:text-sm font-bold text-white truncate">{item.title}</span>
+								<span class="block text-[11px] font-medium text-[#b3b3b3] truncate">{item.artist}</span>
 							</div>
 						</div>
 						<div class="disco-play-circle w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all shrink-0">
@@ -117,8 +117,8 @@ const quickShortcuts = [
 		<!-- Dynamic Home Sections -->
 		<div id="home-dynamic-content" class="space-y-10">
 			<div class="flex items-center gap-3 py-6">
-				<div class="w-4 h-4 rounded-full border-2 border-black border-t-transparent animate-spin"></div>
-				<span class="text-xs font-bold uppercase tracking-widest text-black/60">Loading curated tracks...</span>
+				<div class="w-4 h-4 rounded-full border-2 border-[#1ed760] border-t-transparent animate-spin"></div>
+				<span class="text-xs font-bold uppercase tracking-widest text-[#b3b3b3]">Loading curated tracks...</span>
 			</div>
 		</div>
 	</div>
@@ -153,31 +153,31 @@ const quickShortcuts = [
 				if (isQuickPicks) {
 					return `
 						<section class="omni-enter space-y-4">
-							<div class="flex items-baseline justify-between border-b border-black/8 pb-2.5">
-								<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">${section.title || 'Quick Picks'}</h2>
-								<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-black/50">Top Selection</span>
+							<div class="flex items-baseline justify-between border-b border-white/10 pb-2.5">
+								<h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">${section.title || 'Quick Picks'}</h2>
+								<span class="font-mono-tabular text-[11px] font-semibold uppercase tracking-widest text-[#b3b3b3]">Top Selection</span>
 							</div>
 
 							<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1.5">
 								${section.items.slice(0, 12).map((track: any, tIdx: number) => {
 									const details = getMockDetails(track.id);
 									return `
-										<div class="track-trigger disco-row flex items-center justify-between py-2 px-2.5 border-b border-black/5 group cursor-pointer"
+										<div class="track-trigger disco-row flex items-center justify-between py-2 px-2.5 border-b border-white/6 group cursor-pointer"
 											 style="animation: omniEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 25, 250)}ms both;"
 											 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
 											<div class="flex items-center gap-3 pointer-events-none min-w-0 flex-1">
-												<div class="relative w-11 h-11 rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8 shrink-0">
+												<div class="relative w-11 h-11 rounded-[6px] overflow-hidden bg-[#252525] border border-white/10 shrink-0">
 													<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-													<div class="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
-														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-[#FFF44F] fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+													<div class="absolute inset-0 bg-black/55 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+														<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-[#1ed760] fill-current"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 													</div>
 												</div>
 												<div class="min-w-0">
-													<h3 class="font-bold text-sm text-black truncate group-hover:text-[#4A90E2] transition-colors">${track.title}</h3>
-													<p class="text-xs text-black/55 truncate mt-0.5">${track.artist} • ${details}</p>
+													<h3 class="font-bold text-sm text-white truncate group-hover:text-[#1ed760] transition-colors">${track.title}</h3>
+													<p class="text-xs text-[#b3b3b3] truncate mt-0.5">${track.artist} • ${details}</p>
 												</div>
 											</div>
-											<button class="queue-add omni-press p-2 rounded-full text-black/45 hover:text-black hover:bg-[#FFF44F] opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
+											<button class="queue-add omni-press p-2 rounded-full text-[#b3b3b3] hover:text-black hover:bg-[#1ed760] opacity-0 group-hover:opacity-100 transition-all ml-2" title="Add to queue">
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
 											</button>
 										</div>
@@ -189,8 +189,8 @@ const quickShortcuts = [
 				} else {
 					return `
 						<section class="omni-enter space-y-4">
-							<div class="flex items-baseline justify-between border-b border-black/8 pb-2.5">
-								<h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-black">${section.title}</h2>
+							<div class="flex items-baseline justify-between border-b border-white/10 pb-2.5">
+								<h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">${section.title}</h2>
 							</div>
 
 							<div class="flex overflow-x-auto gap-3.5 md:grid md:grid-cols-4 xl:grid-cols-6 md:gap-4 pb-2 no-scrollbar snap-x snap-mandatory">
@@ -198,15 +198,15 @@ const quickShortcuts = [
 									<div class="track-trigger disco-card group flex-shrink-0 w-36 sm:w-44 md:w-auto p-3 space-y-2.5 cursor-pointer snap-start"
 										 style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(tIdx * 30, 280)}ms both;"
 										 data-id="${track.id}" data-title="${escapeAttr(track.title)}" data-artist="${escapeAttr(track.artist)}" data-artist-id="${track.artistId || ''}" data-artwork="${escapeAttr(track.image)}">
-										<div class="relative aspect-square rounded-lg overflow-hidden bg-[#EFEFF3] border border-black/8">
+										<div class="relative aspect-square rounded-[6px] overflow-hidden bg-[#252525] border border-white/8">
 											<img src="${track.image}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="omni-artwork-wrap w-full h-full object-cover opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0')" onerror="this.onerror=null; this.src='https://i.ytimg.com/vi/${track.id}/hqdefault.jpg';" alt="${escapeAttr(track.title)}" />
-											<div class="disco-play-circle w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+											<div class="disco-play-circle play-reveal w-10 h-10 absolute bottom-2 right-2 flex items-center justify-center">
 												<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
 											</div>
 										</div>
 										<div class="space-y-0.5">
-											<h3 class="font-bold text-sm truncate text-black">${track.title}</h3>
-											<p class="text-xs text-black/55 truncate font-medium">${track.artist}</p>
+											<h3 class="font-bold text-sm truncate text-white">${track.title}</h3>
+											<p class="text-xs text-[#b3b3b3] truncate font-medium">${track.artist}</p>
 										</div>
 									</div>
 								`).join('')}

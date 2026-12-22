@@ -1,0 +1,345 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.uid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 240))
+        && (!('theme' in data) || data.theme in ['studio', 'cobalt', 'vinyl', 'velvet', 'alabaster'])
+        && (!('uiStyle' in data) || data.uiStyle in ['solid', 'frosted', 'minimal'])
+        && data.glowEnabled is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlaylist(data) {
+      return data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.ownerId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && data.description is string
+        && data.description.size() <= 240
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 300))
+        && (!('svgCoverId' in data) || (data.svgCoverId is string && data.svgCoverId.size() <= 128))
+        && isValidHex(data.accentHex)
+        && data.trackIds is list
+        && data.trackIds.size() <= 50
+        && (data.trackIds.size() == 0 || data.trackIds[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLike(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.trackId is string
+        && data.trackId.size() >= 1
+        && data.trackId.size() <= 128
+        && data.trackId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFollow(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.artistId is string
+        && data.artistId.size() >= 1
+        && data.artistId.size() <= 128
+        && data.artistId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEqPreset(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 48
+        && data.bands is list
+        && data.bands.size() == 5
+        && data.bands[0] is number
+        && data.roomMode in ['booth', 'lounge', 'chamber', 'hall']
+        && data.reverbMix is number
+        && data.reverbMix >= 0
+        && data.reverbMix <= 1
+        && data.stereoPan is number
+        && data.stereoPan >= -1
+        && data.stereoPan <= 1
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSvgCover(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && isValidHex(data.accentHex)
+        && data.svgMarkup is string
+        && data.svgMarkup.size() >= 10
+        && data.svgMarkup.size() <= 120000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrackCustomization(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.trackId is string
+        && data.trackId.size() >= 1
+        && data.trackId.size() <= 128
+        && data.trackId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.lyrics is list
+        && data.lyrics.size() <= 60
+        && (data.lyrics.size() == 0 || (
+          data.lyrics[0] is map
+          && data.lyrics[0].keys().hasAll(['timeSec', 'text'])
+          && data.lyrics[0].keys().hasOnly(['timeSec', 'text'])
+          && data.lyrics[0].timeSec is number
+          && data.lyrics[0].text is string
+          && data.lyrics[0].text.size() <= 200
+        ))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrackNote(data) {
+      return data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.ownerId.size() <= 128
+        && data.ownerId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.trackId is string
+        && data.trackId.size() >= 1
+        && data.trackId.size() <= 128
+        && data.trackId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.timeSec is number
+        && data.timeSec >= 0
+        && data.timeSec <= 36000
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 240
+        && data.mood in ['chill', 'energy', 'focus', 'inspo', 'favorite']
+        && data.createdAt is timestamp;
+    }
+
+    // User profile (strictly owner-only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().keys().hasAll(['uid', 'displayName', 'glowEnabled', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['uid', 'displayName', 'photoURL', 'bio', 'theme', 'uiStyle', 'glowEnabled', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'bio', 'theme', 'uiStyle', 'glowEnabled', 'updatedAt']);
+
+      // Liked tracks
+      match /likes/{trackId} {
+        allow get: if isValidId(userId) && isValidId(trackId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isOwner(userId)
+          && isValidLike(incoming())
+          && incoming().trackId == trackId
+          && incoming().keys().hasAll(['ownerId', 'trackId', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'trackId', 'createdAt'])
+          && incoming().createdAt == request.time;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(trackId) && isOwner(userId);
+      }
+
+      // Followed artists
+      match /follows/{artistId} {
+        allow get: if isValidId(userId) && isValidId(artistId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(artistId)
+          && isOwner(userId)
+          && isValidFollow(incoming())
+          && incoming().artistId == artistId
+          && incoming().keys().hasAll(['ownerId', 'artistId', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'artistId', 'createdAt'])
+          && incoming().createdAt == request.time;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(artistId) && isOwner(userId);
+      }
+
+      // Saved EQ & spatial room presets
+      match /eqPresets/{presetId} {
+        allow get: if isValidId(userId) && isValidId(presetId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(presetId)
+          && isOwner(userId)
+          && isValidEqPreset(incoming())
+          && incoming().keys().hasAll(['ownerId', 'name', 'bands', 'roomMode', 'reverbMix', 'stereoPan', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'name', 'bands', 'roomMode', 'reverbMix', 'stereoPan', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(presetId)
+          && isOwner(userId)
+          && isValidEqPreset(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'bands', 'roomMode', 'reverbMix', 'stereoPan', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(presetId) && isOwner(userId);
+      }
+
+      // Saved editable SVG covers
+      match /svgCovers/{coverId} {
+        allow get: if isValidId(userId) && isValidId(coverId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(coverId)
+          && isOwner(userId)
+          && isValidSvgCover(incoming())
+          && incoming().keys().hasAll(['ownerId', 'title', 'accentHex', 'svgMarkup', 'createdAt', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'title', 'accentHex', 'svgMarkup', 'createdAt', 'updatedAt'])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(coverId)
+          && isOwner(userId)
+          && isValidSvgCover(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'accentHex', 'svgMarkup', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(coverId) && isOwner(userId);
+      }
+
+      // Custom edited synced lyrics & timestamp pins per track
+      match /trackCustomizations/{trackId} {
+        allow get: if isValidId(userId) && isValidId(trackId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isOwner(userId)
+          && isValidTrackCustomization(incoming())
+          && incoming().trackId == trackId
+          && incoming().keys().hasAll(['ownerId', 'trackId', 'lyrics', 'updatedAt'])
+          && incoming().keys().hasOnly(['ownerId', 'trackId', 'lyrics', 'updatedAt'])
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isValidId(userId)
+          && isValidId(trackId)
+          && isOwner(userId)
+          && isValidTrackCustomization(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().trackId == existing().trackId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['lyrics', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(userId) && isValidId(trackId) && isOwner(userId);
+      }
+
+      // Timestamped personal song notes & mood markers
+      match /trackNotes/{noteId} {
+        allow get: if isValidId(userId) && isValidId(noteId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isOwner(userId)
+          && isValidTrackNote(incoming())
+          && incoming().keys().hasAll(['ownerId', 'trackId', 'timeSec', 'text', 'mood', 'createdAt'])
+          && incoming().keys().hasOnly(['ownerId', 'trackId', 'timeSec', 'text', 'mood', 'createdAt'])
+          && incoming().createdAt == request.time;
+        allow delete: if isVerified() && isValidId(userId) && isValidId(noteId) && isOwner(userId);
+      }
+    }
+
+    // Owner-scoped playlists
+    match /playlists/{playlistId} {
+      allow get: if isSignedIn() && isValidId(playlistId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(playlistId)
+        && isValidPlaylist(incoming())
+        && incoming().keys().hasAll(['ownerId', 'title', 'description', 'accentHex', 'trackIds', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'title', 'description', 'coverImage', 'svgCoverId', 'accentHex', 'trackIds', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(playlistId)
+        && existing().ownerId == request.auth.uid
+        && isValidPlaylist(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'coverImage', 'svgCoverId', 'accentHex', 'trackIds', 'updatedAt']);
+      allow delete: if isVerified() && isValidId(playlistId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

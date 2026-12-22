@@ -304,6 +304,7 @@ app.secret_key = os.environ.get('SECRET_KEY') or _EPHEMERAL_SECRET
 
 _DEFAULT_ORIGINS = {
     "https://music-site-red.vercel.app",
+    "https://disco-music-app.embarko.app",
     "http://localhost:4321",
     "http://127.0.0.1:4321",
     "http://localhost:3000",
@@ -316,14 +317,23 @@ _DEFAULT_ORIGINS = {
 _env_origins = {o.strip().rstrip("/") for o in os.environ.get("ALLOWED_ORIGINS", "").split(",") if o.strip()}
 ALLOWED_ORIGINS = _DEFAULT_ORIGINS | _env_origins
 _VERCEL_PREVIEW_RE = re.compile(r'^https://[a-zA-Z0-9-]+\.vercel\.app$')
+_EMBARKO_APP_RE = re.compile(r'^https://[a-zA-Z0-9-]+\.embarko\.app$')
+_CLOUDFLARE_PAGES_RE = re.compile(r'^https://[a-zA-Z0-9.-]+\.pages\.dev$')
+_RENDER_APP_RE = re.compile(r'^https://[a-zA-Z0-9-]+\.onrender\.com$')
 
 def is_allowed_origin(origin):
     if not origin:
         return False
     norm = origin.rstrip("/")
-    return norm in ALLOWED_ORIGINS or bool(_VERCEL_PREVIEW_RE.match(norm))
+    return (
+        norm in ALLOWED_ORIGINS
+        or bool(_VERCEL_PREVIEW_RE.match(norm))
+        or bool(_EMBARKO_APP_RE.match(norm))
+        or bool(_CLOUDFLARE_PAGES_RE.match(norm))
+        or bool(_RENDER_APP_RE.match(norm))
+    )
 
-CORS(app, origins=list(ALLOWED_ORIGINS), supports_credentials=True)
+CORS(app, origins=list(ALLOWED_ORIGINS) + [_VERCEL_PREVIEW_RE, _EMBARKO_APP_RE, _CLOUDFLARE_PAGES_RE, _RENDER_APP_RE], supports_credentials=True)
 
 IS_PROD_ENV = bool(os.environ.get('FLASK_ENV') == 'production' or os.environ.get('RENDER') or os.environ.get('DATABASE_URL') or os.environ.get('VERCEL'))
 
@@ -1761,6 +1771,9 @@ def download_audio(video_id):
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
+        range_header = request.headers.get("Range")
+        if range_header:
+            headers["Range"] = range_header
         r = stream_session.get(url, headers=headers, stream=True, timeout=(5.0, 20.0))
         if r.status_code not in (200, 206):
             r.close()
@@ -1783,8 +1796,13 @@ def download_audio(video_id):
             finally:
                 r.close()
 
-        response = Response(stream_with_context(generate()), status=200)
-        response.headers["Content-Type"] = "audio/mpeg"
+        response = Response(stream_with_context(generate()), status=r.status_code)
+        response.headers["Content-Type"] = r.headers.get("Content-Type", "audio/mp4")
+        response.headers["Accept-Ranges"] = "bytes"
+        if r.headers.get("Content-Length"):
+            response.headers["Content-Length"] = r.headers["Content-Length"]
+        if r.status_code == 206 and r.headers.get("Content-Range"):
+            response.headers["Content-Range"] = r.headers["Content-Range"]
         response.headers["Content-Disposition"] = f'attachment; filename="{safe_title}.mp3"'
 
         origin = request.headers.get("Origin")

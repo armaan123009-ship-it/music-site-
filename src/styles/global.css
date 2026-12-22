@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-display: 'Barlow Condensed', 'Oswald', 'Arial Narrow', sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Barlow Condensed', 'Helvetica Neue', Arial, sans-serif;
     --font-heading: var(--font-display);
     --font-sans: 'Plus Jakarta Sans', 'Inter', 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -35,8 +35,8 @@
     --color-card: var(--card);
     --color-foreground: var(--foreground);
     --color-background: var(--background);
-    --radius-sm: 0.375rem;
-    --radius-md: 0.5rem;
+    --radius-sm: 0.25rem;
+    --radius-md: 0.375rem;
     --radius-lg: 0.5rem;
     --radius-xl: 0.75rem;
     --radius-2xl: 1rem;
@@ -45,96 +45,106 @@
 }
 
 /* =========================================================
-   DISCO.AC BRIGHT EDITORIAL DESIGN SYSTEM
+   STITCH VINYL HALFTONE DARK DESIGN SYSTEM (#121212 / #1ed760)
    ========================================================= */
 :root,
-.theme-disco-light {
-    --background: #FFFFFF;
-    --foreground: #000000;
-    --card: #F5F5F7;
-    --card-foreground: #000000;
-    --popover: #FFFFFF;
-    --popover-foreground: #000000;
-    --primary: #FFF44F;
+.theme-stitch-dark {
+    --background: #000000;
+    --foreground: #ffffff;
+    --canvas: #121212;
+    --surface: #181818;
+    --surface-alt: #1f1f1f;
+    --surface-card: #252525;
+    --surface-card-hover: #272727;
+    --card: #181818;
+    --card-foreground: #ffffff;
+    --popover: #252525;
+    --popover-foreground: #ffffff;
+    --primary: #1ed760;
     --primary-foreground: #000000;
-    --secondary: #4A90E2;
-    --secondary-foreground: #FFFFFF;
-    --muted: #F0F0F3;
-    --muted-foreground: #55555E;
-    --accent: #EFEFF3;
-    --accent-foreground: #000000;
-    --destructive: #E11D48;
-    --border: rgba(0, 0, 0, 0.09);
-    --input: rgba(0, 0, 0, 0.14);
-    --ring: #000000;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #b3b3b3;
+    --accent: #272727;
+    --accent-foreground: #ffffff;
+    --destructive: #f3727f;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.14);
+    --ring: #1ed760;
     --radius: 0.5rem;
-    --sidebar: #FAFAFB;
-    --sidebar-foreground: #000000;
-    --sidebar-primary: #FFF44F;
+    --sidebar: #121212;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #1ed760;
     --sidebar-primary-foreground: #000000;
-    --sidebar-accent: #EFEFF3;
-    --sidebar-accent-foreground: #000000;
-    --sidebar-border: rgba(0, 0, 0, 0.08);
-    --sidebar-ring: #000000;
-
-    --disco-yellow: #FFF44F;
-    --disco-blue: #4A90E2;
-    --disco-ink: #000000;
-    --disco-canvas: #FFFFFF;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
+    --sidebar-ring: #1ed760;
 }
 
 .theme-disco-electric {
-    --background: #FFFFFF;
-    --foreground: #000000;
-    --card: #F4F7FC;
-    --card-foreground: #000000;
-    --popover: #FFFFFF;
-    --popover-foreground: #000000;
-    --primary: #4A90E2;
-    --primary-foreground: #FFFFFF;
-    --secondary: #FFF44F;
-    --secondary-foreground: #000000;
-    --muted: #EDF2FA;
-    --muted-foreground: #4B5563;
-    --accent: #E6EEF9;
-    --accent-foreground: #000000;
-    --border: rgba(0, 0, 0, 0.09);
-    --input: rgba(0, 0, 0, 0.14);
-    --ring: #4A90E2;
-    --sidebar: #F8FAFE;
-    --sidebar-foreground: #000000;
-    --sidebar-primary: #4A90E2;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #E6EEF9;
-    --sidebar-accent-foreground: #000000;
-    --sidebar-border: rgba(0, 0, 0, 0.08);
+    --background: #000000;
+    --foreground: #ffffff;
+    --canvas: #121212;
+    --surface: #181818;
+    --surface-alt: #1f1f1f;
+    --surface-card: #252525;
+    --surface-card-hover: #272727;
+    --card: #181818;
+    --card-foreground: #ffffff;
+    --popover: #252525;
+    --popover-foreground: #ffffff;
+    --primary: #539df5;
+    --primary-foreground: #000000;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #b3b3b3;
+    --accent: #272727;
+    --accent-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.14);
+    --ring: #539df5;
+    --sidebar: #121212;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #539df5;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
 }
 
 .theme-disco-warm {
-    --background: #FFFFFF;
-    --foreground: #000000;
-    --card: #FFF9F5;
-    --card-foreground: #000000;
-    --popover: #FFFFFF;
-    --popover-foreground: #000000;
-    --primary: #FF6B9D;
-    --primary-foreground: #FFFFFF;
-    --secondary: #FFC93C;
-    --secondary-foreground: #000000;
-    --muted: #FDF2F5;
-    --muted-foreground: #5C4D54;
-    --accent: #FCE7EE;
-    --accent-foreground: #000000;
-    --border: rgba(0, 0, 0, 0.09);
-    --input: rgba(0, 0, 0, 0.14);
-    --ring: #FF6B9D;
-    --sidebar: #FFFCFA;
-    --sidebar-foreground: #000000;
-    --sidebar-primary: #FF6B9D;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #FCE7EE;
-    --sidebar-accent-foreground: #000000;
-    --sidebar-border: rgba(0, 0, 0, 0.08);
+    --background: #000000;
+    --foreground: #ffffff;
+    --canvas: #121212;
+    --surface: #181818;
+    --surface-alt: #1f1f1f;
+    --surface-card: #252525;
+    --surface-card-hover: #272727;
+    --card: #181818;
+    --card-foreground: #ffffff;
+    --popover: #252525;
+    --popover-foreground: #ffffff;
+    --primary: #f2687c;
+    --primary-foreground: #000000;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ffffff;
+    --muted: #1f1f1f;
+    --muted-foreground: #b3b3b3;
+    --accent: #272727;
+    --accent-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.14);
+    --ring: #f2687c;
+    --sidebar: #121212;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #f2687c;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #1f1f1f;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
@@ -150,7 +160,7 @@
 }
 
 /* =========================================================
-   DISCO.AC TYPOGRAPHY & SURFACES
+   STITCH SURFACES, CARDS, PILLS & HALFTONE TEXTURE
    ========================================================= */
 .font-display {
     font-family: var(--font-display);
@@ -162,14 +172,17 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Full-bleed DISCO.ac Gradients with Subtle Grain */
+.ambient-top {
+    background: linear-gradient(180deg, rgba(31, 31, 31, 0.95) 0%, #121212 340px);
+}
+
 .disco-gradient-cool {
-    background: linear-gradient(135deg, #667EEA 0%, #764BA2 52%, #FF6B9D 100%);
+    background: linear-gradient(135deg, #1f2fc4 0%, #5370ff 55%, #121212 100%);
     position: relative;
 }
 
 .disco-gradient-warm {
-    background: linear-gradient(135deg, #FF6B9D 0%, #FFC93C 100%);
+    background: linear-gradient(135deg, #d63250 0%, #f2687c 55%, #181818 100%);
     position: relative;
 }
 
@@ -178,44 +191,47 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.09;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.12;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+    background-size: 6px 6px;
 }
 
-/* DISCO Feature Panels */
+/* Feature Panels */
 .disco-yellow-panel {
-    background-color: #FFF44F;
-    color: #000000;
+    background-color: #181818;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 0.5rem;
 }
 
 .disco-blue-card {
-    background-color: #4A90E2;
-    color: #FFFFFF;
+    background-color: #181818;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 0.5rem;
 }
 
-/* DISCO Card (0.5rem corners, clean border, crisp hover lift) */
+/* Dark Elevated Card (#181818 -> #272727 hover) */
 .disco-card {
-    background-color: var(--card);
-    border: 1px solid var(--border);
+    background-color: var(--surface, #181818);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 0.5rem;
+    color: #ffffff;
     transition:
-        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
         border-color 180ms ease,
-        box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
         background-color 180ms ease;
 }
 
 .disco-card:hover {
     transform: translateY(-2px);
-    border-color: rgba(0, 0, 0, 0.22);
-    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.12);
-    background-color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    background-color: var(--surface-card-hover, #272727);
 }
 
-/* DISCO Pill CTA (9999px) */
+/* Pill CTA (9999px) */
 .disco-pill {
     border-radius: 9999px;
     font-weight: 700;
@@ -234,19 +250,18 @@
     transform: scale(0.97);
 }
 
-/* Play Circle */
+/* Circular Play Button (Spotify Green #1ed760) */
 .disco-play-circle {
-    background-color: #000000;
-    color: #FFF44F;
+    background-color: var(--primary, #1ed760);
+    color: var(--primary-foreground, #000000);
     border-radius: 9999px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms ease;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 150ms ease;
 }
 
 .disco-play-circle:hover {
     transform: scale(1.07);
-    background-color: #FFF44F;
-    color: #000000;
+    filter: brightness(1.08);
 }
 
 .disco-play-circle:active {
@@ -262,31 +277,43 @@
 }
 
 .disco-row:hover {
-    background-color: rgba(0, 0, 0, 0.045);
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
 .disco-row:active {
     transform: scale(0.992);
 }
 
-/* Search Input Pill */
+/* Search Input Pill (#1f1f1f with Stitch inset border) */
 .disco-search-pill {
-    background-color: #F3F3F6;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 9999px;
-    color: #000000;
-    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    background-color: #1f1f1f;
+    border: none;
+    box-shadow: 0 1px 0 rgb(18, 18, 18), inset 0 0 0 1px rgb(124, 124, 124);
+    border-radius: 500px;
+    color: #ffffff;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
 }
 
 .disco-search-pill:focus-within,
 .disco-search-pill:focus {
-    background-color: #FFFFFF;
-    border-color: #000000;
-    box-shadow: 0 0 0 3px rgba(255, 244, 79, 0.55);
+    background-color: #252525;
+    box-shadow: 0 1px 0 rgb(18, 18, 18), inset 0 0 0 2px var(--primary, #1ed760);
+}
+
+.play-reveal {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.group:hover .play-reveal,
+.group:focus-within .play-reveal {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* =========================================================
-   MOTION & UTILITIES (Shared with dynamic scripts)
+   MOTION & UTILITIES
    ========================================================= */
 .omni-artwork-wrap {
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -327,6 +354,22 @@
 .eq-bar-1 { animation: eqBounce 0.65s ease-in-out infinite; }
 .eq-bar-2 { animation: eqBounce 0.5s ease-in-out infinite 0.14s; }
 .eq-bar-3 { animation: eqBounce 0.8s ease-in-out infinite 0.28s; }
+
+/* Custom thin dark scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #4d4d4d;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #7c7c7c;
+}
 
 .no-scrollbar::-webkit-scrollbar,
 .scrollbar-hide::-webkit-scrollbar {

@@ -3,21 +3,21 @@ import Layout from '../layouts/Layout.astro';
 import { ListMusic, Heart, History, Plus } from 'lucide-react';
 
 const stats = [
-    { label: "Playlists", icon: ListMusic, count: "0", id: "lib-playlists-count", cardClass: "disco-yellow-panel text-black border border-black/10" },
-    { label: "Liked Songs", icon: Heart, count: "0", id: "lib-liked-count", cardClass: "disco-blue-card text-white border border-black/10" },
-    { label: "Recent", icon: History, count: "Active", id: "lib-recent-count", cardClass: "bg-[#F5F5F7] text-black border border-black/10" },
+    { label: "Playlists", icon: ListMusic, count: "0", id: "lib-playlists-count", cardClass: "bg-[#181818] text-white border border-white/10" },
+    { label: "Liked Songs", icon: Heart, count: "0", id: "lib-liked-count", cardClass: "bg-[#1ed760] text-black border border-[#1db954]" },
+    { label: "Recent", icon: History, count: "Active", id: "lib-recent-count", cardClass: "bg-[#181818] text-white border border-white/10" },
 ];
 ---
 
 <Layout title="DISCO — Your Library" activeNav="library">
     <div class="px-4 py-5 sm:px-8 sm:py-7 space-y-8 max-w-[1520px] mx-auto">
         <!-- Library Header -->
-        <div class="flex items-end justify-between border-b border-black/8 pb-4">
+        <div class="flex items-end justify-between border-b border-white/10 pb-4">
             <div>
-                <p class="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.16em] text-black/50">Collection</p>
-                <h1 class="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight text-black">Your Library</h1>
+                <p class="font-mono-tabular text-[11px] font-semibold uppercase tracking-[0.16em] text-[#b3b3b3]">Collection</p>
+                <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-white">Your Library</h1>
             </div>
-            <button id="create-playlist-btn" class="disco-pill inline-flex items-center gap-1.5 px-4 py-2 bg-black text-[#FFF44F] hover:bg-[#FFF44F] hover:text-black border border-black text-xs font-extrabold uppercase tracking-wider cursor-pointer">
+            <button id="create-playlist-btn" class="disco-pill inline-flex items-center gap-1.5 px-4 py-2 bg-[#1ed760] text-black hover:brightness-110 text-xs font-extrabold uppercase tracking-wider cursor-pointer">
                 <Plus className="w-3.5 h-3.5" /> New Playlist
             </button>
         </div>
@@ -25,7 +25,7 @@ const stats = [
         <!-- Library Stats Strip -->
         <section class="grid grid-cols-3 gap-3 sm:gap-4 omni-enter">
             {stats.map((stat) => (
-                <div class={`p-4 sm:p-5 rounded-lg flex flex-col gap-1.5 shadow-xs ${stat.cardClass}`}>
+                <div class={`p-4 sm:p-5 rounded-[8px] flex flex-col gap-1.5 shadow-md ${stat.cardClass}`}>
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider opacity-80 truncate">{stat.label}</span>
                         <stat.icon className="w-4 h-4 shrink-0" />
@@ -38,20 +38,20 @@ const stats = [
         <!-- Playlists & Liked Songs -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
             <section class="space-y-4">
-                <div class="flex items-center justify-between border-b border-black/8 pb-2.5">
-                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight flex items-center gap-2 text-black">
-                        <Heart className="w-5 h-5 text-[#E11D48] fill-current" /> Liked Songs
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2 text-white">
+                        <Heart className="w-5 h-5 text-[#1ed760] fill-current" /> Liked Songs
                     </h2>
                 </div>
                 <div id="lib-liked-list" class="space-y-1">
-                    <p class="text-sm text-black/55 py-4">Loading your collection...</p>
+                    <p class="text-sm text-[#b3b3b3] py-4">Loading your collection...</p>
                 </div>
             </section>
 
             <section class="space-y-4">
-                <div class="flex items-center justify-between border-b border-black/8 pb-2.5">
-                    <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight flex items-center gap-2 text-black">
-                        <ListMusic className="w-5 h-5 text-black" /> Playlists
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight flex items-center gap-2 text-white">
+                        <ListMusic className="w-5 h-5 text-[#1ed760]" /> Playlists
                     </h2>
                 </div>
                 <div id="lib-playlists-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
@@ -112,20 +112,20 @@ const stats = [
             const playlistGrid = document.getElementById('lib-playlists-grid');
             if (playlistGrid) {
                 if (playlists.length === 0) {
-                    playlistGrid.innerHTML = '<p class="text-sm text-black/55 col-span-full p-4 bg-[#F5F5F7] rounded-lg border border-black/8">No playlists created yet. Tap "+ New Playlist" to create one.</p>';
+                    playlistGrid.innerHTML = '<p class="text-sm text-[#b3b3b3] col-span-full p-4 bg-[#181818] rounded-[8px] border border-white/10">No playlists created yet. Tap "+ New Playlist" to create one.</p>';
                 } else {
                     playlistGrid.innerHTML = playlists.map((pl: any, idx: number) => `
                         <div class="playlist-trigger disco-card omni-press p-3.5 cursor-pointer group"
                              style="animation: omniEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(idx * 35, 250)}ms both;"
                              data-id="${pl.id}">
-                            <div class="aspect-square rounded-lg bg-[#FFF44F] border border-black/10 flex items-center justify-center mb-3 text-black relative">
+                            <div class="aspect-square rounded-[6px] bg-[#252525] border border-white/10 flex items-center justify-center mb-3 text-[#1ed760] relative">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                                <div class="disco-play-circle w-9 h-9 absolute bottom-2 right-2 flex items-center justify-center opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                                <div class="disco-play-circle play-reveal w-9 h-9 absolute bottom-2 right-2 flex items-center justify-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 fill-current translate-x-[1px]"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                                 </div>
                             </div>
-                            <h3 class="font-bold text-sm text-black truncate">${pl.name}</h3>
-                            <p class="font-mono-tabular text-xs text-black/55 mt-0.5">${(pl.songs || []).length} tracks</p>
+                            <h3 class="font-bold text-sm text-white truncate">${pl.name}</h3>
+                            <p class="font-mono-tabular text-xs text-[#b3b3b3] mt-0.5">${(pl.songs || []).length} tracks</p>
                         </div>
                     `).join('');
                 }
@@ -171,14 +171,14 @@ const stats = [
             if (user) {
                 loadLibraryData(user);
             } else if (!getActiveUser() && localStorage.getItem('user_signed_out') === 'true') {
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             }
         });
         onAuthStateChange((user) => {
             if (user) {
                 loadLibraryData(user);
             } else if (!getActiveUser() && localStorage.getItem('user_signed_out') === 'true') {
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             }
         });
     }

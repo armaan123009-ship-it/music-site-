@@ -4,10 +4,10 @@
   "description": "music-site",
   "main": "index.js",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
+    "dev": "npm --prefix 3d run dev",
+    "start": "npm --prefix 3d run dev",
+    "build": "node -e \"const fs=require('fs'),cp=require('child_process'); if(!fs.existsSync('3d/node_modules')){cp.execSync('npm --prefix 3d install --legacy-peer-deps --no-audit --no-fund',{stdio:'inherit'})} cp.execSync('npm --prefix 3d run build',{stdio:'inherit'}); fs.rmSync('dist',{recursive:true,force:true}); fs.cpSync('3d/dist','dist',{recursive:true});\"",
+    "preview": "npm --prefix 3d run preview",
     "astro": "astro"
   },
   "repository": {

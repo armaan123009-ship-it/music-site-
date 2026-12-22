@@ -1,0 +1,322 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile and display preferences.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "glowEnabled": {
+          "type": "boolean"
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["studio", "cobalt", "vinyl", "velvet", "alabaster"]
+        },
+        "uiStyle": {
+          "type": "string",
+          "enum": ["solid", "frosted", "minimal"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "glowEnabled", "createdAt", "updatedAt"]
+    },
+    "Playlist": {
+      "title": "Playlist",
+      "description": "User-owned music playlist with bounded track list and optional custom cover binding.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "svgCoverId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "trackIds": {
+          "type": "array",
+          "description": "Bounded list of up to 50 catalog track IDs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "description", "accentHex", "trackIds", "createdAt", "updatedAt"]
+    },
+    "LikedTrack": {
+      "title": "Liked Track",
+      "description": "A catalog track favorited by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "trackId", "createdAt"]
+    },
+    "FollowedArtist": {
+      "title": "Followed Artist",
+      "description": "An artist followed by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "artistId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "artistId", "createdAt"]
+    },
+    "EqPreset": {
+      "title": "EQ Preset",
+      "description": "Saved 5-band equalizer and spatial room acoustics preset.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "bands": {
+          "type": "array",
+          "description": "Exactly 5 gain values in dB from -12 to 12."
+        },
+        "roomMode": {
+          "type": "string",
+          "enum": ["booth", "lounge", "chamber", "hall"]
+        },
+        "reverbMix": {
+          "type": "number"
+        },
+        "stereoPan": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "bands", "roomMode", "reverbMix", "stereoPan", "createdAt", "updatedAt"]
+    },
+    "SvgCover": {
+      "title": "SVG Cover",
+      "description": "Saved sanitized editable layered SVG playlist cover artwork.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "accentHex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7
+        },
+        "svgMarkup": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 120000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "accentHex", "svgMarkup", "createdAt", "updatedAt"]
+    },
+    "TrackCustomization": {
+      "title": "Track Customization",
+      "description": "Custom edited synced lyrics and timestamp pins saved per track by the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lyrics": {
+          "type": "array",
+          "description": "Bounded array of up to 60 lyric line maps { timeSec, text }."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "trackId", "lyrics", "updatedAt"]
+    },
+    "TrackNote": {
+      "title": "Track Note",
+      "description": "Timestamped personal song note and mood marker pinned on the waveform scrubber.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "timeSec": {
+          "type": "number"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "mood": {
+          "type": "string",
+          "enum": ["chill", "energy", "focus", "inspo", "favorite"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "trackId", "timeSec", "text", "mood", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile and display preferences, strictly owner-scoped."
+    },
+    "/users/{userId}/likes/{trackId}": {
+      "schema": { "$ref": "#/entities/LikedTrack" },
+      "description": "Tracks liked by the user."
+    },
+    "/users/{userId}/follows/{artistId}": {
+      "schema": { "$ref": "#/entities/FollowedArtist" },
+      "description": "Artists followed by the user."
+    },
+    "/users/{userId}/eqPresets/{presetId}": {
+      "schema": { "$ref": "#/entities/EqPreset" },
+      "description": "Custom 5-band equalizer and spatial room presets."
+    },
+    "/users/{userId}/svgCovers/{coverId}": {
+      "schema": { "$ref": "#/entities/SvgCover" },
+      "description": "Sanitized layered SVG playlist cover artworks."
+    },
+    "/users/{userId}/trackCustomizations/{trackId}": {
+      "schema": { "$ref": "#/entities/TrackCustomization" },
+      "description": "User-edited synced lyrics and timestamp pins per track."
+    },
+    "/users/{userId}/trackNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/TrackNote" },
+      "description": "Timestamped personal song notes and mood markers."
+    },
+    "/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/Playlist" },
+      "description": "Owner-scoped playlists with track IDs and optional custom cover bindings."
+    }
+  }
+}

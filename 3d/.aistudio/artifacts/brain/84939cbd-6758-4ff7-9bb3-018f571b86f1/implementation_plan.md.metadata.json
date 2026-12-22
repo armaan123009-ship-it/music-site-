@@ -1,0 +1,6 @@
+{
+  "summary":  "Master upgrade plan for Velt: real audio file upload with decoded waveform scrubbing through live EQ/spatial DSP, beat-reactive 3D vinyl sleeve with articulated tonearm and 180-degree flip side, unified floating Now Playing Stage (Focus / Crate / Karaoke modes), global keyboard shortcuts, and Firestore-persisted editable synced lyrics with timestamp pins plus timestamped personal song notes and mood markers.",
+  "updatedAt":  "2026-12-22T09:16:55.771662193Z",
+  "requestFeedback":  true,
+  "userFacing":  true
+}

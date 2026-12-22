@@ -190,6 +190,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Check
 </style>
 
 <script>
+    import { navigate } from 'astro:transitions/client';
     import { isRoute, getAppHref } from '../lib/utils';
     import { signOut, onAuthStateChange, getCurrentUser, resendVerificationEmail } from '../lib/supabase';
     import { getLikedSongs, getUserPlaylists, createPlaylist, getFollowedArtists, getActiveUser, clearActiveUser, isGuestUser, syncUserProfile } from '../lib/supabaseDb';
@@ -439,11 +440,11 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Check
                 const synced = await syncUserProfile(user);
                 loadProfileData(synced);
             } else if (!getActiveUser()) {
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             }
         }).catch(() => {
             if (!getActiveUser()) {
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             }
         });
 
@@ -455,7 +456,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Check
                 const synced = await syncUserProfile(user);
                 loadProfileData(synced);
             } else if (!getActiveUser()) {
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             }
         });
         authSubscription = data.subscription;
@@ -468,7 +469,7 @@ import { User, LogOut, Heart, ListMusic, ArrowLeft, Settings, ShieldCheck, Check
                 try {
                     await signOut();
                 } catch {}
-                window.location.href = getAppHref('/login');
+                navigate(getAppHref('/login'));
             });
         }
 
