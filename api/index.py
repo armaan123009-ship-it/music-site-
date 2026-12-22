@@ -1376,10 +1376,7 @@ def fetch_invidious_stream_url(video_id):
     static_fallbacks = [
         "https://inv.nadeko.net",
         "https://invidious.nerdvpn.de",
-        "https://invidious.projectsegfau.lt",
         "https://invidious.privacydev.net",
-        "https://invidious.tiekoetter.com",
-        "https://invidious.lunar.icu"
     ]
     for fallback in static_fallbacks:
         if fallback not in instances:

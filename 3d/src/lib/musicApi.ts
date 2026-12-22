@@ -16,9 +16,6 @@ export function getApiBase(): string {
     if (isLocalhost && (port === '3000' || port === '4321' || port === '5173')) {
       return 'http://127.0.0.1:5000';
     }
-    if (host.endsWith('.vercel.app')) {
-      return '';
-    }
   }
 
   return PRODUCTION_BACKEND_URL;
