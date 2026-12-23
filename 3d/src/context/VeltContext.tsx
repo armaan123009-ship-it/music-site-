@@ -550,12 +550,43 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
         nextTrackRef.current();
       }
     });
+    audioEngine.setOnPreloadSoon(() => {
+      if (queue.length === 0) return;
+      if (repeatRef.current === 'one') {
+        audioEngine.preloadNext(currentTrack);
+        return;
+      }
+      let upcoming: Track | undefined;
+      if (shuffle && queue.length > 1) {
+        const others = queue.filter((t) => t.id !== currentTrack.id);
+        upcoming = others[Math.floor(Math.random() * others.length)];
+      } else {
+        const idx = queue.findIndex((t) => t.id === currentTrack.id);
+        const nextIdx = (idx + 1) % queue.length;
+        if (nextIdx === 0 && repeatRef.current === 'off' && idx === queue.length - 1) return;
+        upcoming = queue[nextIdx];
+      }
+      if (upcoming && upcoming.audioUrl && !upcoming.isLocal) {
+        prefetchTrackIds([upcoming.id]);
+        audioEngine.preloadNext(upcoming);
+      }
+    });
+    audioEngine.setOnGaplessAdvance((nextTrackObj) => {
+      setCurrentTrack(nextTrackObj);
+      setProgressSec(0);
+      setIsPlaying(true);
+      const alb = ALBUMS.find((a) => a.id === nextTrackObj.albumId);
+      if (alb) setFocusedAlbumState(alb);
+      updateBrowserMediaSessionMetadata(nextTrackObj, true);
+    });
     audioEngine.setOnError((msg) => notify(msg, 'error'));
     return () => {
       audioEngine.setOnEnded(null);
+      audioEngine.setOnPreloadSoon(null);
+      audioEngine.setOnGaplessAdvance(null);
       audioEngine.setOnError(null);
     };
-  }, [currentTrack, notify]);
+  }, [currentTrack, queue, shuffle, notify]);
 
   // Fetch live home catalog & warm top tracks on boot
   useEffect(() => {
@@ -845,21 +876,33 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     };
   }, [queue, currentTrack.id, notify]);
 
-  // Bind Browser Media Session API (Brave, Chrome, Safari, Firefox lock-screen & 10s seek)
+  // Bind Browser Media Session API ONCE using refs so Brave/Android never drops
+  // or flickers notification controls (Play/Pause/Prev/Next/±10s seek).
+  const togglePlayRef = useRef(togglePlay);
+  const prevTrackRef = useRef(prevTrack);
+  const seekRef = useRef(seek);
+  const progressRef = useRef(progressSec);
+  const isPlayingRef = useRef(isPlaying);
+  useEffect(() => { togglePlayRef.current = togglePlay; }, [togglePlay]);
+  useEffect(() => { prevTrackRef.current = prevTrack; }, [prevTrack]);
+  useEffect(() => { seekRef.current = seek; }, [seek]);
+  useEffect(() => { progressRef.current = progressSec; }, [progressSec]);
+  useEffect(() => { isPlayingRef.current = isPlaying; }, [isPlaying]);
+
   useEffect(() => {
     bindBrowserMediaSession({
       onPlay: () => {
-        if (!isPlaying) togglePlay();
+        if (!isPlayingRef.current) togglePlayRef.current();
       },
       onPause: () => {
-        if (isPlaying) togglePlay();
+        if (isPlayingRef.current) togglePlayRef.current();
       },
-      onNext: () => nextTrack(),
-      onPrev: () => prevTrack(),
-      onSeekTo: (sec) => seek(sec),
-      onSeekRelative: (delta) => seek(progressSec + delta),
+      onNext: () => nextTrackRef.current(),
+      onPrev: () => prevTrackRef.current(),
+      onSeekTo: (sec) => seekRef.current(sec),
+      onSeekRelative: (delta) => seekRef.current(progressRef.current + delta),
     });
-  }, [isPlaying, togglePlay, nextTrack, prevTrack, seek, progressSec]);
+  }, []);
 
   useEffect(() => {
     updateBrowserMediaSessionMetadata(currentTrack, isPlaying);

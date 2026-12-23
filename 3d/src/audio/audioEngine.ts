@@ -85,6 +85,11 @@ class VeltAudioEngine {
   private sourceBus: GainNode | null = null;
   private mediaEl: HTMLAudioElement | null = null;
   private streamEl: HTMLAudioElement | null = null;
+  private nextStreamEl: HTMLAudioElement | null = null;
+  private preloadedTrack: Track | null = null;
+  private preloadedUrl: string | null = null;
+  private preloadTriggeredForId: string | null = null;
+  private handoffTriggeredForId: string | null = null;
   private mediaSource: MediaElementAudioSourceNode | null = null;
   private loadedMediaUrl: string | null = null;
   private retriedMediaForId: string | null = null;
@@ -103,6 +108,8 @@ class VeltAudioEngine {
   private ytPendingVideoId: string | null = null;
   private onEndedCb: (() => void) | null = null;
   private onErrorCb: ((msg: string) => void) | null = null;
+  private onPreloadSoonCb: (() => void) | null = null;
+  private onGaplessAdvanceCb: ((track: Track) => void) | null = null;
   private eqFilters: BiquadFilterNode[] = [];
   private dryGain: GainNode | null = null;
   private wetGain: GainNode | null = null;
@@ -210,30 +217,81 @@ class VeltAudioEngine {
 
       // Plain HTMLAudioElement without crossOrigin='anonymous' for remote streams
       // so CORS quirks on proxy/upstream redirects never mute or block playback.
+      // Pair with a standby element for gapless 5-second-ahead preload (keeps Brave
+      // Android MediaSession notification alive across track boundaries).
+      const attachStreamListeners = (audio: HTMLAudioElement) => {
+        audio.addEventListener('timeupdate', () => {
+          if (audio !== this.streamEl) return;
+          if (!this.activeTrack?.audioUrl || this.activeTrack.isLocal || this.usingYoutubeFallback) return;
+          const dur = audio.duration;
+          const cur = audio.currentTime;
+          if (!Number.isFinite(dur) || dur <= 8) return;
+          const remaining = dur - cur;
+
+          // 5 seconds before ending: preload next track into standby element
+          if (remaining <= 5.0 && remaining > 0.6 && this.preloadTriggeredForId !== this.activeTrack.id) {
+            this.preloadTriggeredForId = this.activeTrack.id;
+            this.onPreloadSoonCb?.();
+          }
+
+          // ~0.45s before ending: seamlessly hand off to preloaded standby element
+          // before Brave/Android revokes the MediaSession notification on `ended`.
+          if (
+            remaining <= 0.45 &&
+            this.handoffTriggeredForId !== this.activeTrack.id &&
+            this.preloadedTrack?.audioUrl &&
+            this.nextStreamEl &&
+            this.preloadedUrl === this.preloadedTrack.audioUrl
+          ) {
+            this.handoffTriggeredForId = this.activeTrack.id;
+            this.performGaplessSwap();
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          if (audio !== this.streamEl) return;
+          if (!this.activeTrack?.audioUrl || this.activeTrack.isLocal || this.usingYoutubeFallback) return;
+          if (this.handoffTriggeredForId === this.activeTrack.id) return;
+          if (this.preloadedTrack?.audioUrl && this.nextStreamEl && this.preloadedUrl === this.preloadedTrack.audioUrl) {
+            this.handoffTriggeredForId = this.activeTrack.id;
+            this.performGaplessSwap();
+            return;
+          }
+          if (this.onEndedCb) {
+            this.onEndedCb();
+          }
+        });
+
+        audio.addEventListener('error', () => {
+          if (audio !== this.streamEl) return;
+          if (!this.activeTrack?.audioUrl || this.activeTrack.isLocal) return;
+          const baseUrl = this.activeTrack.audioUrl;
+          if (this.retriedMediaForId !== this.activeTrack.id) {
+            this.retriedMediaForId = this.activeTrack.id;
+            const retryUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}retry=${Date.now()}`;
+            this.loadedMediaUrl = retryUrl;
+            audio.src = retryUrl;
+            audio.play().catch(() => {});
+            return;
+          }
+          // Automatic YouTube IFrame Player fallback when backend proxy fails
+          this.startYoutubeFallback(this.activeTrack.id);
+        });
+      };
+
       const sEl = new Audio();
       sEl.preload = 'auto';
       sEl.setAttribute('playsinline', 'true');
       sEl.volume = this.volume;
-      sEl.addEventListener('ended', () => {
-        if (this.activeTrack?.audioUrl && !this.activeTrack.isLocal && !this.usingYoutubeFallback && this.onEndedCb) {
-          this.onEndedCb();
-        }
-      });
-      sEl.addEventListener('error', () => {
-        if (!this.activeTrack?.audioUrl || this.activeTrack.isLocal) return;
-        const baseUrl = this.activeTrack.audioUrl;
-        if (this.retriedMediaForId !== this.activeTrack.id) {
-          this.retriedMediaForId = this.activeTrack.id;
-          const retryUrl = `${baseUrl}${baseUrl.includes('?') ? '&' : '?'}retry=${Date.now()}`;
-          this.loadedMediaUrl = retryUrl;
-          sEl.src = retryUrl;
-          sEl.play().catch(() => {});
-          return;
-        }
-        // Automatic YouTube IFrame Player fallback when backend proxy fails
-        this.startYoutubeFallback(this.activeTrack.id);
-      });
+      attachStreamListeners(sEl);
       this.streamEl = sEl;
+
+      const nEl = new Audio();
+      nEl.preload = 'auto';
+      nEl.setAttribute('playsinline', 'true');
+      nEl.volume = this.volume;
+      attachStreamListeners(nEl);
+      this.nextStreamEl = nEl;
 
       this.applyEqSettings(this.eqSettings);
     }
@@ -342,6 +400,9 @@ class VeltAudioEngine {
     if (this.streamEl) {
       this.streamEl.volume = this.volume;
     }
+    if (this.nextStreamEl) {
+      this.nextStreamEl.volume = this.volume;
+    }
     if (this.ytReady && this.ytPlayer) {
       try {
         this.ytPlayer.setVolume(Math.round(this.volume * 100));
@@ -386,6 +447,70 @@ class VeltAudioEngine {
 
   public setOnError(cb: ((msg: string) => void) | null): void {
     this.onErrorCb = cb;
+  }
+
+  public setOnPreloadSoon(cb: (() => void) | null): void {
+    this.onPreloadSoonCb = cb;
+  }
+
+  public setOnGaplessAdvance(cb: ((track: Track) => void) | null): void {
+    this.onGaplessAdvanceCb = cb;
+  }
+
+  public preloadNext(track: Track | null): void {
+    if (!track?.audioUrl || track.isLocal || !this.nextStreamEl) return;
+    if (this.preloadedUrl === track.audioUrl && this.preloadedTrack?.id === track.id) return;
+    this.preloadedTrack = track;
+    this.preloadedUrl = track.audioUrl;
+    try {
+      this.nextStreamEl.src = track.audioUrl;
+      this.nextStreamEl.volume = this.volume;
+      this.nextStreamEl.load();
+    } catch {
+      // ignore preload error
+    }
+  }
+
+  private performGaplessSwap(): void {
+    const nextTrack = this.preloadedTrack;
+    const oldEl = this.streamEl;
+    const newEl = this.nextStreamEl;
+    if (!nextTrack || !oldEl || !newEl) {
+      this.onEndedCb?.();
+      return;
+    }
+
+    // Swap active and standby elements so playback continues with zero idle gap
+    this.streamEl = newEl;
+    this.nextStreamEl = oldEl;
+    this.activeTrack = nextTrack;
+    this.loadedMediaUrl = this.preloadedUrl;
+    this.retriedMediaForId = null;
+    this.preloadTriggeredForId = null;
+    this.handoffTriggeredForId = null;
+    this.preloadedTrack = null;
+    this.preloadedUrl = null;
+    this.isPlaying = true;
+    this.usingYoutubeFallback = false;
+
+    try {
+      newEl.volume = this.volume;
+      newEl.currentTime = 0;
+    } catch {
+      // ignore
+    }
+
+    // Start next element BEFORE pausing old element so Brave keeps MediaSession active
+    newEl.play().catch(() => {
+      this.startYoutubeFallback(nextTrack.id, 0);
+    });
+    try {
+      oldEl.pause();
+    } catch {
+      // ignore
+    }
+
+    this.onGaplessAdvanceCb?.(nextTrack);
   }
 
   public isRealAudio(): boolean {
@@ -458,6 +583,8 @@ class VeltAudioEngine {
     if (switchingTrack) {
       this.usingYoutubeFallback = false;
       this.retriedMediaForId = null;
+      this.preloadTriggeredForId = null;
+      this.handoffTriggeredForId = null;
       if (this.ytReady && this.ytPlayer) {
         try {
           this.ytPlayer.stopVideo();
