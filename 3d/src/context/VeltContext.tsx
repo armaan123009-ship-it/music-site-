@@ -19,6 +19,14 @@ import type { LyricLine } from '../data/trackDetails';
 import { getThemeDef, type VeltStyleId, type VeltThemeId } from '../data/themes';
 import { audioEngine, decodeAudioFile, EQ_PRESETS, type EqSettings, type RoomMode } from '../audio/audioEngine';
 import {
+  bindBrowserMediaSession,
+  getAndroidBridge,
+  readNativeState,
+  updateBrowserMediaSessionMetadata,
+  updateBrowserMediaSessionPosition,
+  type NativePlaybackState,
+} from '../audio/nativeAndMediaSession';
+import {
   fetchBackendLyrics,
   fetchHomeSections,
   loginAccount,
@@ -580,9 +588,26 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!isPlaying) return;
     if (currentTrack.audioUrl) {
+      let tickCount = 0;
       const timer = window.setInterval(() => {
+        tickCount++;
+        const bridge = getAndroidBridge();
+        if (bridge && !currentTrack.isLocal) {
+          const ns = readNativeState();
+          if (ns) {
+            const cur = ns.positionMs / 1000;
+            setProgressSec(cur);
+            if (tickCount % 5 === 0) {
+              updateBrowserMediaSessionPosition(cur, (ns.durationMs || 0) / 1000 || currentTrack.durationSec);
+            }
+            return;
+          }
+        }
         const cur = audioEngine.getCurrentTime();
         setProgressSec(cur);
+        if (tickCount % 5 === 0) {
+          updateBrowserMediaSessionPosition(cur, audioEngine.getDuration() || currentTrack.durationSec);
+        }
       }, 200);
       return () => window.clearInterval(timer);
     }
@@ -651,7 +676,28 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     setIsPlaying(true);
     const alb = ALBUMS.find((a) => a.id === track.albumId);
     if (alb) setFocusedAlbumState(alb);
-    audioEngine.start(track);
+
+    const bridge = getAndroidBridge();
+    if (bridge?.playQueue && track.audioUrl && !track.isLocal) {
+      // Stop WebView audio so native ExoPlayer owns playback exclusively
+      audioEngine.pause();
+      const nativeQueue = activeList.filter((t) => t.audioUrl && !t.isLocal);
+      const startIdx = Math.max(0, nativeQueue.findIndex((t) => t.id === track.id));
+      const payload = (nativeQueue.length > 0 ? nativeQueue : [track]).map((t) => ({
+        id: t.id,
+        title: t.title,
+        artistName: t.artistName,
+        albumTitle: t.albumTitle,
+        coverImage: t.coverImage,
+        audioUrl: t.audioUrl,
+      }));
+      bridge.playQueue(JSON.stringify(payload), startIdx, 0);
+    } else {
+      bridge?.pause?.();
+      audioEngine.start(track);
+    }
+
+    updateBrowserMediaSessionMetadata(track, true);
 
     // Pre-warm upcoming tracks on the backend for instant skip/next playback
     const idx = activeList.findIndex((t) => t.id === track.id);
@@ -665,15 +711,29 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
   }, [queue]);
 
   const togglePlay = useCallback(() => {
+    const bridge = getAndroidBridge();
+    const useNative = Boolean(bridge?.play && bridge?.pause && currentTrack.audioUrl && !currentTrack.isLocal);
     setIsPlaying((prev) => {
       if (prev) {
-        audioEngine.pause();
+        if (useNative) bridge?.pause?.();
+        else audioEngine.pause();
+        updateBrowserMediaSessionMetadata(currentTrack, false);
         return false;
       }
-      audioEngine.start(currentTrack, currentTrack.audioUrl ? progressSec : undefined);
+      if (useNative) {
+        const ns = readNativeState();
+        if (ns?.currentMediaId === currentTrack.id) {
+          bridge?.play?.();
+        } else {
+          playTrack(currentTrack);
+        }
+      } else {
+        audioEngine.start(currentTrack, currentTrack.audioUrl ? progressSec : undefined);
+      }
+      updateBrowserMediaSessionMetadata(currentTrack, true);
       return true;
     });
-  }, [currentTrack, progressSec]);
+  }, [currentTrack, progressSec, playTrack]);
 
   const nextTrack = useCallback(() => {
     if (queue.length === 0) return;
@@ -686,12 +746,14 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     const idx = queue.findIndex((t) => t.id === currentTrack.id);
     const nextIdx = (idx + 1) % queue.length;
     if (nextIdx === 0 && repeat === 'off' && idx === queue.length - 1) {
+      getAndroidBridge()?.pause?.();
       audioEngine.pause();
       setIsPlaying(false);
+      updateBrowserMediaSessionMetadata(currentTrack, false);
       return;
     }
     playTrack(queue[nextIdx]);
-  }, [queue, shuffle, currentTrack.id, repeat, playTrack]);
+  }, [queue, shuffle, currentTrack, repeat, playTrack]);
 
   useEffect(() => {
     nextTrackRef.current = nextTrack;
@@ -700,7 +762,10 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
   const prevTrack = useCallback(() => {
     if (progressSec > 3) {
       setProgressSec(0);
-      if (currentTrack.audioUrl) {
+      const bridge = getAndroidBridge();
+      if (bridge?.seekTo && currentTrack.audioUrl && !currentTrack.isLocal) {
+        bridge.seekTo(0);
+      } else if (currentTrack.audioUrl) {
         audioEngine.seek(0);
       }
       return;
@@ -709,18 +774,24 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     const idx = queue.findIndex((t) => t.id === currentTrack.id);
     const prevIdx = (idx - 1 + queue.length) % queue.length;
     playTrack(queue[prevIdx]);
-  }, [progressSec, queue, currentTrack.id, currentTrack.audioUrl, playTrack]);
+  }, [progressSec, queue, currentTrack.id, currentTrack.audioUrl, currentTrack.isLocal, playTrack]);
 
   const seek = useCallback(
     (sec: number) => {
-      const total = (currentTrack.audioUrl ? audioEngine.getDuration() : 0) || currentTrack.durationSec;
+      const bridge = getAndroidBridge();
+      const useNative = Boolean(bridge?.seekTo && currentTrack.audioUrl && !currentTrack.isLocal);
+      const nativeDur = useNative ? (readNativeState()?.durationMs ?? 0) / 1000 : 0;
+      const total = nativeDur || (currentTrack.audioUrl ? audioEngine.getDuration() : 0) || currentTrack.durationSec;
       const clamped = Math.max(0, Math.min(total, sec));
       setProgressSec(clamped);
-      if (currentTrack.audioUrl) {
+      if (useNative) {
+        bridge?.seekTo?.(Math.round(clamped * 1000));
+      } else if (currentTrack.audioUrl) {
         audioEngine.seek(clamped);
       }
+      updateBrowserMediaSessionPosition(clamped, total);
     },
-    [currentTrack.durationSec, currentTrack.audioUrl],
+    [currentTrack.durationSec, currentTrack.audioUrl, currentTrack.isLocal],
   );
 
   const setVolume = useCallback((vol: number) => {
@@ -730,7 +801,69 @@ export function VeltProvider({ children }: { children: React.ReactNode }) {
     }
     setVolumeState(clamped);
     audioEngine.setVolume(clamped);
+    getAndroidBridge()?.setVolume?.(clamped);
   }, []);
+
+  // Keep native ExoPlayer repeat/shuffle synced
+  useEffect(() => {
+    const mode = repeat === 'one' ? 1 : repeat === 'all' ? 2 : 0;
+    getAndroidBridge()?.setRepeatMode?.(mode);
+  }, [repeat]);
+
+  useEffect(() => {
+    getAndroidBridge()?.setShuffleEnabled?.(shuffle);
+  }, [shuffle]);
+
+  // Listen to native ExoPlayer state & errors pushed from MainActivity.java
+  useEffect(() => {
+    const onNativeState = (e: Event) => {
+      const detail = (e as CustomEvent<NativePlaybackState>).detail;
+      if (!detail) return;
+      if (typeof detail.isPlaying === 'boolean') {
+        setIsPlaying(detail.isPlaying);
+      }
+      if (detail.positionMs >= 0) {
+        setProgressSec(detail.positionMs / 1000);
+      }
+      if (detail.currentMediaId) {
+        const matched = queue.find((t) => t.id === detail.currentMediaId);
+        if (matched && matched.id !== currentTrack.id) {
+          setCurrentTrack(matched);
+          updateBrowserMediaSessionMetadata(matched, Boolean(detail.isPlaying));
+        }
+      }
+    };
+    const onNativeError = (e: Event) => {
+      const msg = (e as CustomEvent<{ message?: string }>).detail?.message || 'Native playback error';
+      notify(msg, 'error');
+    };
+    window.addEventListener('android-playback-state', onNativeState);
+    window.addEventListener('android-playback-error', onNativeError);
+    return () => {
+      window.removeEventListener('android-playback-state', onNativeState);
+      window.removeEventListener('android-playback-error', onNativeError);
+    };
+  }, [queue, currentTrack.id, notify]);
+
+  // Bind Browser Media Session API (Brave, Chrome, Safari, Firefox lock-screen & 10s seek)
+  useEffect(() => {
+    bindBrowserMediaSession({
+      onPlay: () => {
+        if (!isPlaying) togglePlay();
+      },
+      onPause: () => {
+        if (isPlaying) togglePlay();
+      },
+      onNext: () => nextTrack(),
+      onPrev: () => prevTrack(),
+      onSeekTo: (sec) => seek(sec),
+      onSeekRelative: (delta) => seek(progressSec + delta),
+    });
+  }, [isPlaying, togglePlay, nextTrack, prevTrack, seek, progressSec]);
+
+  useEffect(() => {
+    updateBrowserMediaSessionMetadata(currentTrack, isPlaying);
+  }, [currentTrack, isPlaying]);
 
   const toggleMute = useCallback(() => {
     if (volume > 0.01) {
